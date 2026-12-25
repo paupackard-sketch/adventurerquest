@@ -1,0 +1,82 @@
+{
+  "id": "q6",
+  "title": "Breakout",
+  "intro": "The stone's whispers were a trap, and the heroes wake up locked in Morvane's cell block. The bars will not move, but one stretch of wall sounds hollow. Slip out, get past the patrols and reach the stairs.",
+  "goal": "Find a way out of the cells and reach the stairs.",
+  "map": [
+    "##########################",
+    "#SS..#,#.......#,#....#,##",
+    "#SS..=,#.......#,#....#,##",
+    "#....#,+.......+,+....+,##",
+    "#....#,#.......#,#....#,##",
+    "######,#.......#,#....#,##",
+    "######,#########,######,##",
+    "######,,,,,,,,,,,,,,,,,,##",
+    "######,###+#######+####,##",
+    "#....#,#......##......#,##",
+    "#....#,#......##......#,##",
+    "#....+,#......##......+,##",
+    "#....#,#......##......#,##",
+    "#....#,###+############,##",
+    "#>...#,,,,,,,,,,,,,,,,,,##",
+    "##########################"
+  ],
+  "monsters": [
+    { "kind": "darkknight", "x": 12, "y": 7 },
+    { "kind": "darkknight", "x": 12, "y": 3 },
+    { "kind": "scamp", "x": 11, "y": 2 },
+    { "kind": "brute", "x": 13, "y": 4 },
+    { "kind": "darkknight", "x": 19, "y": 4 },
+    { "kind": "scamp", "x": 16, "y": 2 },
+    { "kind": "raider", "x": 19, "y": 7 },
+    { "kind": "darkknight", "x": 23, "y": 5 },
+    { "kind": "darkknight", "x": 19, "y": 10 },
+    { "kind": "raider", "x": 20, "y": 12 },
+    { "kind": "darkknight", "x": 23, "y": 13 },
+    { "kind": "darkknight", "x": 16, "y": 14 },
+    { "kind": "scamp", "x": 11, "y": 10 },
+    { "kind": "brute", "x": 10, "y": 11 },
+    { "kind": "darkknight", "x": 6, "y": 12 },
+    { "kind": "scamp", "x": 3, "y": 10 },
+    { "kind": "raider", "x": 2, "y": 13 },
+    { "kind": "darkknight", "x": 12, "y": 14 }
+  ],
+  "chests": [
+    { "x": 18, "y": 1, "note": "A" },
+    { "x": 19, "y": 1, "note": "B" },
+    { "x": 20, "y": 1, "note": "C" }
+  ],
+  "furniture": [
+    { "x": 1, "y": 4, "kind": "bench", "w": 2 },
+    { "x": 10, "y": 3, "kind": "table", "w": 2 },
+    { "x": 8, "y": 1, "kind": "rack", "h": 2 },
+    { "x": 17, "y": 10, "kind": "table", "w": 2, "h": 2 },
+    { "x": 8, "y": 12, "kind": "well" }
+  ],
+  "traps": [
+    { "x": 20, "y": 7, "type": "spear" },
+    { "x": 20, "y": 14, "type": "pit" },
+    { "x": 9, "y": 14, "type": "spear" }
+  ],
+  "notes": {
+    "A": {
+      "text": "The guards' medicine chest: a Healing Draught.",
+      "potion": "healing"
+    },
+    "B": {
+      "text": "Another Healing Draught, wrapped in a sock.",
+      "potion": "healing"
+    },
+    "C": {
+      "text": "A flask of Bull Tonic.",
+      "potion": "strength"
+    }
+  },
+  "wanderer": "raider",
+  "win": {
+    "reach": true
+  },
+  "reward": {
+    "gold": 100
+  }
+}

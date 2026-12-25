@@ -1,0 +1,105 @@
+{
+  "id": "q14",
+  "title": "Morvane's Tower",
+  "intro": "The hills are quiet and only the grey tower is left. Morvane waits on the top floor among Dread Guards and stone watchers. Hesper says: you are ready. Stand together and end this.",
+  "goal": "Defeat Morvane the Grey Sorcerer.",
+  "map": [
+    "##########################",
+    "#SS..#,#.......#,#.......#",
+    "#SS..+,+.......#,+.......#",
+    "#....#,#.......+,#.......#",
+    "###+##,#.......#,#.......#",
+    "#,,,,,,#########,#########",
+    "###+##,,,,,,,,,,,,,,######",
+    "#....#,#####+######,#....#",
+    "#....#,##.........#,#....#",
+    "#....#,##.........#,+....#",
+    "#....#,##.........#,#....#",
+    "#....#,##.........#,#....#",
+    "######,######+#####,######",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "####+########+########+###",
+    "#.......###......###.....#",
+    "#.......###......###.....#",
+    "#.......###......###.....#",
+    "##########################"
+  ],
+  "monsters": [
+    { "kind": "raider", "x": 9, "y": 2 },
+    { "kind": "raider", "x": 13, "y": 3 },
+    { "kind": "brute", "x": 19, "y": 3 },
+    { "kind": "statue", "x": 23, "y": 2 },
+    { "kind": "brute", "x": 2, "y": 8 },
+    { "kind": "raider", "x": 4, "y": 10 },
+    { "kind": "raider", "x": 21, "y": 9 },
+    { "kind": "raider", "x": 23, "y": 11 },
+    { "kind": "raider", "x": 2, "y": 16 },
+    { "kind": "brute", "x": 6, "y": 16 },
+    { "kind": "raider", "x": 12, "y": 16 },
+    { "kind": "statue", "x": 15, "y": 16 },
+    { "kind": "darkknight", "x": 21, "y": 16 },
+    { "kind": "raider", "x": 23, "y": 17 },
+    { "kind": "raider", "x": 6, "y": 9 },
+    { "kind": "raider", "x": 12, "y": 6 },
+    { "kind": "brute", "x": 16, "y": 4 },
+    { "kind": "raider", "x": 19, "y": 10 },
+    { "kind": "raider", "x": 9, "y": 13 },
+    { "kind": "darkknight", "x": 17, "y": 13 },
+    { "kind": "statue", "x": 10, "y": 9 },
+    { "kind": "statue", "x": 16, "y": 9 },
+    { "kind": "raider", "x": 23, "y": 8 },
+    {
+      "kind": "darkknight",
+      "x": 13,
+      "y": 10,
+      "name": "Morvane the Grey Sorcerer",
+      "tag": "morvane",
+      "sprite": "necromancer",
+      "attack": 3,
+      "defend": 5,
+      "body": 6,
+      "mind": 7,
+      "spells": [
+        "darkbolt",
+        "summon",
+        "dreamdust",
+        "firestorm",
+        "tempest"
+      ]
+    }
+  ],
+  "chests": [
+    { "x": 24, "y": 4, "note": "A" }
+  ],
+  "furniture": [
+    { "x": 11, "y": 11, "kind": "throne" },
+    { "x": 9, "y": 8, "kind": "statue" },
+    { "x": 17, "y": 8, "kind": "statue" },
+    { "x": 9, "y": 1, "kind": "bookcase", "w": 2 },
+    { "x": 2, "y": 11, "kind": "table", "w": 2 },
+    { "x": 13, "y": 17, "kind": "fireplace", "w": 2 },
+    { "x": 24, "y": 15, "kind": "rack", "h": 2 }
+  ],
+  "traps": [
+    { "x": 11, "y": 6, "type": "spear" },
+    { "x": 19, "y": 12, "type": "pit" },
+    { "x": 6, "y": 11, "type": "spear" },
+    { "x": 6, "y": 10, "type": "block" }
+  ],
+  "notes": {
+    "A": {
+      "text": "Morvane's war chest: 100 gold coins.",
+      "gold": 100
+    }
+  },
+  "wanderer": "darkknight",
+  "win": {
+    "defeat": [
+      "morvane"
+    ],
+    "reach": false
+  },
+  "reward": {
+    "gold": 300
+  }
+}

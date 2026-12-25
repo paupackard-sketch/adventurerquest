@@ -20,15 +20,50 @@
     "######################"
   ],
   "monsters": [
-    { "kind": "raider", "x": 16, "y": 3 },
-    { "kind": "scamp", "x": 4, "y": 9 },
-    { "kind": "scamp", "x": 6, "y": 8 },
-    { "kind": "skeleton", "x": 12, "y": 9 },
-    { "kind": "raider", "x": 16, "y": 10 }
+    {
+      "kind": "raider",
+      "x": 16,
+      "y": 3
+    },
+    {
+      "kind": "scamp",
+      "x": 4,
+      "y": 9
+    },
+    {
+      "kind": "scamp",
+      "x": 6,
+      "y": 8
+    },
+    {
+      "kind": "skeleton",
+      "x": 12,
+      "y": 9
+    },
+    {
+      "kind": "raider",
+      "x": 16,
+      "y": 10
+    }
   ],
-  "chests": [{ "x": 20, "y": 1, "note": "A" }],
+  "chests": [
+    {
+      "x": 20,
+      "y": 1,
+      "note": "A"
+    }
+  ],
   "notes": {
-    "A": { "gold": 40, "text": "The chest holds the raiders' takings: 40 gold coins." }
+    "A": {
+      "gold": 40,
+      "text": "The chest holds the raiders' takings: 40 gold coins."
+    }
   },
-  "wanderer": "scamp"
+  "wanderer": "scamp",
+  "win": {
+    "reach": true
+  },
+  "reward": {
+    "gold": 50
+  }
 }

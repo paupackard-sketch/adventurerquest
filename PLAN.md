@@ -230,3 +230,12 @@ That is enough to test whether the turns and dice feel fun before building the r
 - Search for traps and secret doors, and traps (phase 5).
 - Our own dice art.
 - More monsters, the armoury, and quest 2.
+
+### 2026-12-25 (later): the 14-quest campaign
+- Quests 2-14 written (story in `docs/quest-outlines.md`); campaign screen, armoury, gold rewards, champion bonus.
+- Traps, secret doors, disarming, furniture, boss tags, the 12 spells and dark spells.
+- Our own hero sprites (barbarian, dwarf, elf, wizard) built from layers: the weapon, helmet, shield and armour they own show on them. "Heroes" window: skin, hair, clothes, one extra, name.
+- Big movement dice on the board that roll when tapped; moves can be split (walk, look, walk on); yellow squares only on seen squares.
+- Spell cards with a picture and a plain-words explanation (hover or click).
+- Bot wins out of 30: q1-4 ~30, q5-9 14-27, q10-14 5-16.
+- Next: walking monster animation, phone zoom/pan, bot searches secret doors away from where it stands, our own furniture art.

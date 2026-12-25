@@ -1,43 +1,133 @@
 // The rules engine: plain data in, plain data out, no drawing. See docs/classic-rules.md.
 import {
-  HEROES, MONSTERS, POTIONS, faceOf, treasureDeck,
-  type Face, type HeroId, type MonsterKind, type PotionKind, type TreasureCard,
+  ARMOUR, ARTIFACTS, DARK_SPELLS, HEROES, MONSTERS, POTIONS, SPELLS, WEAPONS, faceOf, treasureDeck,
+  type ArmourId, type ArtifactId, type DarkSpellId, type Face, type HeroId, type Look, type MonsterKind, type PotionKind,
+  type SpellId, type TreasureCard, type WeaponId,
 } from './data';
+
+// ---------- quests ----------
+
+export interface QuestMonster {
+  kind: MonsterKind;
+  x: number;
+  y: number;
+  name?: string;
+  tag?: string; // goals refer to monsters by tag
+  sprite?: string;
+  move?: number;
+  attack?: number;
+  defend?: number;
+  body?: number;
+  mind?: number;
+  spells?: DarkSpellId[];
+}
+
+export interface QuestNote {
+  text: string;
+  gold?: number;
+  potion?: PotionKind;
+  artifact?: ArtifactId;
+  item?: string; // a quest item: finding it fulfils win.find
+}
+
+export type FurnitureKind = 'table' | 'rack' | 'tomb' | 'bookcase' | 'throne' | 'altar' | 'bench' | 'cupboard'
+  | 'fireplace' | 'statue' | 'well';
+
+export interface Furniture { x: number; y: number; w?: number; h?: number; kind: FurnitureKind; note?: string }
+export type TrapType = 'pit' | 'spear' | 'block';
 
 export interface Quest {
   id: string;
   title: string;
   intro: string;
   goal: string;
-  map: string[];
-  monsters: { kind: MonsterKind; x: number; y: number }[];
+  map: string[]; // '#' rock, '.' room, ',' corridor, '+' door, '=' secret door, 'S' start, '>' stairs
+  monsters: QuestMonster[];
   chests: { x: number; y: number; note?: string }[];
-  notes: Record<string, { gold?: number; text: string }>;
+  furniture?: Furniture[];
+  traps?: { x: number; y: number; type: TrapType }[];
+  notes: Record<string, QuestNote>;
   wanderer: MonsterKind;
+  win?: { defeat?: string[]; find?: string; reach?: boolean };
+  reward?: { gold?: number; text?: string };
 }
 
 export interface Pos { x: number; y: number }
 
+// ---------- the party between quests ----------
+
+export interface Kit {
+  id: HeroId;
+  gold: number;
+  weapon: WeaponId;
+  armour: ArmourId[];
+  artifacts: ArtifactId[];
+  potions: PotionKind[];
+  spells: SpellId[]; // spells known (refilled every quest)
+  name?: string; // the player's own name for the hero
+  look?: Look;
+}
+
+export const STARTING_WEAPON: Record<HeroId, WeaponId> = { bram: 'broadsword', tilda: 'shortsword', wren: 'shortsword', ossian: 'dagger' };
+
+export function startingKits(wrenGroup: SpellId[] = [], ossianGroups: SpellId[] = []): Kit[] {
+  return HEROES.map((h) => ({
+    id: h.id, gold: 0, weapon: STARTING_WEAPON[h.id], armour: [], artifacts: [], potions: [],
+    spells: h.id === 'wren' ? wrenGroup : h.id === 'ossian' ? ossianGroups : [],
+  }));
+}
+
+/** Default spell choice: Wren takes Earth, Ossian the other three. */
+export function defaultSpells(wrenGroup: 'fire' | 'air' | 'water' | 'earth' = 'earth'): { wren: SpellId[]; ossian: SpellId[] } {
+  return {
+    wren: SPELLS.filter((sp) => sp.group === wrenGroup).map((sp) => sp.id),
+    ossian: SPELLS.filter((sp) => sp.group !== wrenGroup).map((sp) => sp.id),
+  };
+}
+
+// ---------- game state ----------
+
 export interface Hero extends Pos {
   id: HeroId;
+  name?: string;
+  look?: Look;
   body: number;
   maxBody: number;
   mind: number;
-  attack: number;
-  defend: number;
   gold: number;
+  weapon: WeaponId;
+  armour: ArmourId[];
+  artifacts: ArtifactId[];
   potions: PotionKind[];
+  spells: SpellId[]; // left to cast this quest
   down: boolean;
   searchedRooms: number[];
-  bonusAttack: number; // from a strength potion, used up by the next attack
-  bonusDefend: number; // from a shielding potion, used up by the next defence
-  extraAttack: boolean; // frenzy: one more attack this turn
+  bonusAttack: number;
+  bonusDefend: number;
+  extraAttack: boolean;
+  doubleMove: boolean;
+  passMonsters: boolean;
+  passWalls: boolean;
+  stoneHide: boolean;
+  asleep: boolean;
+  skipTurn: boolean;
 }
 
 export interface Monster extends Pos {
   id: number;
   kind: MonsterKind;
+  name: string;
+  sprite: string;
+  tag?: string;
+  move: number;
+  attack: number;
+  defend: number;
   body: number;
+  maxBody: number;
+  mind: number;
+  spells: DarkSpellId[];
+  asleep: boolean;
+  skipTurn: boolean;
 }
 
 export interface CombatRoll {
@@ -45,31 +135,53 @@ export interface CombatRoll {
   defender: string;
   attackFaces: Face[];
   defendFaces: Face[];
+  defenderIsHero: boolean;
   hits: number;
   blocks: number;
   damage: number;
 }
 
 export interface TurnState {
-  hero: number; // index into heroes
-  moveRoll: number[] | null; // the two movement dice, once rolled
-  moved: boolean;
+  hero: number;
+  moveRoll: number[] | null;
+  stepsLeft: number; // squares still to walk from the roll
+  stepsTaken: number;
+  moved: boolean; // movement over for this turn
   acted: boolean;
 }
 
+export const freshTurn = (hero: number): TurnState => ({ hero, moveRoll: null, stepsLeft: 0, stepsTaken: 0, moved: false, acted: false });
+
+/** Starting an action after walking part of the roll ends the move (move then act, or act then move). */
+function startAction(s: GameState): void {
+  if (s.turn.stepsTaken > 0) finishMove(s);
+}
+
+function finishMove(s: GameState): void {
+  const h = activeHero(s);
+  s.turn.moved = true;
+  s.turn.stepsLeft = 0;
+  h.passMonsters = false;
+  h.passWalls = false;
+}
+
 export interface GameState {
-  version: 1;
-  questId: string;
+  version: 2;
+  quest: Quest;
   width: number;
   height: number;
-  cells: string[]; // one string per row; '+' closed door, '/' open door
-  rooms: number[]; // per cell: -1 rock or wall, 0 corridor, 1+ room id
-  revealed: number[]; // per cell: 1 when seen
+  cells: string[]; // '+' closed door, '/' open door, 'x' rubble; '=' unfound secret door
+  rooms: number[];
+  revealed: number[];
   heroes: Hero[];
   monsters: Monster[];
   nextMonsterId: number;
   chests: { x: number; y: number; note?: string }[];
+  furniture: Furniture[];
+  traps: { x: number; y: number; type: TrapType; found: boolean }[];
   usedNotes: string[];
+  defeated: string[];
+  found: boolean;
   deck: TreasureCard[];
   turn: TurnState;
   round: number;
@@ -94,18 +206,20 @@ export const d6 = (s: GameState) => Math.floor(random(s) * 6) + 1;
 
 const ROOM_FLOOR = new Set(['.', 'S', '>']);
 const WALKABLE = new Set(['.', 'S', '>', ',', '+', '/']);
+const DIRS: Pos[] = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
 
 export const idx = (s: GameState, x: number, y: number) => y * s.width + x;
 export const inside = (s: GameState, x: number, y: number) => x >= 0 && y >= 0 && x < s.width && y < s.height;
 export const cellAt = (s: GameState, x: number, y: number) => (inside(s, x, y) ? s.cells[y][x] : '#');
-const DIRS: Pos[] = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
 
 function setCell(s: GameState, x: number, y: number, c: string): void {
   const row = s.cells[y];
   s.cells[y] = row.slice(0, x) + c + row.slice(x + 1);
 }
 
-function findRooms(map: string[], w: number, h: number): number[] {
+export function findRooms(map: string[]): number[] {
+  const h = map.length;
+  const w = map[0].length;
   const rooms = new Array<number>(w * h).fill(-1);
   let next = 1;
   for (let y = 0; y < h; y++) {
@@ -135,6 +249,21 @@ function findRooms(map: string[], w: number, h: number): number[] {
 export const roomOf = (s: GameState, x: number, y: number) => (inside(s, x, y) ? s.rooms[idx(s, x, y)] : -1);
 export const isRevealed = (s: GameState, x: number, y: number) => inside(s, x, y) && s.revealed[idx(s, x, y)] === 1;
 
+export function furnitureAt(s: GameState, x: number, y: number): Furniture | undefined {
+  return s.furniture.find((f) => x >= f.x && y >= f.y && x < f.x + (f.w ?? 1) && y < f.y + (f.h ?? 1));
+}
+export const chestAt = (s: GameState, x: number, y: number) => s.chests.find((c) => c.x === x && c.y === y);
+export const trapAt = (s: GameState, x: number, y: number) => s.traps.find((t) => t.x === x && t.y === y);
+export const heroAt = (s: GameState, x: number, y: number) => s.heroes.find((h) => !h.down && h.x === x && h.y === y);
+export const monsterAt = (s: GameState, x: number, y: number) => s.monsters.find((m) => m.x === x && m.y === y);
+export const isActiveMonster = (s: GameState, m: Monster) => isRevealed(s, m.x, m.y);
+export const adjacent = (a: Pos, b: Pos) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1;
+const diagonal = (a: Pos, b: Pos) => Math.abs(a.x - b.x) === 1 && Math.abs(a.y - b.y) === 1;
+
+/** Floor a figure can stand on (furniture, chests and rubble block). */
+export const standable = (s: GameState, x: number, y: number) =>
+  WALKABLE.has(cellAt(s, x, y)) && !chestAt(s, x, y) && !furnitureAt(s, x, y);
+
 // ---------- setting up ----------
 
 function shuffle<T>(s: GameState, list: T[]): T[] {
@@ -145,30 +274,47 @@ function shuffle<T>(s: GameState, list: T[]): T[] {
   return list;
 }
 
-export function newGame(quest: Quest, seed: number): GameState {
-  const height = quest.map.length;
-  const width = quest.map[0].length;
+export function makeMonster(id: number, q: QuestMonster): Monster {
+  const def = MONSTERS[q.kind];
+  const body = q.body ?? def.body;
+  return {
+    id, kind: q.kind, x: q.x, y: q.y, name: q.name ?? def.name, sprite: q.sprite ?? def.sprite, tag: q.tag,
+    move: q.move ?? def.move, attack: q.attack ?? def.attack, defend: q.defend ?? def.defend, body, maxBody: body,
+    mind: q.mind ?? def.mind, spells: [...(q.spells ?? [])], asleep: false, skipTurn: false,
+  };
+}
+
+export function newGame(quest: Quest, seed: number, kits: Kit[] = startingKits(defaultSpells().wren, defaultSpells().ossian)): GameState {
   const starts: Pos[] = [];
   quest.map.forEach((row, y) => [...row].forEach((c, x) => c === 'S' && starts.push({ x, y })));
   const s: GameState = {
-    version: 1,
-    questId: quest.id,
-    width,
-    height,
+    version: 2,
+    quest,
+    width: quest.map[0].length,
+    height: quest.map.length,
     cells: quest.map.slice(),
-    rooms: findRooms(quest.map, width, height),
-    revealed: new Array<number>(width * height).fill(0),
-    heroes: HEROES.map((h, i) => ({
-      id: h.id, x: starts[i].x, y: starts[i].y, body: h.body, maxBody: h.body, mind: h.mind,
-      attack: h.attack, defend: h.defend, gold: 0, potions: [], down: false, searchedRooms: [],
-      bonusAttack: 0, bonusDefend: 0, extraAttack: false,
-    })),
-    monsters: quest.monsters.map((m, i) => ({ id: i + 1, kind: m.kind, x: m.x, y: m.y, body: MONSTERS[m.kind].body })),
+    rooms: findRooms(quest.map),
+    revealed: new Array<number>(quest.map[0].length * quest.map.length).fill(0),
+    heroes: HEROES.map((h, i) => {
+      const kit = kits.find((k) => k.id === h.id)!;
+      const mind = h.mind + (kit.artifacts.includes('mindstone') ? 1 : 0);
+      return {
+        id: h.id, name: kit.name, look: kit.look, x: starts[i].x, y: starts[i].y, body: h.body, maxBody: h.body, mind, gold: kit.gold,
+        weapon: kit.weapon, armour: [...kit.armour], artifacts: [...kit.artifacts], potions: [...kit.potions],
+        spells: [...kit.spells], down: false, searchedRooms: [], bonusAttack: 0, bonusDefend: 0, extraAttack: false,
+        doubleMove: false, passMonsters: false, passWalls: false, stoneHide: false, asleep: false, skipTurn: false,
+      };
+    }),
+    monsters: quest.monsters.map((m, i) => makeMonster(i + 1, m)),
     nextMonsterId: quest.monsters.length + 1,
     chests: quest.chests.map((c) => ({ ...c })),
+    furniture: (quest.furniture ?? []).map((f) => ({ ...f })),
+    traps: (quest.traps ?? []).map((t) => ({ ...t, found: false })),
     usedNotes: [],
+    defeated: [],
+    found: false,
     deck: [],
-    turn: { hero: 0, moveRoll: null, moved: false, acted: false },
+    turn: freshTurn(0),
     round: 1,
     rng: seed >>> 0,
     log: [],
@@ -183,12 +329,51 @@ export function newGame(quest: Quest, seed: number): GameState {
 
 export function say(s: GameState, text: string): void {
   s.log.push(text);
-  if (s.log.length > 60) s.log.splice(0, s.log.length - 60);
+  if (s.log.length > 80) s.log.splice(0, s.log.length - 80);
 }
 
-export const heroName = (h: Hero) => HEROES.find((d) => d.id === h.id)!.name;
-export const monsterName = (m: Monster) => MONSTERS[m.kind].name;
+export const heroName = (h: Hero) => h.name || HEROES.find((d) => d.id === h.id)!.name;
 export const activeHero = (s: GameState) => s.heroes[s.turn.hero];
+export const isWizard = (h: { id: HeroId }) => h.id === 'ossian';
+const isUndead = (m: Monster) => m.mind === 0;
+
+// ---------- hero numbers from gear ----------
+
+export function attackDice(h: Hero, target?: Monster): number {
+  let dice = WEAPONS[h.weapon].ranged ? 1 : WEAPONS[h.weapon].dice; // a crossbow fights hand to hand with 1 die
+  if (h.artifacts.includes('sunblade') && !isWizard(h)) dice = Math.max(dice, target && isUndead(target) ? 4 : 3);
+  if (h.artifacts.includes('sparkstaff')) dice = Math.max(dice, 2);
+  return dice;
+}
+
+export function rangedDice(h: Hero): number {
+  return WEAPONS[h.weapon].ranged ? WEAPONS[h.weapon].dice : 0;
+}
+
+export function reachesDiagonally(h: Hero): boolean {
+  return Boolean(WEAPONS[h.weapon].diagonal) || h.artifacts.includes('sparkstaff');
+}
+
+export function defendDice(h: Hero): number {
+  if (h.asleep) return 0;
+  let body = 2;
+  if (h.armour.includes('plate')) body = 4;
+  else if (h.armour.includes('chainmail')) body = 3;
+  if (h.artifacts.includes('wardplate') && !isWizard(h)) body = Math.max(body, 4);
+  let dice = body;
+  if (h.armour.includes('helmet')) dice++;
+  if (h.armour.includes('shield') && !WEAPONS[h.weapon].twoHanded) dice++;
+  if (h.artifacts.includes('starcloak')) dice++;
+  if (h.stoneHide) dice++;
+  return dice + h.bonusDefend;
+}
+
+export function moveDiceCount(h: Hero): number {
+  const n = h.armour.includes('plate') && !h.artifacts.includes('wardplate') ? 1 : 2;
+  return h.doubleMove ? n * 2 : n;
+}
+
+export const inPit = (s: GameState, p: Pos) => s.traps.some((t) => t.type === 'pit' && t.found && t.x === p.x && t.y === p.y);
 
 // ---------- sight ----------
 
@@ -203,10 +388,10 @@ function revealRoom(s: GameState, room: number): void {
   }
 }
 
-const blocksSight = (c: string) => c === '#' || c === '+';
+const blocksSight = (c: string) => c === '#' || c === '+' || c === '=';
 
 /** A straight line between square centres, not passing through walls or closed doors. */
-export function lineOfSight(s: GameState, a: Pos, b: Pos): boolean {
+export function lineOfSight(s: GameState, a: Pos, b: Pos, figuresBlock = false): boolean {
   const steps = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) * 4;
   for (let i = 1; i < steps; i++) {
     const t = i / steps;
@@ -214,8 +399,19 @@ export function lineOfSight(s: GameState, a: Pos, b: Pos): boolean {
     const y = Math.round(a.y + (b.y - a.y) * t);
     if ((x === a.x && y === a.y) || (x === b.x && y === b.y)) continue;
     if (blocksSight(cellAt(s, x, y))) return false;
+    if (figuresBlock && (heroAt(s, x, y) || monsterAt(s, x, y))) return false;
   }
   return true;
+}
+
+/** Corridor squares the hero can see from where they stand. */
+function corridorInSight(s: GameState, h: Pos): Pos[] {
+  const seen: Pos[] = [];
+  for (let y = 0; y < s.height; y++) for (let x = 0; x < s.width; x++) {
+    const c = cellAt(s, x, y);
+    if ((c === ',' || c === '+' || c === '/') && lineOfSight(s, h, { x, y })) seen.push({ x, y });
+  }
+  return seen;
 }
 
 export function updateSight(s: GameState): void {
@@ -223,19 +419,17 @@ export function updateSight(s: GameState): void {
     if (h.down) continue;
     const room = roomOf(s, h.x, h.y);
     if (room > 0) revealRoom(s, room);
-    // the square itself and its neighbours (doorways, corridor ends)
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-      if (inside(s, h.x + dx, h.y + dy)) s.revealed[idx(s, h.x + dx, h.y + dy)] = 1;
+      const x = h.x + dx, y = h.y + dy;
+      if (inside(s, x, y) && cellAt(s, x, y) !== '=') s.revealed[idx(s, x, y)] = 1;
+      else if (inside(s, x, y)) s.revealed[idx(s, x, y)] = 1; // a secret door looks like wall
     }
-    // corridors in sight
     if (room <= 0) {
-      for (let y = 0; y < s.height; y++) for (let x = 0; x < s.width; x++) {
-        const c = cellAt(s, x, y);
-        if ((c === ',' || c === '+' || c === '/') && lineOfSight(s, h, { x, y })) {
-          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-            if (inside(s, x + dx, y + dy) && cellAt(s, x + dx, y + dy) === '#') s.revealed[idx(s, x + dx, y + dy)] = 1;
-          }
-          s.revealed[idx(s, x, y)] = 1;
+      for (const p of corridorInSight(s, h)) {
+        s.revealed[idx(s, p.x, p.y)] = 1;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const c = cellAt(s, p.x + dx, p.y + dy);
+          if (inside(s, p.x + dx, p.y + dy) && (c === '#' || c === '=')) s.revealed[idx(s, p.x + dx, p.y + dy)] = 1;
         }
       }
     }
@@ -248,18 +442,14 @@ function openDoor(s: GameState, x: number, y: number): void {
   for (const d of DIRS) {
     const room = roomOf(s, x + d.x, y + d.y);
     if (room > 0) revealRoom(s, room);
+    if (cellAt(s, x + d.x, y + d.y) === ',') s.revealed[idx(s, x + d.x, y + d.y)] = 1;
   }
 }
 
-// ---------- who is where ----------
-
-export const heroAt = (s: GameState, x: number, y: number) => s.heroes.find((h) => !h.down && h.x === x && h.y === y);
-export const monsterAt = (s: GameState, x: number, y: number) => s.monsters.find((m) => m.x === x && m.y === y);
-export const chestAt = (s: GameState, x: number, y: number) => s.chests.find((c) => c.x === x && c.y === y);
-export const isActiveMonster = (s: GameState, m: Monster) => isRevealed(s, m.x, m.y);
-export const adjacent = (a: Pos, b: Pos) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1;
-
-const walkable = (s: GameState, x: number, y: number) => WALKABLE.has(cellAt(s, x, y)) && !chestAt(s, x, y);
+/** Monsters that can see this square. */
+export function monstersInSight(s: GameState, p: Pos): Monster[] {
+  return s.monsters.filter((m) => isActiveMonster(s, m) && lineOfSight(s, p, m));
+}
 
 // ---------- hero movement ----------
 
@@ -267,8 +457,8 @@ const walkable = (s: GameState, x: number, y: number) => WALKABLE.has(cellAt(s, 
 export function reachable(s: GameState): Map<number, Pos[]> {
   const result = new Map<number, Pos[]>();
   const h = activeHero(s);
-  if (!s.turn.moveRoll || s.turn.moved) return result;
-  const steps = s.turn.moveRoll.reduce((a, b) => a + b, 0);
+  if (!s.turn.moveRoll || s.turn.moved || s.result !== 'playing') return result;
+  const steps = s.turn.stepsLeft;
   const seen = new Map<number, Pos[]>([[idx(s, h.x, h.y), []]]);
   let frontier: Pos[] = [{ x: h.x, y: h.y }];
   for (let step = 1; step <= steps && frontier.length; step++) {
@@ -277,12 +467,15 @@ export function reachable(s: GameState): Map<number, Pos[]> {
       for (const d of DIRS) {
         const nx = p.x + d.x, ny = p.y + d.y;
         const k = idx(s, nx, ny);
-        if (!inside(s, nx, ny) || seen.has(k) || !walkable(s, nx, ny)) continue;
-        if (monsterAt(s, nx, ny)) continue; // can't pass monsters
+        if (!inside(s, nx, ny) || seen.has(k) || !isRevealed(s, nx, ny)) continue; // only squares already seen
+        const c = cellAt(s, nx, ny);
+        const throughWall = h.passWalls && (c === '#' || c === '=') && nx > 0 && ny > 0 && nx < s.width - 1 && ny < s.height - 1;
+        if (!throughWall && !standable(s, nx, ny)) continue;
+        if (monsterAt(s, nx, ny) && !h.passMonsters) continue;
         const path = [...seen.get(idx(s, p.x, p.y))!, { x: nx, y: ny }];
         seen.set(k, path);
         next.push({ x: nx, y: ny });
-        if (!heroAt(s, nx, ny)) result.set(k, path); // can pass heroes, not stop on them
+        if (!throughWall && !heroAt(s, nx, ny) && !monsterAt(s, nx, ny)) result.set(k, path);
       }
     }
     frontier = next;
@@ -291,34 +484,98 @@ export function reachable(s: GameState): Map<number, Pos[]> {
 }
 
 export function rollMove(s: GameState): boolean {
+  const h = activeHero(s);
   if (s.result !== 'playing' || s.turn.moveRoll || s.turn.moved) return false;
-  s.turn.moveRoll = [d6(s), d6(s)];
-  const total = s.turn.moveRoll[0] + s.turn.moveRoll[1];
-  say(s, `${heroName(activeHero(s))} rolls ${s.turn.moveRoll.join(' + ')} = ${total} to move.`);
+  s.turn.moveRoll = Array.from({ length: moveDiceCount(h) }, () => d6(s));
+  const total = s.turn.moveRoll.reduce((a, b) => a + b, 0);
+  s.turn.stepsLeft = total;
+  h.doubleMove = false;
+  say(s, `${heroName(h)} rolls ${s.turn.moveRoll.join(' + ')} = ${total} to move.`);
   return true;
 }
 
-export function moveTo(s: GameState, x: number, y: number): boolean {
-  if (s.result !== 'playing') return false;
+/** Moves along the path to (x, y). Traps can stop the move early. Returns the squares actually walked. */
+export function moveTo(s: GameState, x: number, y: number): Pos[] | null {
+  if (s.result !== 'playing') return null;
   const path = reachable(s).get(idx(s, x, y));
-  if (!path) return false;
+  if (!path) return null;
   const h = activeHero(s);
-  for (const p of path) {
+  const walked: Pos[] = [];
+  const start: Pos = { x: h.x, y: h.y };
+  for (let i = 0; i < path.length; i++) {
+    const p = path[i];
+    const last = i === path.length - 1;
     if (cellAt(s, p.x, p.y) === '+') openDoor(s, p.x, p.y);
+    h.x = p.x;
+    h.y = p.y;
+    walked.push(p);
+    const trap = trapAt(s, p.x, p.y);
+    if (trap && !trap.found) {
+      // falling stones push the hero back to the last free square they walked through
+      const back = [...walked.slice(0, -1)].reverse().find((q) => !heroAt(s, q.x, q.y)) ?? start;
+      springTrap(s, h, trap, back);
+      break;
+    }
+    if (trap && trap.found && trap.type === 'pit' && !last) {
+      // jumping a known pit: a sword face means a fall
+      if (faceOf(d6(s)) === 'hit') {
+        say(s, `${heroName(h)} tries to jump the pit, but falls in!`);
+        hurtHero(s, h, 1);
+        break;
+      }
+      say(s, `${heroName(h)} jumps over the pit.`);
+    }
   }
-  h.x = x;
-  h.y = y;
-  s.turn.moved = true;
+  s.turn.stepsTaken += walked.length;
+  s.turn.stepsLeft = Math.max(0, s.turn.stepsLeft - walked.length);
+  if (walked.length < path.length || s.turn.stepsLeft === 0) finishMove(s); // a trap stops the move
   updateSight(s);
   checkWin(s);
-  return true;
+  return walked;
+}
+
+function springTrap(s: GameState, h: Hero, trap: GameState['traps'][number], prev: Pos): void {
+  if (trap.type === 'pit') {
+    trap.found = true;
+    say(s, `${heroName(h)} falls into a hidden pit!`);
+    hurtHero(s, h, 1);
+  } else if (trap.type === 'spear') {
+    s.traps = s.traps.filter((t) => t !== trap);
+    say(s, `A spear shoots out of the wall at ${heroName(h)}!`);
+    if (faceOf(d6(s)) === 'hit') hurtHero(s, h, 1);
+    else say(s, `${heroName(h)} dodges it.`);
+  } else {
+    s.traps = s.traps.filter((t) => t !== trap);
+    const hits = Array.from({ length: 3 }, () => faceOf(d6(s))).filter((f) => f === 'hit').length;
+    say(s, `Stones fall from the ceiling onto ${heroName(h)}!`);
+    h.x = prev.x;
+    h.y = prev.y;
+    setCell(s, trap.x, trap.y, 'x');
+    if (hits) hurtHero(s, h, hits);
+    else say(s, `${heroName(h)} jumps clear. The way is blocked by rubble.`);
+  }
+}
+
+// ---------- winning ----------
+
+export function goalsLeft(s: GameState): string[] {
+  const win = s.quest.win ?? { reach: true };
+  const left: string[] = [];
+  for (const tag of win.defeat ?? []) {
+    if (s.monsters.some((m) => m.tag === tag)) left.push(`defeat ${s.monsters.find((m) => m.tag === tag)!.name}`);
+  }
+  if (win.find && !s.found) left.push(`find ${win.find}`);
+  return left;
 }
 
 function checkWin(s: GameState): void {
-  if (s.heroes.some((h) => !h.down && cellAt(s, h.x, h.y) === '>')) {
-    s.result = 'won';
-    say(s, 'The party reaches the stairs. Quest complete!');
-  }
+  if (s.result !== 'playing') return;
+  const win = s.quest.win ?? { reach: true };
+  if (goalsLeft(s).length) return;
+  const onStairs = s.heroes.some((h) => !h.down && cellAt(s, h.x, h.y) === '>');
+  if (win.reach !== false && !onStairs) return;
+  s.result = 'won';
+  say(s, win.reach !== false ? 'The party reaches the stairs. Quest complete!' : 'Quest complete!');
 }
 
 // ---------- combat ----------
@@ -327,58 +584,81 @@ function rollFaces(s: GameState, n: number): Face[] {
   return Array.from({ length: Math.max(0, n) }, () => faceOf(d6(s)));
 }
 
-function combat(s: GameState, attacker: string, attackDice: number, defender: string, defendDice: number, defenderIsHero: boolean): CombatRoll {
-  const attackFaces = rollFaces(s, attackDice);
-  const defendFaces = rollFaces(s, defendDice);
+function combat(s: GameState, attacker: string, attackDiceN: number, defender: string, defendDiceN: number, defenderIsHero: boolean): CombatRoll {
+  const attackFaces = rollFaces(s, attackDiceN);
+  const defendFaces = rollFaces(s, defendDiceN);
   const hits = attackFaces.filter((f) => f === 'hit').length;
   const shield: Face = defenderIsHero ? 'heroShield' : 'monsterShield';
   const blocks = defendFaces.filter((f) => f === shield).length;
   const damage = Math.max(0, hits - blocks);
-  const roll = { attacker, defender, attackFaces, defendFaces, hits, blocks, damage };
+  const roll = { attacker, defender, attackFaces, defendFaces, defenderIsHero, hits, blocks, damage };
   s.lastRoll = roll;
   return roll;
 }
 
-/** Monsters the active hero may attack now (next to them, not diagonal). */
+/** Monsters the active hero may attack now: next to them (diagonal with some weapons), or in sight with a crossbow. */
 export function attackTargets(s: GameState): Monster[] {
   const h = activeHero(s);
-  if (s.result !== 'playing' || s.turn.acted) return [];
-  return s.monsters.filter((m) => adjacent(h, m));
+  if (s.result !== 'playing' || s.turn.acted || h.asleep) return [];
+  return s.monsters.filter((m) => isActiveMonster(s, m) && (adjacent(h, m) || (reachesDiagonally(h) && diagonal(h, m)) ||
+    (rangedDice(h) > 0 && !adjacent(h, m) && !diagonal(h, m) && lineOfSight(s, h, m, true))));
+}
+
+function damageMonster(s: GameState, m: Monster, damage: number, who: string): void {
+  m.body -= damage;
+  if (m.body <= 0) {
+    s.monsters = s.monsters.filter((x) => x !== m);
+    if (m.tag) s.defeated.push(m.tag);
+    say(s, `The ${m.name} is defeated${who ? ` by ${who}` : ''}!`);
+    checkWin(s);
+  } else if (damage) {
+    say(s, `The ${m.name} has ${m.body} Body left.`);
+  }
 }
 
 export function attack(s: GameState, monsterId: number): boolean {
   const h = activeHero(s);
   const m = s.monsters.find((x) => x.id === monsterId);
   if (!m || !attackTargets(s).includes(m)) return false;
-  const def = MONSTERS[m.kind];
-  const r = combat(s, heroName(h), h.attack + h.bonusAttack, def.name, def.defend, false);
+  startAction(s);
+  const ranged = !adjacent(h, m) && !diagonal(h, m);
+  const dice = Math.max(1, (ranged ? rangedDice(h) : attackDice(h, m)) + h.bonusAttack - (inPit(s, h) ? 1 : 0));
+  const r = combat(s, heroName(h), dice, m.name, m.asleep ? 0 : m.defend, false);
   h.bonusAttack = 0;
-  m.body -= r.damage;
-  say(s, `${heroName(h)} attacks the ${def.name}: ${r.hits} hit${r.hits === 1 ? '' : 's'}, ${r.blocks} blocked.` +
-    (m.body <= 0 ? ` The ${def.name} is defeated!` : r.damage ? ` It has ${m.body} Body left.` : ''));
-  if (m.body <= 0) s.monsters = s.monsters.filter((x) => x !== m);
+  say(s, `${heroName(h)} ${ranged ? 'shoots at' : 'attacks'} the ${m.name}: ${r.hits} hit${r.hits === 1 ? '' : 's'}, ${r.blocks} blocked.`);
+  damageMonster(s, m, r.damage, '');
   if (h.extraAttack) h.extraAttack = false;
   else s.turn.acted = true;
   return true;
 }
 
-function monsterAttacks(s: GameState, m: Monster, h: Hero): void {
-  const def = MONSTERS[m.kind];
-  const r = combat(s, def.name, def.attack, heroName(h), h.defend + h.bonusDefend, true);
-  h.bonusDefend = 0;
-  h.body = Math.max(0, h.body - r.damage);
-  say(s, `The ${def.name} attacks ${heroName(h)}: ${r.hits} hit${r.hits === 1 ? '' : 's'}, ${r.blocks} blocked` +
-    (r.damage ? `, ${r.damage} Body lost.` : '.'));
+function hurtHero(s: GameState, h: Hero, damage: number): void {
+  if (damage <= 0) return;
+  h.body = Math.max(0, h.body - damage);
+  h.stoneHide = false;
+  say(s, `${heroName(h)} loses ${damage} Body.`);
   if (h.body === 0) heroDown(s, h);
 }
 
+function monsterAttacks(s: GameState, m: Monster, h: Hero): void {
+  const r = combat(s, m.name, m.attack, heroName(h), defendDice(h), true);
+  h.bonusDefend = 0;
+  say(s, `The ${m.name} attacks ${heroName(h)}: ${r.hits} hit${r.hits === 1 ? '' : 's'}, ${r.blocks} blocked.`);
+  hurtHero(s, h, r.damage);
+}
+
 function heroDown(s: GameState, h: Hero): void {
-  // a healing potion saves a fallen hero straight away
   const potion = h.potions.indexOf('healing');
   if (potion >= 0) {
     h.potions.splice(potion, 1);
     h.body = Math.min(h.maxBody, d6(s));
     say(s, `${heroName(h)} falls, but drinks a ${POTIONS.healing.name} just in time: ${h.body} Body.`);
+    return;
+  }
+  if (h.artifacts.includes('lifeflask')) {
+    h.artifacts = h.artifacts.filter((a) => a !== 'lifeflask');
+    h.body = h.maxBody;
+    say(s, `${heroName(h)} falls, but the ${ARTIFACTS.lifeflask.name} brings them back at full strength!`);
     return;
   }
   h.down = true;
@@ -389,27 +669,43 @@ function heroDown(s: GameState, h: Hero): void {
   }
 }
 
-// ---------- searching ----------
+// ---------- searching (one action each; not with a monster in sight) ----------
+
+export function canSearch(s: GameState): boolean {
+  const h = activeHero(s);
+  return s.result === 'playing' && !s.turn.acted && !h.asleep && monstersInSight(s, h).length === 0;
+}
 
 export function canSearchTreasure(s: GameState): boolean {
   const h = activeHero(s);
   const room = roomOf(s, h.x, h.y);
-  if (s.result !== 'playing' || s.turn.acted || room <= 0 || h.searchedRooms.includes(room)) return false;
-  return !s.monsters.some((m) => roomOf(s, m.x, m.y) === room); // not with monsters in the room
+  return canSearch(s) && room > 0 && !h.searchedRooms.includes(room);
 }
 
-export function searchTreasure(s: GameState, quest: Quest): boolean {
+function giveNote(s: GameState, h: Hero, letter: string): void {
+  const note = s.quest.notes[letter];
+  s.usedNotes.push(letter);
+  say(s, note.text);
+  if (note.gold) h.gold += note.gold;
+  if (note.potion) h.potions.push(note.potion);
+  if (note.artifact && !h.artifacts.includes(note.artifact)) h.artifacts.push(note.artifact);
+  if (note.item) {
+    s.found = true;
+    checkWin(s);
+  }
+}
+
+export function searchTreasure(s: GameState): boolean {
   if (!canSearchTreasure(s)) return false;
   const h = activeHero(s);
   const room = roomOf(s, h.x, h.y);
+  startAction(s);
   h.searchedRooms.push(room);
   s.turn.acted = true;
-  const chest = s.chests.find((c) => roomOf(s, c.x, c.y) === room && c.note && !s.usedNotes.includes(c.note));
-  if (chest?.note) {
-    const note = quest.notes[chest.note];
-    s.usedNotes.push(chest.note);
-    h.gold += note.gold ?? 0;
-    say(s, `${heroName(h)} searches the room. ${note.text}`);
+  say(s, `${heroName(h)} searches the room for treasure.`);
+  const holders = [...s.chests, ...s.furniture].filter((c) => c.note && roomOf(s, c.x, c.y) === room && !s.usedNotes.includes(c.note));
+  if (holders.length) {
+    giveNote(s, h, holders[0].note!);
     return true;
   }
   const card = s.deck.shift()!;
@@ -427,32 +723,100 @@ export function searchTreasure(s: GameState, quest: Quest): boolean {
       break;
     case 'hazard':
       say(s, card.hazard === 'arrow' ? `An arrow shoots from the wall at ${heroName(h)}!` : `The floor gives way under ${heroName(h)}!`);
-      h.body = Math.max(0, h.body - 1);
-      say(s, `${heroName(h)} loses 1 Body.`);
-      if (h.body === 0) heroDown(s, h);
+      hurtHero(s, h, 1);
       break;
     case 'wanderer':
-      wanderer(s, quest, h);
+      wanderer(s, h);
       break;
     case 'nothing':
-      say(s, `${heroName(h)} searches the room but finds nothing.`);
+      say(s, 'There is nothing here.');
       break;
   }
   if (back) s.deck.push(card);
   return true;
 }
 
-function wanderer(s: GameState, quest: Quest, h: Hero): void {
+/** Squares a search covers: the whole room, or the corridor the hero can see. */
+function searchArea(s: GameState, h: Hero): Pos[] {
+  const room = roomOf(s, h.x, h.y);
+  if (room > 0) {
+    const area: Pos[] = [];
+    for (let y = 0; y < s.height; y++) for (let x = 0; x < s.width; x++) if (s.rooms[idx(s, x, y)] === room) area.push({ x, y });
+    return area;
+  }
+  return [{ x: h.x, y: h.y }, ...corridorInSight(s, h)];
+}
+
+export function searchTraps(s: GameState): boolean {
+  if (!canSearch(s)) return false;
+  const h = activeHero(s);
+  startAction(s);
+  s.turn.acted = true;
+  const area = searchArea(s, h);
+  const found = s.traps.filter((t) => !t.found && area.some((p) => p.x === t.x && p.y === t.y));
+  found.forEach((t) => (t.found = true));
+  say(s, found.length ? `${heroName(h)} finds ${found.length} trap${found.length > 1 ? 's' : ''}!` : `${heroName(h)} searches for traps and finds none.`);
+  return true;
+}
+
+export function searchSecretDoors(s: GameState): boolean {
+  if (!canSearch(s)) return false;
+  const h = activeHero(s);
+  startAction(s);
+  s.turn.acted = true;
+  const area = searchArea(s, h);
+  let found = 0;
+  for (const p of area) {
+    for (const d of DIRS) {
+      if (cellAt(s, p.x + d.x, p.y + d.y) === '=') {
+        setCell(s, p.x + d.x, p.y + d.y, '+');
+        s.revealed[idx(s, p.x + d.x, p.y + d.y)] = 1;
+        found++;
+      }
+    }
+  }
+  say(s, found ? `${heroName(h)} finds a secret door!` : `${heroName(h)} searches the walls and finds no secret door.`);
+  return true;
+}
+
+export function canDisarm(s: GameState, h: Hero = activeHero(s)): boolean {
+  return h.id === 'tilda' || h.armour.includes('toolkit');
+}
+
+export function disarmTargets(s: GameState): GameState['traps'] {
+  const h = activeHero(s);
+  if (s.result !== 'playing' || s.turn.acted || h.asleep || !canDisarm(s)) return [];
+  return s.traps.filter((t) => t.found && t.type !== 'pit' && (adjacent(h, t) || (t.x === h.x && t.y === h.y)));
+}
+
+export function disarm(s: GameState, x: number, y: number): boolean {
+  const h = activeHero(s);
+  const trap = disarmTargets(s).find((t) => t.x === x && t.y === y);
+  if (!trap) return false;
+  startAction(s);
+  s.turn.acted = true;
+  const face = faceOf(d6(s));
+  const fail = h.id === 'tilda' ? face === 'monsterShield' : face === 'hit';
+  if (!fail) {
+    s.traps = s.traps.filter((t) => t !== trap);
+    say(s, `${heroName(h)} disarms the trap.`);
+  } else {
+    say(s, `${heroName(h)} slips while disarming the trap!`);
+    springTrap(s, h, trap, { x: h.x, y: h.y });
+  }
+  return true;
+}
+
+function wanderer(s: GameState, h: Hero): void {
   const spot = DIRS.map((d) => ({ x: h.x + d.x, y: h.y + d.y }))
-    .find((p) => walkable(s, p.x, p.y) && !heroAt(s, p.x, p.y) && !monsterAt(s, p.x, p.y));
-  const def = MONSTERS[quest.wanderer];
+    .find((p) => standable(s, p.x, p.y) && !heroAt(s, p.x, p.y) && !monsterAt(s, p.x, p.y));
   if (!spot) {
-    say(s, `${heroName(h)} hears something moving in the dark, but nothing comes.`);
+    say(s, 'Something moves in the dark, but nothing comes.');
     return;
   }
-  const m: Monster = { id: s.nextMonsterId++, kind: quest.wanderer, x: spot.x, y: spot.y, body: def.body };
+  const m = makeMonster(s.nextMonsterId++, { kind: s.quest.wanderer, x: spot.x, y: spot.y });
   s.monsters.push(m);
-  say(s, `A wandering ${def.name} jumps out!`);
+  say(s, `A wandering ${m.name} jumps out!`);
   monsterAttacks(s, m, h);
 }
 
@@ -466,7 +830,7 @@ export function drinkPotion(s: GameState, potionIndex: number): boolean {
   if (p === 'healing') {
     const roll = d6(s);
     h.body = Math.min(h.maxBody, h.body + roll);
-    say(s, `${heroName(h)} drinks a ${POTIONS.healing.name}: +${roll}, now ${h.body} Body.`);
+    say(s, `${heroName(h)} drinks a ${POTIONS.healing.name}: now ${h.body} Body.`);
   } else if (p === 'strength') {
     h.bonusAttack = 2;
     say(s, `${heroName(h)} drinks a ${POTIONS.strength.name}: +2 attack dice next attack.`);
@@ -480,25 +844,130 @@ export function drinkPotion(s: GameState, potionIndex: number): boolean {
   return true;
 }
 
+// ---------- spells (an action; each spell once per quest) ----------
+
+export const spellDef = (id: SpellId) => SPELLS.find((sp) => sp.id === id)!;
+
+export function spellTargets(s: GameState, id: SpellId): { heroes: Hero[]; monsters: Monster[] } {
+  const h = activeHero(s);
+  const none = { heroes: [], monsters: [] };
+  if (s.result !== 'playing' || s.turn.acted || h.asleep || !h.spells.includes(id)) return none;
+  const sp = spellDef(id);
+  if (sp.target === 'hero') {
+    const healing = id === 'mend' || id === 'coolspring';
+    return { heroes: s.heroes.filter((x) => !x.down && (x === h || lineOfSight(s, h, x)) && (!healing || x.body < x.maxBody)), monsters: [] };
+  }
+  return { heroes: [], monsters: s.monsters.filter((m) => isActiveMonster(s, m) && lineOfSight(s, h, m)) };
+}
+
+export function castSpell(s: GameState, id: SpellId, target: { hero?: number; monster?: number }): boolean {
+  const h = activeHero(s);
+  const t = spellTargets(s, id);
+  const th = target.hero !== undefined ? s.heroes[target.hero] : undefined;
+  const tm = target.monster !== undefined ? s.monsters.find((m) => m.id === target.monster) : undefined;
+  if ((th && !t.heroes.includes(th)) || (tm && !t.monsters.includes(tm)) || (!th && !tm)) return false;
+  startAction(s);
+  h.spells = h.spells.filter((x) => x !== id);
+  s.turn.acted = true;
+  const sp = spellDef(id);
+  say(s, `${heroName(h)} casts ${sp.name}${th ? ` on ${th === h ? 'themself' : heroName(th)}` : tm ? ` at the ${tm.name}` : ''}.`);
+  switch (id) {
+    case 'spark': {
+      if (d6(s) >= 5) say(s, `The ${tm!.name} shrugs it off.`);
+      else damageMonster(s, tm!, 1, heroName(h));
+      break;
+    }
+    case 'fireburst': {
+      const saved = [d6(s), d6(s)].filter((r) => r >= 5).length;
+      if (saved) say(s, `The ${tm!.name} saves ${saved}.`);
+      damageMonster(s, tm!, 2 - saved, heroName(h));
+      break;
+    }
+    case 'skyfriend': {
+      const r = combat(s, 'Sky Friend', 5, tm!.name, tm!.asleep ? 0 : tm!.defend, false);
+      say(s, `The spirit strikes: ${r.hits} hits, ${r.blocks} blocked.`);
+      damageMonster(s, tm!, r.damage, 'the spirit');
+      break;
+    }
+    case 'gust':
+      tm!.skipTurn = true;
+      say(s, `The ${tm!.name} is spun around and will lose its next turn.`);
+      break;
+    case 'slumber':
+      if (isUndead(tm!)) say(s, `The ${tm!.name} never sleeps. Nothing happens.`);
+      else {
+        tm!.asleep = true;
+        say(s, `The ${tm!.name} falls asleep.`);
+      }
+      break;
+    case 'braveheart':
+      th!.bonusAttack = 2;
+      break;
+    case 'tailwind':
+      th!.doubleMove = true;
+      break;
+    case 'fogcloak':
+      th!.passMonsters = true;
+      break;
+    case 'rockwalk':
+      th!.passWalls = true;
+      break;
+    case 'stonehide':
+      th!.stoneHide = true;
+      break;
+    case 'coolspring':
+    case 'mend':
+      th!.body = Math.min(th!.maxBody, th!.body + 4);
+      say(s, `${heroName(th!)} now has ${th!.body} Body.`);
+      break;
+  }
+  return true;
+}
+
 // ---------- turns ----------
+
+/** Rolls one die per Mind point; a 6 wakes the sleeper. */
+function wakes(s: GameState, mind: number): boolean {
+  for (let i = 0; i < Math.max(1, mind); i++) if (d6(s) === 6) return true;
+  return false;
+}
 
 export function endTurn(s: GameState): void {
   if (s.result !== 'playing') return;
   activeHero(s).extraAttack = false;
-  let next = s.turn.hero + 1;
-  while (next < s.heroes.length && s.heroes[next].down) next++;
-  if (next >= s.heroes.length) {
-    monsterTurn(s);
-    if (s.result !== 'playing') return;
-    s.round++;
-    next = s.heroes.findIndex((h) => !h.down);
+  let next = s.turn.hero;
+  for (let guard = 0; guard < 12; guard++) {
+    next++;
+    if (next >= s.heroes.length) {
+      monsterTurn(s);
+      if (s.result !== 'playing') return;
+      s.round++;
+      next = 0;
+    }
+    const h = s.heroes[next];
+    if (h.down) continue;
+    if (h.skipTurn) {
+      h.skipTurn = false;
+      say(s, `${heroName(h)} is still dizzy and loses this turn.`);
+      continue;
+    }
+    if (h.asleep) {
+      if (wakes(s, h.mind)) {
+        h.asleep = false;
+        say(s, `${heroName(h)} wakes up!`);
+      } else {
+        say(s, `${heroName(h)} is fast asleep.`);
+        continue;
+      }
+    }
+    break;
   }
-  s.turn = { hero: next, moveRoll: null, moved: false, acted: false };
+  s.turn = freshTurn(next);
   say(s, `${heroName(s.heroes[next])}'s turn.`);
 }
 
-/** Shortest walking distance for a monster to every square (closed doors and heroes block; monsters don't). */
-function monsterDistances(s: GameState, from: Pos): Map<number, Pos[]> {
+/** Shortest walking path for a monster to every square (closed doors and heroes block). */
+function monsterPaths(s: GameState, from: Pos): Map<number, Pos[]> {
   const seen = new Map<number, Pos[]>([[idx(s, from.x, from.y), []]]);
   const queue: Pos[] = [from];
   while (queue.length) {
@@ -507,8 +976,7 @@ function monsterDistances(s: GameState, from: Pos): Map<number, Pos[]> {
       const nx = p.x + d.x, ny = p.y + d.y;
       const k = idx(s, nx, ny);
       if (!inside(s, nx, ny) || seen.has(k)) continue;
-      const c = cellAt(s, nx, ny);
-      if (!WALKABLE.has(c) || c === '+' || chestAt(s, nx, ny) || heroAt(s, nx, ny)) continue;
+      if (!standable(s, nx, ny) || cellAt(s, nx, ny) === '+' || heroAt(s, nx, ny)) continue;
       seen.set(k, [...seen.get(idx(s, p.x, p.y))!, { x: nx, y: ny }]);
       queue.push({ x: nx, y: ny });
     }
@@ -516,26 +984,88 @@ function monsterDistances(s: GameState, from: Pos): Map<number, Pos[]> {
   return seen;
 }
 
+function castDark(s: GameState, m: Monster): boolean {
+  const seen = s.heroes.filter((h) => !h.down && lineOfSight(s, m, h));
+  if (!seen.length || !m.spells.length) return false;
+  const next = adjacent(m, seen[0]) || seen.some((h) => adjacent(h, m));
+  if (next && random(s) < 0.5) return false; // up close it often just fights
+  const pick = (id: DarkSpellId) => m.spells.includes(id);
+  const sameRoom = seen.filter((h) => roomOf(s, h.x, h.y) > 0 && roomOf(s, h.x, h.y) === roomOf(s, m.x, m.y));
+  let id: DarkSpellId | undefined;
+  if (pick('firestorm') && sameRoom.length >= 2) id = 'firestorm';
+  else if (pick('summon') && s.monsters.filter((x) => isActiveMonster(s, x)).length <= 2) id = 'summon';
+  else if (pick('darkbolt')) id = 'darkbolt';
+  else id = m.spells.find((x) => x !== 'firestorm' && x !== 'summon') ?? m.spells[0];
+  m.spells = m.spells.filter((x) => x !== id);
+  const weakest = [...seen].sort((a, b) => a.body - b.body)[0];
+  const strongest = [...seen].sort((a, b) => b.body - a.body)[0];
+  say(s, `The ${m.name} casts ${DARK_SPELLS[id].name}!`);
+  switch (id) {
+    case 'darkbolt': {
+      const saved = [d6(s), d6(s)].filter((r) => r >= 5).length;
+      if (saved) say(s, `${heroName(weakest)} saves ${saved}.`);
+      hurtHero(s, weakest, 2 - saved);
+      break;
+    }
+    case 'firestorm':
+      for (const h of sameRoom) {
+        const blocks = rollFaces(s, defendDice(h)).filter((f) => f === 'heroShield').length;
+        hurtHero(s, h, Math.max(0, 3 - blocks));
+      }
+      break;
+    case 'dreamdust':
+      strongest.asleep = true;
+      say(s, `${heroName(strongest)} falls asleep.`);
+      break;
+    case 'tempest':
+      strongest.skipTurn = true;
+      say(s, `${heroName(strongest)} is spun around and will lose their next turn.`);
+      break;
+    case 'summon': {
+      let made = 0;
+      const want = 1 + Math.floor(random(s) * 3);
+      for (const d of [...DIRS, { x: 1, y: 1 }, { x: -1, y: -1 }, { x: 1, y: -1 }, { x: -1, y: 1 }]) {
+        const p = { x: m.x + d.x, y: m.y + d.y };
+        if (made >= want || !standable(s, p.x, p.y) || heroAt(s, p.x, p.y) || monsterAt(s, p.x, p.y)) continue;
+        s.monsters.push(makeMonster(s.nextMonsterId++, { kind: s.quest.wanderer, x: p.x, y: p.y }));
+        made++;
+      }
+      say(s, made ? `${made} ${MONSTERS[s.quest.wanderer].name}${made > 1 ? 's appear' : ' appears'}!` : 'But nothing comes.');
+      break;
+    }
+  }
+  return true;
+}
+
 export function monsterTurn(s: GameState): void {
   for (const m of [...s.monsters]) {
     if (s.result !== 'playing') return;
     if (!s.monsters.includes(m) || !isActiveMonster(s, m)) continue;
-    const def = MONSTERS[m.kind];
+    if (m.asleep) {
+      if (wakes(s, m.mind)) {
+        m.asleep = false;
+        say(s, `The ${m.name} wakes up.`);
+      }
+      continue;
+    }
+    if (m.skipTurn) {
+      m.skipTurn = false;
+      continue;
+    }
+    if (castDark(s, m)) continue;
     const living = s.heroes.filter((h) => !h.down);
     let target = living.filter((h) => adjacent(h, m)).sort((a, b) => a.body - b.body)[0];
     if (!target) {
-      // walk towards the closest hero it can reach, and stop next to them
-      const dist = monsterDistances(s, m);
+      const paths = monsterPaths(s, m);
       let best: Pos[] | null = null;
       for (const h of living) {
         for (const d of DIRS) {
-          const p = dist.get(idx(s, h.x + d.x, h.y + d.y));
+          const p = paths.get(idx(s, h.x + d.x, h.y + d.y));
           if (p && (best === null || p.length < best.length)) best = p;
         }
       }
       if (best) {
-        // go as far as Move allows, but don't end on another monster
-        let stop = Math.min(def.move, best.length);
+        let stop = Math.min(m.move, best.length);
         while (stop > 0 && monsterAt(s, best[stop - 1].x, best[stop - 1].y)) stop--;
         if (stop > 0) {
           m.x = best[stop - 1].x;
@@ -554,8 +1084,18 @@ export const saveText = (s: GameState) => JSON.stringify(s);
 export function loadText(text: string): GameState | null {
   try {
     const s = JSON.parse(text) as GameState;
-    return s && s.version === 1 && Array.isArray(s.cells) ? s : null;
+    return s && s.version === 2 && Array.isArray(s.cells) && s.quest ? s : null;
   } catch {
     return null;
   }
 }
+
+/** What the party keeps from a finished quest. */
+export function kitsAfter(s: GameState, before: Kit[]): Kit[] {
+  return s.heroes.map((h) => {
+    const old = before.find((k) => k.id === h.id)!;
+    return { ...old, gold: h.gold, potions: [...h.potions], artifacts: [...h.artifacts] };
+  });
+}
+
+export { ARMOUR, WEAPONS };

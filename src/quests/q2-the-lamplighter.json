@@ -1,0 +1,67 @@
+{
+  "id": "q2",
+  "title": "The Lamplighter",
+  "intro": "Every night Pell the lamplighter lights the lamps of Millbrook, but tonight the streets stayed dark. Gnoll tracks lead into the old toll tunnels by the river. Hesper says: find Pell, then climb out by the far stairs, and watch where you step.",
+  "goal": "Find Pell the lamplighter, then reach the stairs.",
+  "map": [
+    "######################",
+    "#SS..#,#.....##....>.#",
+    "#SS..+,#.....##......#",
+    "#....#,#.....##......#",
+    "###+##,###+######+####",
+    "#,,,,,,,,,,,,,,,,,,,,#",
+    "###+##,###+####,######",
+    "#....#,#......#,#....#",
+    "#....#,#......#,#....#",
+    "#....#,#......#,#....#",
+    "#....#,#......#,+....#",
+    "#....#,####=###,#....#",
+    "#....#,,,,,,,,,,#....#",
+    "######################"
+  ],
+  "monsters": [
+    { "kind": "scamp", "x": 10, "y": 2 },
+    { "kind": "scamp", "x": 12, "y": 3 },
+    { "kind": "raider", "x": 4, "y": 9 },
+    { "kind": "scamp", "x": 2, "y": 10 },
+    { "kind": "scamp", "x": 11, "y": 8 },
+    { "kind": "raider", "x": 9, "y": 9 },
+    { "kind": "scamp", "x": 16, "y": 2 },
+    { "kind": "raider", "x": 18, "y": 3 },
+    { "kind": "scamp", "x": 18, "y": 9 },
+    { "kind": "raider", "x": 19, "y": 11 }
+  ],
+  "chests": [
+    { "x": 13, "y": 7, "note": "B" }
+  ],
+  "furniture": [
+    { "x": 20, "y": 12, "kind": "cupboard", "note": "A" },
+    { "x": 9, "y": 1, "kind": "table", "w": 2 },
+    { "x": 1, "y": 12, "kind": "bench", "w": 2 },
+    { "x": 20, "y": 7, "kind": "rack", "h": 2 },
+    { "x": 3, "y": 8, "kind": "well" }
+  ],
+  "traps": [
+    { "x": 8, "y": 5, "type": "spear" },
+    { "x": 15, "y": 8, "type": "spear" },
+    { "x": 6, "y": 9, "type": "pit" }
+  ],
+  "notes": {
+    "A": {
+      "text": "A muffled knock comes from the cupboard. Out tumbles Pell the lamplighter, dusty but unhurt. \"Get me to the stairs!\" says Pell.",
+      "item": "Pell the lamplighter"
+    },
+    "B": {
+      "text": "The chest holds 30 gold coins.",
+      "gold": 30
+    }
+  },
+  "wanderer": "scamp",
+  "win": {
+    "find": "Pell the lamplighter",
+    "reach": true
+  },
+  "reward": {
+    "gold": 60
+  }
+}

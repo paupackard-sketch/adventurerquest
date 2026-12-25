@@ -1,0 +1,84 @@
+{
+  "id": "q10",
+  "title": "The Shifting Keep",
+  "intro": "The key to the old mine, and the road to Morvane, is kept in a keep built to confuse visitors. Its walls hide more than they show. Search carefully, win the key, and find the stairs out.",
+  "goal": "Find the old mine key, then reach the stairs.",
+  "map": [
+    "##########################",
+    "#SS..#,#......##.......>.#",
+    "#SS..=,#......##.........#",
+    "#....#,#......##.........#",
+    "######,###+#########+#####",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "######,####+#######+####,#",
+    "#....#,#........#......#,#",
+    "#....#,#........#......#,#",
+    "#....+,#........=......#,#",
+    "#....#,#........#......#,#",
+    "#....#,#################,#",
+    "#....#,,,,,,,,,,,,,,,,,,,#",
+    "##=###,#####+########+####",
+    "#....#,#..........#......#",
+    "#....#,#..........#......#",
+    "#....+,#..........=......#",
+    "#....#,#..........#......#",
+    "##########################"
+  ],
+  "monsters": [
+    { "kind": "raider", "x": 10, "y": 2 },
+    { "kind": "raider", "x": 18, "y": 2 },
+    { "kind": "raider", "x": 22, "y": 2 },
+    { "kind": "darkknight", "x": 11, "y": 8 },
+    { "kind": "raider", "x": 9, "y": 10 },
+    { "kind": "raider", "x": 2, "y": 9 },
+    { "kind": "raider", "x": 3, "y": 11 },
+    { "kind": "raider", "x": 19, "y": 8 },
+    { "kind": "darkknight", "x": 21, "y": 9 },
+    { "kind": "raider", "x": 2, "y": 16 },
+    { "kind": "raider", "x": 10, "y": 15 },
+    { "kind": "darkknight", "x": 14, "y": 16 },
+    { "kind": "raider", "x": 24, "y": 9 },
+    { "kind": "raider", "x": 16, "y": 12 },
+    { "kind": "statue", "x": 20, "y": 15 },
+    { "kind": "statue", "x": 22, "y": 16 }
+  ],
+  "chests": [
+    { "x": 1, "y": 17, "note": "B" }
+  ],
+  "furniture": [
+    { "x": 24, "y": 14, "kind": "cupboard", "note": "A" },
+    { "x": 19, "y": 14, "kind": "statue" },
+    { "x": 11, "y": 16, "kind": "table", "w": 2 },
+    { "x": 1, "y": 7, "kind": "bookcase", "w": 2, "note": "C" },
+    { "x": 17, "y": 1, "kind": "throne" },
+    { "x": 17, "y": 10, "kind": "bench", "w": 2 }
+  ],
+  "traps": [
+    { "x": 6, "y": 9, "type": "spear" },
+    { "x": 20, "y": 12, "type": "pit" },
+    { "x": 24, "y": 7, "type": "spear" },
+    { "x": 11, "y": 9, "type": "block" }
+  ],
+  "notes": {
+    "A": {
+      "text": "On a hook inside the cupboard hangs a heavy iron key: the old mine key!",
+      "item": "the old mine key"
+    },
+    "B": {
+      "text": "A rod that crackles when you lift it: the Spark Staff.",
+      "artifact": "sparkstaff"
+    },
+    "C": {
+      "text": "Coins hidden behind the books: 40 gold.",
+      "gold": 40
+    }
+  },
+  "wanderer": "darkknight",
+  "win": {
+    "find": "the old mine key",
+    "reach": true
+  },
+  "reward": {
+    "gold": 120
+  }
+}

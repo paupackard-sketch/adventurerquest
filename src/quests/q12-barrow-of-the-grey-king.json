@@ -1,0 +1,86 @@
+{
+  "id": "q12",
+  "title": "Barrow of the Grey King",
+  "intro": "Under a green mound sleeps the Grey King, who kept the Dawn Lantern to hold back the dark. Morvane wants it put out. Bring the lantern out of the barrow before the old king's servants finish waking.",
+  "goal": "Find the Dawn Lantern, then reach the stairs.",
+  "map": [
+    "##########################",
+    "#SS..###.........#,#.....#",
+    "#SS..###.........#,+.....#",
+    "#....###.........#,#.....#",
+    "###+########+#####,#.....#",
+    "#,,,,,,,,,,,,,,,,,,#######",
+    "#####,,,,,,,,,,,,,,,,#####",
+    "#####,######+#######,#####",
+    "#...#,#............#,#...#",
+    "#...#,#............#,#...#",
+    "#...+,#............#,+...#",
+    "#...#,#............#,#...#",
+    "#####,######+#######,#####",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "####+#######+#########+###",
+    "#......###......###......#",
+    "#......###......###......#",
+    "#>.....###......###......#",
+    "##########################"
+  ],
+  "monsters": [
+    { "kind": "mummy", "x": 9, "y": 2 },
+    { "kind": "zombie", "x": 16, "y": 2 },
+    { "kind": "skeleton", "x": 21, "y": 3 },
+    { "kind": "zombie", "x": 23, "y": 2 },
+    { "kind": "mummy", "x": 2, "y": 9 },
+    { "kind": "zombie", "x": 2, "y": 11 },
+    { "kind": "skeleton", "x": 10, "y": 9 },
+    { "kind": "mummy", "x": 15, "y": 9 },
+    { "kind": "mummy", "x": 13, "y": 11 },
+    { "kind": "skeleton", "x": 23, "y": 9 },
+    { "kind": "mummy", "x": 23, "y": 11 },
+    { "kind": "skeleton", "x": 3, "y": 16 },
+    { "kind": "skeleton", "x": 11, "y": 16 },
+    { "kind": "zombie", "x": 14, "y": 16 },
+    { "kind": "mummy", "x": 20, "y": 16 },
+    { "kind": "skeleton", "x": 23, "y": 16 },
+    { "kind": "zombie", "x": 7, "y": 13 },
+    { "kind": "mummy", "x": 17, "y": 6 },
+    { "kind": "mummy", "x": 12, "y": 9, "name": "The Grey King's Ghost", "tag": "greyking", "sprite": "wraith", "attack": 3, "defend": 4, "body": 3 }
+  ],
+  "chests": [
+    { "x": 24, "y": 4, "note": "B" }
+  ],
+  "furniture": [
+    { "x": 10, "y": 1, "kind": "tomb", "w": 2 },
+    { "x": 14, "y": 1, "kind": "tomb", "w": 2 },
+    { "x": 9, "y": 10, "kind": "tomb", "w": 2 },
+    { "x": 15, "y": 10, "kind": "tomb", "w": 2 },
+    { "x": 10, "y": 8, "kind": "throne" },
+    { "x": 1, "y": 8, "kind": "tomb", "w": 2 },
+    { "x": 24, "y": 17, "kind": "altar", "note": "A" },
+    { "x": 11, "y": 17, "kind": "tomb", "w": 2 }
+  ],
+  "traps": [
+    { "x": 9, "y": 5, "type": "pit" },
+    { "x": 5, "y": 8, "type": "spear" },
+    { "x": 20, "y": 9, "type": "spear" },
+    { "x": 10, "y": 13, "type": "pit" },
+    { "x": 16, "y": 13, "type": "pit" }
+  ],
+  "notes": {
+    "A": {
+      "text": "On the altar burns a small lamp that no wind can move: the Dawn Lantern!",
+      "item": "the Dawn Lantern"
+    },
+    "B": {
+      "text": "Grave goods: 60 gold in old coins.",
+      "gold": 60
+    }
+  },
+  "wanderer": "zombie",
+  "win": {
+    "find": "the Dawn Lantern",
+    "reach": true
+  },
+  "reward": {
+    "gold": 150
+  }
+}

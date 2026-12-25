@@ -1,0 +1,85 @@
+{
+  "id": "q7",
+  "title": "The Scholar's Journal",
+  "intro": "A scholar who once studied Morvane left a journal in a library under the old abbey. It may say how the sorcerer can be beaten. The abbey's dead do not like visitors, so bring the journal out quickly.",
+  "goal": "Find the scholar's journal, then reach the stairs.",
+  "map": [
+    "########################",
+    "#.........#,#..........#",
+    "#.........#,#..........#",
+    "#.........#,+..........#",
+    "#.........#,#..........#",
+    "#####+#####,#####+######",
+    "#,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,###+#####,####+#####,#",
+    "#,#.......#,#........#,#",
+    "#,#.......#,+........+,#",
+    "#,#.......#,#........#,#",
+    "#,####+####,##########,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,#",
+    "##+#####+##,#####+######",
+    "#SS..##...#,#..........#",
+    "#SS..##...#,+..........#",
+    "#....##...#,#.........>#",
+    "########################"
+  ],
+  "monsters": [
+    { "kind": "mummy", "x": 4, "y": 9 },
+    { "kind": "mummy", "x": 7, "y": 9 },
+    { "kind": "skeleton", "x": 11, "y": 9 },
+    { "kind": "skeleton", "x": 17, "y": 9 },
+    { "kind": "mummy", "x": 18, "y": 9 },
+    { "kind": "mummy", "x": 14, "y": 16 },
+    { "kind": "zombie", "x": 19, "y": 15 },
+    { "kind": "mummy", "x": 22, "y": 9 },
+    { "kind": "mummy", "x": 8, "y": 2 },
+    { "kind": "zombie", "x": 21, "y": 3 },
+    { "kind": "mummy", "x": 11, "y": 4 },
+    { "kind": "mummy", "x": 3, "y": 3 },
+    { "kind": "zombie", "x": 7, "y": 2 },
+    { "kind": "skeleton", "x": 16, "y": 3 },
+    { "kind": "mummy", "x": 19, "y": 3 },
+    { "kind": "mummy", "x": 5, "y": 2 }
+  ],
+  "chests": [
+    { "x": 9, "y": 16, "note": "C" }
+  ],
+  "furniture": [
+    { "x": 13, "y": 1, "kind": "bookcase", "w": 2 },
+    { "x": 16, "y": 1, "kind": "bookcase", "w": 2 },
+    { "x": 21, "y": 1, "kind": "bookcase", "w": 2, "note": "A" },
+    { "x": 15, "y": 4, "kind": "bookcase", "w": 2 },
+    { "x": 17, "y": 2, "kind": "table", "w": 2 },
+    { "x": 2, "y": 2, "kind": "tomb", "w": 2, "note": "B" },
+    { "x": 7, "y": 3, "kind": "tomb", "w": 2 },
+    { "x": 14, "y": 9, "kind": "tomb", "w": 2 },
+    { "x": 18, "y": 8, "kind": "tomb", "w": 2 },
+    { "x": 3, "y": 8, "kind": "bench", "w": 2 }
+  ],
+  "traps": [
+    { "x": 11, "y": 7, "type": "spear" },
+    { "x": 20, "y": 6, "type": "pit" }
+  ],
+  "notes": {
+    "A": {
+      "text": "Squeezed between two fat books is the scholar's journal. The last page says: the sorcerer fears a blade of sunlight.",
+      "item": "the scholar's journal"
+    },
+    "B": {
+      "text": "Inside the tomb lies a pale blue pebble that clears your head: a Mindstone.",
+      "artifact": "mindstone"
+    },
+    "C": {
+      "text": "A collection box with 45 gold coins.",
+      "gold": 45
+    }
+  },
+  "wanderer": "zombie",
+  "win": {
+    "find": "the scholar's journal",
+    "reach": true
+  },
+  "reward": {
+    "gold": 100
+  }
+}

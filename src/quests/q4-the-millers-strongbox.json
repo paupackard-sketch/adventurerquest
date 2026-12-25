@@ -1,0 +1,70 @@
+{
+  "id": "q4",
+  "title": "The Miller's Strongbox",
+  "intro": "Raiders came in the night and carried off the miller's strongbox, with the whole village's winter savings in it. Their captain has it hidden in an old storehouse. Bring it back, and do not trust every wall you see.",
+  "goal": "Find the miller's strongbox, then reach the stairs.",
+  "map": [
+    "######################",
+    "#SS..#,#......##.....#",
+    "#SS..+,#......##.....#",
+    "#....#,#......##.....#",
+    "#....#,#......##.....#",
+    "######,####+######+###",
+    "##...=,,,,,,,,,,,,,,,#",
+    "######,####+###,##+###",
+    "#....#,##.....#,#....#",
+    "#....#,##.....#,#....#",
+    "#....+,##.....=,+....#",
+    "#....#,##.....#,#....#",
+    "#>...#,##.....#,#....#",
+    "######################"
+  ],
+  "monsters": [
+    { "kind": "raider", "x": 9, "y": 2 },
+    { "kind": "scamp", "x": 12, "y": 3 },
+    { "kind": "scamp", "x": 10, "y": 4 },
+    { "kind": "raider", "x": 17, "y": 2 },
+    { "kind": "scamp", "x": 19, "y": 3 },
+    { "kind": "brute", "x": 10, "y": 9 },
+    { "kind": "raider", "x": 12, "y": 11 },
+    { "kind": "scamp", "x": 9, "y": 11 },
+    { "kind": "raider", "x": 17, "y": 9 },
+    { "kind": "raider", "x": 19, "y": 11 },
+    { "kind": "scamp", "x": 18, "y": 11 },
+    { "kind": "scamp", "x": 3, "y": 9 },
+    { "kind": "raider", "x": 13, "y": 11 },
+    { "kind": "raider", "x": 18, "y": 10, "name": "Raider Captain", "tag": "captain", "attack": 3, "body": 2 }
+  ],
+  "chests": [
+    { "x": 20, "y": 12, "note": "A" }
+  ],
+  "furniture": [
+    { "x": 2, "y": 6, "kind": "tomb", "note": "B" },
+    { "x": 9, "y": 1, "kind": "table", "w": 2 },
+    { "x": 20, "y": 1, "kind": "cupboard" },
+    { "x": 9, "y": 12, "kind": "bench", "w": 2 },
+    { "x": 17, "y": 12, "kind": "rack", "w": 2 }
+  ],
+  "traps": [
+    { "x": 15, "y": 8, "type": "spear" },
+    { "x": 13, "y": 6, "type": "spear" }
+  ],
+  "notes": {
+    "A": {
+      "text": "Under a heap of sacks sits the miller's strongbox, still locked. The village will eat this winter!",
+      "item": "the miller's strongbox"
+    },
+    "B": {
+      "text": "A little stash, hidden like a tomb. Inside is a Life Flask.",
+      "artifact": "lifeflask"
+    }
+  },
+  "wanderer": "raider",
+  "win": {
+    "find": "the miller's strongbox",
+    "reach": true
+  },
+  "reward": {
+    "gold": 100
+  }
+}

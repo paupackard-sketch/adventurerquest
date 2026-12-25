@@ -10,7 +10,7 @@
       #app { display: flex; height: 100%; }
       #app.wide { flex-direction: row; }
       #app.tall { flex-direction: column; }
-      #boardWrap { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+      #boardWrap { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
       canvas { image-rendering: pixelated; cursor: pointer; }
       #panel { background: #2a241c; border: 3px solid #6b5a40; box-sizing: border-box; padding: 10px; overflow-y: auto;
         display: flex; flex-direction: column; gap: 8px; }
@@ -27,7 +27,18 @@
       .hero .stats { font-size: 14px; line-height: 1.3; }
       .bar { height: 6px; background: #400; margin-top: 2px; }
       .bar > div { height: 100%; background: #d33; }
-      #actions { display: flex; flex-wrap: wrap; gap: 6px; }
+      #actions { display: flex; flex-direction: column; gap: 6px; }
+      .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .row.center { justify-content: center; margin: 8px 0; }
+      button.spell { background: #2e3a5e; border-color: #8aa0e0; }
+      #topRow { display: flex; justify-content: space-between; align-items: center; }
+      #menuButton { font-size: 14px; padding: 4px 8px; }
+      .questList { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+      .questList button { text-align: left; }
+      .shop { display: flex; flex-direction: column; gap: 4px; text-align: left; font-size: 15px; margin-bottom: 10px; }
+      .shopLine { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #4a3e2c; padding: 3px 0; }
+      .shopLine button { font-size: 14px; padding: 4px 8px; flex: none; }
+      .spellList { margin: 4px 0 12px; text-align: left; }
       button { font-family: inherit; font-size: 18px; color: #f2e8d0; background: #4a3e2c; border: 2px solid #9a8458;
         padding: 8px 10px; cursor: pointer; }
       button:hover:not(:disabled) { background: #5e4f36; }
@@ -44,16 +55,42 @@
       #log div:last-child { color: #ffe066; }
       #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; }
       #overlay.show { display: flex; }
-      #overlay .box { background: #2a241c; border: 3px solid #9a8458; padding: 20px; max-width: 520px; margin: 10px; text-align: center; }
+      #overlay .box { background: #2a241c; border: 3px solid #9a8458; padding: 20px; max-width: 640px; max-height: 90vh; overflow-y: auto; margin: 10px; text-align: center; box-sizing: border-box; }
       #overlay h1 { color: #ffe066; font-size: 30px; margin: 0 0 10px; font-weight: normal; }
       #overlay p { line-height: 1.4; }
+      #moveDice { position: absolute; left: 10px; top: 10px; background: rgba(42,36,28,0.92); border: 3px solid #9a8458;
+        padding: 8px; cursor: pointer; text-align: center; z-index: 2; user-select: none; }
+      #moveDice.inviting { animation: pulse 1.1s ease-in-out infinite; border-color: #ffe066; }
+      @keyframes pulse { 50% { transform: scale(1.08); } }
+      .mdice { display: flex; gap: 8px; }
+      .mdie { width: 44px; height: 44px; background: #f4ecd8; border-radius: 8px; box-shadow: inset 0 -4px 0 #c0b090;
+        display: grid; grid-template-columns: repeat(3, 1fr); padding: 5px; box-sizing: border-box; }
+      .mdie.blank { background: #d8ccb0; }
+      .mdie.landed { animation: land 0.3s ease-out; }
+      @keyframes land { 0% { transform: scale(1.3); } 100% { transform: scale(1); } }
+      .mdie i { display: block; margin: 2px; border-radius: 50%; }
+      .mdie i.pip { background: #2a1a10; }
+      .mlabel { margin-top: 4px; color: #ffe066; font-size: 16px; }
+      .spellCard { width: 230px; background: #1d1914; border: 4px solid; padding: 10px; margin: 0 auto; text-align: center; }
+      .spellCard .spellName { font-size: 22px; color: #ffe066; }
+      .spellPic { width: 96px; height: 96px; image-rendering: pixelated; margin: 8px auto; display: block; border: 2px solid #1a1208; }
+      .spellGroup { font-size: 14px; color: #c8b896; }
+      .spellText { margin: 8px 0; line-height: 1.35; }
+      .spellWho { font-size: 13px; color: #c8b896; }
+      .spellCard.tip { position: fixed; z-index: 10; pointer-events: none; box-shadow: 0 4px 16px #000; }
+      button.dim { opacity: 0.55; }
+      .swRow { justify-content: center; margin: 6px 0; }
+      .swLabel { width: 70px; text-align: right; }
+      .swatch { width: 30px; height: 30px; padding: 0; border: 2px solid #1a1208; }
+      .swatch.on { outline: 3px solid #ffe066; }
+      .nameInput { font-family: inherit; font-size: 22px; width: 160px; background: #15120e; color: #ffe066; border: 2px solid #9a8458; padding: 4px; }
     </style>
   </head>
   <body>
     <div id="app" class="wide">
-      <div id="boardWrap"><canvas id="game"></canvas></div>
+      <div id="boardWrap"><canvas id="game"></canvas><div id="moveDice"></div></div>
       <aside id="panel">
-        <div id="turn"></div>
+        <div id="topRow"><button id="menuButton">Menu</button><div id="turn"></div><span></span></div>
         <div id="turnHelp"></div>
         <div id="actions"></div>
         <div id="dice"></div>

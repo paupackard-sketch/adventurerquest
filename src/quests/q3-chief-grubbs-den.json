@@ -1,0 +1,70 @@
+{
+  "id": "q3",
+  "title": "Chief Grubb's Den",
+  "intro": "Pell saw who has been stealing lamp oil: a loud gnoll who calls himself Chief Grubb. His den is dug into the hill above the river. Chase Grubb off for good, then leave by the stairs before his friends come back.",
+  "goal": "Defeat Chief Grubb, then reach the stairs.",
+  "map": [
+    "######################",
+    "#.....#,######,#....>#",
+    "#.....+,#....#,#.....#",
+    "#.....#,#....#,+.....#",
+    "#.....#,#....+,#.....#",
+    "#######,#....#,#.....#",
+    "#######,#....#,#.....#",
+    "#######,##+###,###+###",
+    "#,,,,,,,,,,,,,,,,,,,,#",
+    "###+#######+##,#######",
+    "#.....###....#,#.....#",
+    "#SS...###....#,+.....#",
+    "#SS...###....#,#.....#",
+    "######################"
+  ],
+  "monsters": [
+    { "kind": "scamp", "x": 2, "y": 2 },
+    { "kind": "scamp", "x": 4, "y": 3 },
+    { "kind": "brute", "x": 10, "y": 3 },
+    { "kind": "scamp", "x": 11, "y": 6 },
+    { "kind": "raider", "x": 12, "y": 3 },
+    { "kind": "scamp", "x": 10, "y": 11 },
+    { "kind": "raider", "x": 12, "y": 11 },
+    { "kind": "brute", "x": 16, "y": 4 },
+    { "kind": "scamp", "x": 17, "y": 5 },
+    { "kind": "raider", "x": 18, "y": 11 },
+    { "kind": "scamp", "x": 14, "y": 3 },
+    { "kind": "raider", "x": 18, "y": 3, "name": "Chief Grubb", "tag": "grubb", "sprite": "shaman", "attack": 4, "defend": 3, "body": 3 }
+  ],
+  "chests": [
+    { "x": 20, "y": 12, "note": "B" }
+  ],
+  "furniture": [
+    { "x": 1, "y": 1, "kind": "rack", "w": 2, "note": "A" },
+    { "x": 5, "y": 3, "kind": "rack", "h": 2 },
+    { "x": 18, "y": 2, "kind": "throne" },
+    { "x": 9, "y": 5, "kind": "table", "w": 2 },
+    { "x": 16, "y": 1, "kind": "bench", "w": 2 },
+    { "x": 20, "y": 5, "kind": "fireplace" }
+  ],
+  "traps": [
+    { "x": 7, "y": 5, "type": "pit" },
+    { "x": 14, "y": 7, "type": "block" }
+  ],
+  "notes": {
+    "A": {
+      "text": "Rusty spears and cracked bows. Nothing here is worth carrying."
+    },
+    "B": {
+      "text": "Grubb's pocket money: 25 gold coins.",
+      "gold": 25
+    }
+  },
+  "wanderer": "raider",
+  "win": {
+    "defeat": [
+      "grubb"
+    ],
+    "reach": true
+  },
+  "reward": {
+    "gold": 80
+  }
+}

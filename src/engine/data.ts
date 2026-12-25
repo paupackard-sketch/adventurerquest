@@ -81,3 +81,99 @@ export type Face = 'hit' | 'heroShield' | 'monsterShield';
 export function faceOf(d6: number): Face {
   return d6 <= 3 ? 'hit' : d6 <= 5 ? 'heroShield' : 'monsterShield';
 }
+
+// ---------- sprites (frame sizes from SPD's sprite classes) ----------
+
+export const SPRITE_FRAMES: Record<string, [number, number]> = {
+  gnoll: [12, 15], brute: [12, 16], skeleton: [12, 15], ghoul: [12, 14], undead: [12, 16], gnoll_guard: [12, 16],
+  guard: [12, 16], statue: [12, 15], warlock: [12, 15], king: [16, 16], necromancer: [16, 16], golem: [17, 19],
+  monk: [15, 14], elemental: [12, 14], succubus: [12, 15], shaman: [12, 15], rat: [16, 15], thief: [12, 13],
+  wraith: [14, 15], bat: [15, 15], spinner: [16, 16], scorpio: [18, 17],
+};
+
+// ---------- gear ----------
+
+export type WeaponId = 'dagger' | 'staff' | 'shortsword' | 'broadsword' | 'longsword' | 'crossbow' | 'battleaxe';
+export interface WeaponDef { id: WeaponId; name: string; dice: number; cost: number; diagonal?: boolean; ranged?: boolean; twoHanded?: boolean; casterOk?: boolean }
+export const WEAPONS: Record<WeaponId, WeaponDef> = {
+  dagger: { id: 'dagger', name: 'Dagger', dice: 1, cost: 25, casterOk: true },
+  staff: { id: 'staff', name: 'Staff', dice: 1, cost: 100, diagonal: true, twoHanded: true, casterOk: true },
+  shortsword: { id: 'shortsword', name: 'Short Sword', dice: 2, cost: 150 },
+  broadsword: { id: 'broadsword', name: 'Broadsword', dice: 3, cost: 250 },
+  longsword: { id: 'longsword', name: 'Longsword', dice: 3, cost: 350, diagonal: true },
+  crossbow: { id: 'crossbow', name: 'Crossbow', dice: 3, cost: 350, ranged: true },
+  battleaxe: { id: 'battleaxe', name: 'Battle Axe', dice: 4, cost: 400, twoHanded: true },
+};
+
+export type ArmourId = 'helmet' | 'shield' | 'chainmail' | 'plate' | 'toolkit';
+export interface ArmourDef { id: ArmourId; name: string; defend: number; cost: number; text: string }
+export const ARMOUR: Record<ArmourId, ArmourDef> = {
+  helmet: { id: 'helmet', name: 'Helmet', defend: 1, cost: 125, text: '+1 defend die.' },
+  shield: { id: 'shield', name: 'Shield', defend: 1, cost: 150, text: '+1 defend die. Not with two-handed weapons.' },
+  chainmail: { id: 'chainmail', name: 'Chain Mail', defend: 1, cost: 500, text: '+1 defend die.' },
+  plate: { id: 'plate', name: 'Plate Armour', defend: 2, cost: 850, text: '+2 defend dice, but you move with 1 die.' },
+  toolkit: { id: 'toolkit', name: 'Tool Kit', defend: 0, cost: 250, text: 'Lets you disarm traps.' },
+};
+
+export type ArtifactId = 'sunblade' | 'wardplate' | 'sparkstaff' | 'starcloak' | 'mindstone' | 'lifeflask';
+export interface ArtifactDef { id: ArtifactId; name: string; text: string }
+export const ARTIFACTS: Record<ArtifactId, ArtifactDef> = {
+  sunblade: { id: 'sunblade', name: 'Sunblade', text: '3 attack dice, 4 against the undead. Not for the wizard.' },
+  wardplate: { id: 'wardplate', name: 'Wardplate', text: 'Light enchanted armour: 4 defend dice in all, and you still move with 2 dice. Not for the wizard.' },
+  sparkstaff: { id: 'sparkstaff', name: 'Spark Staff', text: '2 attack dice, attacks diagonally. The wizard can use it.' },
+  starcloak: { id: 'starcloak', name: 'Star Cloak', text: '+1 defend die. Made for the wizard.' },
+  mindstone: { id: 'mindstone', name: 'Mindstone', text: '+1 Mind.' },
+  lifeflask: { id: 'lifeflask', name: 'Life Flask', text: 'Brings a fallen hero back with full Body, once.' },
+};
+
+// ---------- spells ----------
+
+export type SpellGroup = 'fire' | 'air' | 'water' | 'earth';
+export type SpellId = 'spark' | 'braveheart' | 'fireburst' | 'tailwind' | 'gust' | 'skyfriend'
+  | 'coolspring' | 'slumber' | 'fogcloak' | 'mend' | 'stonehide' | 'rockwalk';
+export interface SpellDef { id: SpellId; group: SpellGroup; name: string; target: 'monster' | 'hero'; text: string }
+export const SPELLS: SpellDef[] = [
+  { id: 'spark', group: 'fire', name: 'Spark', target: 'monster', text: '1 Body to a monster, unless it rolls a 5 or 6.' },
+  { id: 'braveheart', group: 'fire', name: 'Brave Heart', target: 'hero', text: '+2 attack dice on the next attack.' },
+  { id: 'fireburst', group: 'fire', name: 'Fire Burst', target: 'monster', text: '2 Body to a monster; it rolls 2 dice, each 5 or 6 saves 1.' },
+  { id: 'tailwind', group: 'air', name: 'Tailwind', target: 'hero', text: 'Double movement dice on the next move.' },
+  { id: 'gust', group: 'air', name: 'Gust', target: 'monster', text: 'A monster loses its next turn.' },
+  { id: 'skyfriend', group: 'air', name: 'Sky Friend', target: 'monster', text: 'A spirit attacks one monster with 5 dice.' },
+  { id: 'coolspring', group: 'water', name: 'Cool Spring', target: 'hero', text: 'Heals up to 4 Body.' },
+  { id: 'slumber', group: 'water', name: 'Slumber', target: 'monster', text: 'A monster sleeps until it rolls a 6. Not the undead.' },
+  { id: 'fogcloak', group: 'water', name: 'Fog Cloak', target: 'hero', text: 'The next move can pass through monsters.' },
+  { id: 'mend', group: 'earth', name: 'Mend', target: 'hero', text: 'Heals up to 4 Body.' },
+  { id: 'stonehide', group: 'earth', name: 'Stone Hide', target: 'hero', text: '+1 defend die until that hero next loses Body.' },
+  { id: 'rockwalk', group: 'earth', name: 'Rock Walk', target: 'hero', text: 'The next move can go through walls.' },
+];
+export const SPELL_GROUPS: SpellGroup[] = ['fire', 'air', 'water', 'earth'];
+export const GROUP_NAMES: Record<SpellGroup, string> = { fire: 'Fire', air: 'Air', water: 'Water', earth: 'Earth' };
+
+/** Spells that bosses can cast, once each per quest. */
+export type DarkSpellId = 'darkbolt' | 'summon' | 'dreamdust' | 'firestorm' | 'tempest';
+export const DARK_SPELLS: Record<DarkSpellId, { name: string; text: string }> = {
+  darkbolt: { name: 'Dark Bolt', text: '2 Body to a hero, who rolls 2 dice: each 5 or 6 saves 1.' },
+  summon: { name: 'Summon', text: 'Calls helpers next to the caster.' },
+  dreamdust: { name: 'Dream Dust', text: 'A hero falls asleep until they roll a 6 (one die per Mind point).' },
+  firestorm: { name: 'Firestorm', text: '3 Body to everyone else in the room; each defends.' },
+  tempest: { name: 'Tempest', text: 'A hero loses their next turn.' },
+};
+
+/** How a hero looks: indexes into the colour lists in src/ui/heroArt.ts, and their extra (beard, helmet, hood, hat). */
+export interface Look { skin: number; hair: number; cloth: number; extra: boolean }
+
+/** Plain-words explanations for the spell cards. */
+export const SPELL_HELP: Record<SpellId, string> = {
+  spark: 'A little flame flies at one monster. It loses 1 Body, unless it is lucky and rolls a 5 or 6 on one die.',
+  braveheart: 'Fills a hero with courage. Their next attack rolls 2 extra attack dice.',
+  fireburst: 'A big ball of fire hits one monster for 2 Body. The monster rolls 2 dice: every 5 or 6 means it takes 1 less.',
+  tailwind: 'A strong wind pushes a hero along. The next time they roll to move, they roll twice as many dice.',
+  gust: 'A whirling wind spins one monster around, so it does nothing on its next turn.',
+  skyfriend: 'A friendly spirit swoops down and attacks one monster with 5 attack dice. The monster defends as usual.',
+  coolspring: 'Fresh, magic water heals a hurt hero by up to 4 Body. Nobody can go above their starting Body.',
+  slumber: 'One monster falls asleep. It can\'t move, attack or defend until it wakes up by rolling a 6. Skeletons and other undead never sleep.',
+  fogcloak: 'A cloud of mist hides a hero. On their next move they can walk right through monsters.',
+  mend: 'The power of the earth heals a hurt hero by up to 4 Body. Nobody can go above their starting Body.',
+  stonehide: 'A hero\'s skin turns hard as stone: +1 defend die, until the next time they lose Body.',
+  rockwalk: 'A hero can walk through walls on their next move, but must end the move on an open square.',
+};

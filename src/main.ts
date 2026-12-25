@@ -1,69 +1,100 @@
-// AdventurerQuest: the first playable quest. Board on a canvas, everything else in the side panel.
+// AdventurerQuest: board on a canvas, everything else in the side panel and pop-up windows.
 // The art is from Shattered Pixel Dungeon (GPLv3), see CREDITS.md.
-import questJson from './quests/q1-the-old-cellars.json';
+import { QUESTS } from './quests';
 import { SAVE_PREFIX } from './config';
-import { HEROES, MONSTERS, POTIONS, type Face } from './engine/data';
 import {
-  activeHero, attack, attackTargets, canSearchTreasure, cellAt, chestAt, drinkPotion, endTurn, heroName, idx,
-  isRevealed, loadText, moveTo, newGame, reachable, rollMove, saveText, searchTreasure,
-  type GameState, type Pos, type Quest,
+  ARMOUR, ARTIFACTS, GROUP_NAMES, HEROES, POTIONS, SPELL_GROUPS, SPELL_HELP, SPELLS, SPRITE_FRAMES, WEAPONS,
+  type ArmourId, type Face, type SpellGroup, type SpellId, type WeaponId,
+} from './engine/data';
+import {
+  activeHero, attack, attackTargets, attackDice, canSearch, canSearchTreasure, castSpell, cellAt, chestAt,
+  defendDice, disarm, disarmTargets, drinkPotion, endTurn, goalsLeft, heroName, idx, isRevealed, loadText, moveTo,
+  newGame, rangedDice, reachable, rollMove, saveText, searchSecretDoors, searchTraps, searchTreasure, spellDef,
+  spellTargets, type GameState, type Pos,
 } from './engine/game';
+import { buy, finishQuest, newCampaign, whyNot, type Campaign, type ShopItem } from './engine/campaign';
+import { drawFurniture } from './ui/furniture';
+import { CLOTHES, DEFAULT_LOOKS, EXTRAS, HAIRS, SKINS, heroSprite } from './ui/heroArt';
+import { GROUP_COLOURS, spellPicture } from './ui/spellArt';
+import { rollingDice, showDice } from './ui/moveDice';
+import type { Kit } from './engine/game';
 
-const quest = questJson as Quest;
 const TILE = 16;
-const HERO_W = 12;
-const HERO_H = 15;
-const HERO_ROW = 6; // class-armour row of the SPD hero sheets
 const FONT = 'SpdPixel';
-const SAVE_KEY = `${SAVE_PREFIX}save`;
+const SAVE_GAME = `${SAVE_PREFIX}save`;
+const SAVE_CAMPAIGN = `${SAVE_PREFIX}campaign`;
+const TILESETS = ['sewers', 'sewers', 'sewers', 'sewers', 'prison', 'prison', 'prison', 'prison', 'caves', 'caves', 'caves', 'city', 'city', 'halls'];
 
-// positions in environment/tiles_sewers.png (SPD DungeonTileSheet)
+// positions in environment/tiles_*.png (SPD DungeonTileSheet)
 const T = {
   floor: { x: 0, y: 0 }, floorAlt: { x: 96, y: 0 }, stairs: { x: 16, y: 16 },
   wall: { x: 0, y: 48 }, wallAlt: { x: 64, y: 48 }, door: { x: 128, y: 48 }, doorOpen: { x: 144, y: 48 },
+  rubble: { x: 16, y: 64 },
 };
+// positions in environment/terrain_features.png (SPD trap visuals: colour + shape * 16)
+const TRAP_ART = { pit: { x: 112, y: 32 }, spear: { x: 0, y: 64 }, block: { x: 16, y: 96 } };
 const CHEST = { x: 64, y: 32 }; // sprites/items.png
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}assets/${path}`;
 const $ = <E extends HTMLElement>(sel: string) => document.querySelector<E>(sel)!;
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 function loadImage(path: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`Could not load ${path}`));
+    img.onerror = () => {
+      // one missing picture shouldn't stop the game: draw nothing for it
+      console.warn(`Could not load ${path}`);
+      resolve(document.createElement('img'));
+    };
     img.src = asset(path);
   });
 }
 
 const images: Record<string, HTMLImageElement> = {};
-let state: GameState;
-let zoom = 1;
+let campaign: Campaign | null = null;
+let questIndex = 0;
+let state: GameState | null = null;
 let animating = false;
 let anim: { heroIndex: number; at: Pos } | null = null;
+type Mode = { type: 'spell'; id: SpellId } | { type: 'disarm' } | null;
+let mode: Mode = null;
 
 // ---------- saving ----------
 
-function save(): void {
+function saveAll(): void {
   try {
-    localStorage.setItem(SAVE_KEY, saveText(state));
+    if (campaign) localStorage.setItem(SAVE_CAMPAIGN, JSON.stringify(campaign));
+    if (state) localStorage.setItem(SAVE_GAME, JSON.stringify({ questIndex, game: JSON.parse(saveText(state)) }));
+    else localStorage.removeItem(SAVE_GAME);
   } catch {
     /* storage full or blocked: play on without saving */
   }
 }
 
-function startNew(): void {
-  state = newGame(quest, (Date.now() ^ (Math.random() * 1e9)) >>> 0);
-  save();
-  showIntro();
-  render();
+function loadAll(): void {
+  try {
+    const c = JSON.parse(localStorage.getItem(SAVE_CAMPAIGN) ?? 'null') as Campaign | null;
+    if (c && c.version === 1) campaign = c;
+    const g = JSON.parse(localStorage.getItem(SAVE_GAME) ?? 'null') as { questIndex: number; game: unknown } | null;
+    const game = g ? loadText(JSON.stringify(g.game)) : null;
+    if (campaign && g && game && game.result === 'playing') {
+      questIndex = g.questIndex;
+      state = game;
+    }
+  } catch {
+    campaign = null;
+    state = null;
+  }
 }
 
 // ---------- drawing the board ----------
 
 function nearFloor(s: GameState, x: number, y: number): boolean {
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-    if (cellAt(s, x + dx, y + dy) !== '#') return true;
+    const c = cellAt(s, x + dx, y + dy);
+    if (c !== '#' && c !== '=') return true;
   }
   return false;
 }
@@ -74,13 +105,17 @@ function drawBoard(): void {
   const canvas = $<HTMLCanvasElement>('#game');
   const ctx = canvas.getContext('2d')!;
   const s = state;
+  if (!s) {
+    canvas.width = canvas.height = 1;
+    return;
+  }
   const w = s.width * TILE;
   const h = s.height * TILE;
   const wrap = $('#boardWrap');
   const dpr = window.devicePixelRatio || 1;
-  // whole-number zoom keeps pixels even; below 2x that wastes too much room, so allow steps of a half
+  // whole-number zoom keeps pixels even; below 3x that wastes too much room, so allow steps of a half
   const fit = Math.min((wrap.clientWidth * dpr) / w, (wrap.clientHeight * dpr) / h);
-  zoom = fit >= 3 ? Math.floor(fit) : Math.max(1, Math.floor(fit * 2) / 2);
+  const zoom = fit >= 3 ? Math.floor(fit) : Math.max(1, Math.floor(fit * 2) / 2);
   canvas.width = Math.round(w * zoom);
   canvas.height = Math.round(h * zoom);
   canvas.style.width = `${canvas.width / dpr}px`;
@@ -90,7 +125,7 @@ function drawBoard(): void {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, w, h);
 
-  const tiles = images.tiles;
+  const tiles = images[`tiles_${TILESETS[questIndex] ?? 'sewers'}`];
   const tile = (src: Pos, x: number, y: number) => ctx.drawImage(tiles, src.x, src.y, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
 
   for (let y = 0; y < s.height; y++) {
@@ -98,7 +133,7 @@ function drawBoard(): void {
       if (!isRevealed(s, x, y)) continue;
       const c = cellAt(s, x, y);
       const plain = hash(x, y) % 5 !== 0;
-      if (c === '#') {
+      if (c === '#' || c === '=') {
         if (nearFloor(s, x, y)) tile(plain ? T.wall : T.wallAlt, x, y);
         continue;
       }
@@ -110,38 +145,49 @@ function drawBoard(): void {
       if (c === '>') tile(T.stairs, x, y);
       if (c === '+') tile(T.door, x, y);
       if (c === '/') tile(T.doorOpen, x, y);
+      if (c === 'x') tile(T.rubble, x, y);
       if (chestAt(s, x, y)) ctx.drawImage(images.items, CHEST.x, CHEST.y, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
     }
   }
+  for (const f of s.furniture) if (isRevealed(s, f.x, f.y)) drawFurniture(ctx, tiles, f);
+  for (const t of s.traps) {
+    if (!t.found || !isRevealed(s, t.x, t.y)) continue;
+    const a = TRAP_ART[t.type];
+    ctx.drawImage(images.terrain_features, a.x, a.y, TILE, TILE, t.x * TILE, t.y * TILE, TILE, TILE);
+  }
 
-  // where the active hero can go
-  if (!animating && s.result === 'playing') {
+  const box = (p: Pos, color: string) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(p.x * TILE + 0.5, p.y * TILE + 0.5, TILE - 1, TILE - 1);
+  };
+
+  if (!animating && s.result === 'playing' && !mode) {
     for (const path of reachable(s).values()) {
       const p = path[path.length - 1];
       ctx.fillStyle = 'rgba(255,224,102,0.22)';
       ctx.fillRect(p.x * TILE, p.y * TILE, TILE, TILE);
-      ctx.strokeStyle = 'rgba(255,224,102,0.6)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(p.x * TILE + 0.5, p.y * TILE + 0.5, TILE - 1, TILE - 1);
+      box(p, 'rgba(255,224,102,0.6)');
     }
   }
 
-  // monsters in sight
-  const targets = animating ? [] : attackTargets(s);
+  const targets = animating || mode ? [] : attackTargets(s);
   for (const m of s.monsters) {
     if (!isRevealed(s, m.x, m.y)) continue;
-    const def = MONSTERS[m.kind];
-    const img = images[def.sprite];
-    ctx.drawImage(img, 0, 0, def.frameW, def.frameH,
-      m.x * TILE + (TILE - def.frameW) / 2, m.y * TILE + TILE - def.frameH, def.frameW, def.frameH);
-    if (targets.includes(m)) {
-      ctx.strokeStyle = '#ff4040';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(m.x * TILE + 0.5, m.y * TILE + 0.5, TILE - 1, TILE - 1);
+    const [fw, fh] = SPRITE_FRAMES[m.sprite] ?? [12, 15];
+    const img = images[m.sprite];
+    const dw = Math.min(fw, TILE), dh = Math.min(fh, TILE);
+    if (img) ctx.drawImage(img, 0, 0, fw, fh, m.x * TILE + (TILE - dw) / 2, m.y * TILE + TILE - dh, dw, dh);
+    if (m.maxBody > 1) {
+      ctx.fillStyle = '#400';
+      ctx.fillRect(m.x * TILE + 2, m.y * TILE, TILE - 4, 2);
+      ctx.fillStyle = '#e33';
+      ctx.fillRect(m.x * TILE + 2, m.y * TILE, ((TILE - 4) * m.body) / m.maxBody, 2);
     }
+    if (m.asleep) zz(ctx, m);
+    if (targets.includes(m)) box(m, '#ff4040');
   }
 
-  // heroes
   s.heroes.forEach((hero, i) => {
     if (hero.down) return;
     const at = anim && anim.heroIndex === i ? anim.at : hero;
@@ -151,10 +197,23 @@ function drawBoard(): void {
       ctx.ellipse(at.x * TILE + 8, at.y * TILE + 14, 6, 2.5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-    const img = images[HEROES[i].sprite];
-    ctx.drawImage(img, 0, HERO_ROW * HERO_H, HERO_W, HERO_H,
-      at.x * TILE + (TILE - HERO_W) / 2, at.y * TILE + TILE - HERO_H, HERO_W, HERO_H);
+    ctx.drawImage(heroSprite(hero.id, hero.look ?? DEFAULT_LOOKS[hero.id], hero), at.x * TILE, at.y * TILE);
+    if (hero.asleep) zz(ctx, at);
   });
+
+  if (mode?.type === 'spell') {
+    const t = spellTargets(s, mode.id);
+    t.heroes.forEach((x) => box(x, '#60ff80'));
+    t.monsters.forEach((m) => box(m, '#c070ff'));
+  } else if (mode?.type === 'disarm') {
+    disarmTargets(s).forEach((t) => box(t, '#ffe066'));
+  }
+}
+
+function zz(ctx: CanvasRenderingContext2D, p: Pos): void {
+  ctx.fillStyle = '#aaf';
+  ctx.font = `6px ${FONT}, monospace`;
+  ctx.fillText('z', p.x * TILE + 11, p.y * TILE + 4);
 }
 
 // ---------- the side panel ----------
@@ -169,54 +228,158 @@ function diceHtml(faces: Face[], counts: Face): string {
   return faces.map((f) => `<span class="die${f === counts ? ' used' : ''}">${FACE_SVG[f]}</span>`).join('');
 }
 
-function button(label: string, enabled: boolean, onClick: () => void, main = false): HTMLButtonElement {
+function button(label: string, enabled: boolean, onClick: () => void, cls = ''): HTMLButtonElement {
   const b = document.createElement('button');
   b.textContent = label;
   b.disabled = !enabled || animating;
-  if (main) b.className = 'main';
+  if (cls) b.className = cls;
   b.onclick = onClick;
   return b;
 }
 
 function act(fn: () => unknown): void {
   fn();
-  save();
+  mode = null;
+  saveAll();
   render();
 }
 
+/** A hero (in a quest) or a kit (between quests) drawn big, with their look and gear. */
+function heroPic(who: Kit | GameState['heroes'][number], scale = 3): HTMLCanvasElement {
+  const pic = document.createElement('canvas');
+  pic.className = 'pic';
+  pic.width = 16;
+  pic.height = 16;
+  pic.style.width = `${16 * scale}px`;
+  pic.style.height = `${16 * scale}px`;
+  pic.getContext('2d')!.drawImage(heroSprite(who.id, who.look ?? DEFAULT_LOOKS[who.id], who), 0, 0);
+  return pic;
+}
+
+// ---------- spell cards ----------
+
+function spellCard(id: SpellId): HTMLElement {
+  const sp = spellDef(id);
+  const card = el('div', '', 'spellCard');
+  card.style.borderColor = GROUP_COLOURS[sp.group];
+  const pic = spellPicture(id);
+  pic.className = 'spellPic';
+  pic.style.background = GROUP_COLOURS[sp.group];
+  card.append(el('div', `<b>${sp.name}</b>`, 'spellName'), pic,
+    el('div', `${GROUP_NAMES[sp.group]} spell`, 'spellGroup'),
+    el('div', SPELL_HELP[id], 'spellText'),
+    el('div', sp.target === 'hero' ? 'Cast on a hero you can see, or yourself.' : 'Cast at a monster you can see.', 'spellWho'),
+    el('div', 'Once per quest. Casting is your action.', 'spellWho'));
+  return card;
+}
+
+let tip: HTMLElement | null = null;
+function showTip(id: SpellId, near: HTMLElement): void {
+  hideTip();
+  tip = spellCard(id);
+  tip.classList.add('tip');
+  document.body.append(tip);
+  const r = near.getBoundingClientRect();
+  const tr = tip.getBoundingClientRect();
+  tip.style.left = `${Math.max(4, Math.min(innerWidth - tr.width - 4, r.left + r.width / 2 - tr.width / 2))}px`;
+  tip.style.top = `${r.top - tr.height - 6 > 4 ? r.top - tr.height - 6 : r.bottom + 6}px`;
+}
+function hideTip(): void {
+  tip?.remove();
+  tip = null;
+}
+
+function openSpell(id: SpellId): void {
+  hideTip();
+  const s = state!;
+  const h = activeHero(s);
+  const box = windowBox();
+  box.append(spellCard(id));
+  const row = el('div', '', 'row center');
+  const t = spellTargets(s, id);
+  const can = t.heroes.length + t.monsters.length > 0;
+  row.append(
+    button(can ? 'Cast it' : s.turn.acted ? 'You already did your action' : 'Nobody to cast it on', can, () => {
+      closeWindow();
+      mode = { type: 'spell', id };
+      render();
+    }, 'main'),
+    button('Close', true, closeWindow),
+  );
+  box.append(row);
+  void h;
+}
+
 function renderPanel(): void {
-  const s = state;
+  const s = state!;
   const h = activeHero(s);
   const name = heroName(h);
   $('#turn').textContent = s.result === 'playing' ? `${name}'s turn` : s.result === 'won' ? 'Quest complete!' : 'Quest failed';
 
   let help = '';
   if (s.result === 'playing') {
-    if (s.turn.moveRoll && !s.turn.moved) help = 'Tap a yellow square to move there.';
+    if (mode?.type === 'spell') help = `Tap who to cast ${spellDef(mode.id).name} on.`;
+    else if (mode?.type === 'disarm') help = 'Tap the trap to disarm.';
+    else if (s.turn.moveRoll && !s.turn.moved) help = `Tap a yellow square to walk there: ${s.turn.stepsLeft} square${s.turn.stepsLeft === 1 ? '' : 's'} left. You can stop on the way and look around.`;
     else if (attackTargets(s).length) help = 'Tap a monster with a red box to attack it.';
-    else if (!s.turn.moveRoll && !s.turn.moved) help = s.turn.acted ? 'Roll to move, or end your turn.' : 'Roll to move, or do your action first.';
-    else help = 'When you are done, end your turn.';
+    else if (!s.turn.moveRoll && !s.turn.moved) help = s.turn.acted ? 'Tap the dice to roll and move, or end your turn.' : 'Tap the dice to roll and move, or do your action first.';
+    else help = s.turn.acted ? 'End your turn.' : 'Do an action, or end your turn.';
+    const left = goalsLeft(s);
+    help += left.length ? ` Goal: ${left.join(', ')}.` : s.quest.win?.reach !== false ? ' Goal: reach the stairs.' : '';
   }
   $('#turnHelp').textContent = help;
 
   const actions = $('#actions');
   actions.replaceChildren();
   if (s.result === 'playing') {
-    const roll = s.turn.moveRoll;
-    actions.append(
-      button(roll ? `Moved: ${roll[0]} + ${roll[1]}` : 'Roll to move', !roll && !s.turn.moved, () => act(() => rollMove(s)), !roll),
-      button('Search for treasure', canSearchTreasure(s), () => act(() => searchTreasure(s, quest))),
-    );
-    h.potions.forEach((p, i) => actions.append(button(`Drink ${POTIONS[p].name}`, true, () => act(() => drinkPotion(s, i)))));
-    actions.append(button('End turn', true, () => act(() => endTurn(s)), Boolean(roll) || s.turn.acted));
-  } else {
-    actions.append(button('Play again', true, startNew, true));
+    if (mode) {
+      actions.append(button('Cancel', true, () => { mode = null; render(); }, 'main'));
+    } else {
+      const roll = s.turn.moveRoll;
+      const row = (...b: HTMLButtonElement[]) => {
+        const d = document.createElement('div');
+        d.className = 'row';
+        d.append(...b);
+        actions.append(d);
+      };
+      row(
+        button(roll ? (s.turn.moved ? 'Move done' : `Steps left: ${s.turn.stepsLeft}`) : 'Roll to move', !roll && !s.turn.moved, doRoll, !roll && !s.turn.moved ? 'main' : ''),
+        button('End turn', true, () => act(() => endTurn(s)), roll || s.turn.acted ? 'main' : ''),
+      );
+      row(
+        button('Search treasure', canSearchTreasure(s), () => act(() => searchTreasure(s))),
+        button('Search traps', canSearch(s), () => act(() => searchTraps(s))),
+        button('Search secret doors', canSearch(s), () => act(() => searchSecretDoors(s))),
+      );
+      const disarms = disarmTargets(s);
+      if (disarms.length) row(button('Disarm a trap', true, () => {
+        if (disarms.length === 1) act(() => disarm(s, disarms[0].x, disarms[0].y));
+        else { mode = { type: 'disarm' }; render(); }
+      }));
+      if (h.spells.length) {
+        row(...h.spells.map((id) => {
+          const sp = spellDef(id);
+          const b = button(sp.name, true, () => openSpell(id), 'spell');
+          b.onmouseenter = () => showTip(id, b);
+          b.onmouseleave = hideTip;
+          if (s.turn.acted || h.asleep) b.classList.add('dim');
+          return b;
+        }));
+      }
+      if (h.potions.length) {
+        row(...h.potions.map((p, i) => {
+          const b = button(`Drink ${POTIONS[p].name}`, true, () => act(() => drinkPotion(s, i)));
+          b.title = POTIONS[p].text;
+          return b;
+        }));
+      }
+    }
   }
 
   const r = s.lastRoll;
   $('#dice').innerHTML = r
-    ? `<div class="diceRow">${r.attacker} attacks: ${diceHtml(r.attackFaces, 'hit')}</div>` +
-      `<div class="diceRow">${r.defender} defends: ${diceHtml(r.defendFaces, HEROES.some((d) => d.name === r.defender) ? 'heroShield' : 'monsterShield')}</div>` +
+    ? `<div class="diceRow">${esc(r.attacker)} attacks: ${diceHtml(r.attackFaces, 'hit')}</div>` +
+      `<div class="diceRow">${esc(r.defender)} defends: ${diceHtml(r.defendFaces, r.defenderIsHero ? 'heroShield' : 'monsterShield')}</div>` +
       `<div>${r.damage ? `${r.damage} Body lost` : 'No damage'}</div>`
     : '<div>Fights show their dice here.</div>';
 
@@ -226,71 +389,239 @@ function renderPanel(): void {
     const def = HEROES[i];
     const card = document.createElement('div');
     card.className = `hero${i === s.turn.hero && s.result === 'playing' ? ' active' : ''}${hero.down ? ' down' : ''}`;
-    const pic = document.createElement('canvas');
-    pic.className = 'pic';
-    pic.width = HERO_W;
-    pic.height = HERO_H;
-    const pc = pic.getContext('2d')!;
-    pc.drawImage(images[def.sprite], 0, HERO_ROW * HERO_H, HERO_W, HERO_H, 0, 0, HERO_W, HERO_H);
     const info = document.createElement('div');
+    const status = hero.down ? ' (fallen)' : hero.asleep ? ' (asleep)' : hero.skipTurn ? ' (dizzy)' : '';
+    const ranged = rangedDice(hero);
     info.innerHTML =
-      `<div class="name">${def.name}</div>` +
-      `<div class="stats">${def.role}<br>Body ${hero.body}/${hero.maxBody} · Gold ${hero.gold}<br>` +
-      `Attack ${hero.attack + hero.bonusAttack} · Defend ${hero.defend + hero.bonusDefend}</div>` +
+      `<div class="name">${def.name}${status}</div>` +
+      `<div class="stats">Body ${hero.body}/${hero.maxBody} · Mind ${hero.mind} · Gold ${hero.gold}<br>` +
+      `Attack ${attackDice(hero) + hero.bonusAttack}${ranged ? ` (bow ${ranged})` : ''} · Defend ${defendDice(hero)}` +
+      `${hero.spells.length ? ` · ${hero.spells.length} spells` : ''}</div>` +
       `<div class="bar"><div style="width:${(100 * hero.body) / hero.maxBody}%"></div></div>`;
-    card.append(pic, info);
+    card.title = `${WEAPONS[hero.weapon].name}${hero.armour.map((a) => `, ${ARMOUR[a].name}`).join('')}` +
+      `${hero.artifacts.map((a) => `, ${ARTIFACTS[a].name}`).join('')}`;
+    card.append(heroPic(hero), info);
     heroes.append(card);
   });
 
   const log = $('#log');
-  log.innerHTML = s.log.slice(-30).map((l) => `<div>${l}</div>`).join('');
+  log.innerHTML = s.log.slice(-40).map((l) => `<div>${esc(l)}</div>`).join('');
   log.scrollTop = log.scrollHeight;
 }
 
 function render(): void {
-  const app = $('#app');
-  app.className = innerWidth > innerHeight * 1.15 ? 'wide' : 'tall';
-  renderPanel();
+  $('#app').className = innerWidth > innerHeight * 1.15 ? 'wide' : 'tall';
+  $('#panel').style.display = state ? '' : 'none';
+  if (state) renderPanel();
   drawBoard();
-  if (state.result !== 'playing') showEnd();
+  if (state && !animating) {
+    const t = state.turn;
+    showDice($('#moveDice'), state.result === 'playing' ? t.moveRoll : null, t.moved ? 'Move done' : t.moveRoll ? `${t.stepsLeft} left` : 'Tap to roll',
+      state.result === 'playing' && !t.moveRoll && !t.moved);
+  }
+  $('#moveDice').style.display = state && state.result === 'playing' ? '' : 'none';
+  if (state && state.result !== 'playing') showEnd();
 }
 
-// ---------- overlays ----------
+// ---------- windows ----------
 
-function overlay(html: string, buttonLabel: string, onClose: () => void): void {
+function windowBox(): HTMLElement {
   const o = $('#overlay');
   const box = o.querySelector<HTMLElement>('.box')!;
-  box.innerHTML = html;
-  const b = document.createElement('button');
-  b.className = 'main';
-  b.textContent = buttonLabel;
-  b.onclick = () => {
-    o.classList.remove('show');
-    onClose();
-  };
-  box.append(b);
+  box.replaceChildren();
   o.classList.add('show');
+  return box;
+}
+function closeWindow(): void {
+  $('#overlay').classList.remove('show');
+}
+function el(tag: string, html = '', cls = ''): HTMLElement {
+  const e = document.createElement(tag);
+  e.innerHTML = html;
+  if (cls) e.className = cls;
+  return e;
 }
 
-function showIntro(): void {
-  overlay(`<h1>${quest.title}</h1><p>${quest.intro}</p><p><b>Goal:</b> ${quest.goal}</p>`, 'Begin', render);
+function showTitle(): void {
+  state = null;
+  render();
+  const box = windowBox();
+  box.append(el('h1', 'AdventurerQuest'), el('p', 'Four heroes, one dungeon at a time. Play alone with all four, or pass the screen around: one player per hero.'));
+  const row = el('div', '', 'row center');
+  if (campaign) row.append(button('Continue', true, showCampaign, 'main'));
+  row.append(button('New campaign', true, showNewCampaign, campaign ? '' : 'main'));
+  box.append(row);
+  box.append(el('p', '<small>Art from Shattered Pixel Dungeon (GPLv3). See CREDITS.md.</small>'));
+}
+
+function showNewCampaign(): void {
+  const box = windowBox();
+  box.append(el('h1', 'Choose the spells'),
+    el('p', 'Wren the Ranger knows one group of spells, and Ossian the Wizard the other three. Pick Wren\'s group:'));
+  for (const g of SPELL_GROUPS) {
+    const list = SPELLS.filter((sp) => sp.group === g).map((sp) => `<b>${sp.name}</b>: ${sp.text}`).join('<br>');
+    const b = button(`Wren takes ${GROUP_NAMES[g as SpellGroup]}`, true, () => {
+      campaign = newCampaign(g);
+      state = null;
+      saveAll();
+      showCampaign();
+    }, g === 'earth' ? 'main' : '');
+    box.append(b, el('p', `<small>${list}</small>`, 'spellList'));
+  }
+  box.append(button('Back', true, showTitle));
+}
+
+function showCampaign(): void {
+  state = null;
+  saveAll();
+  render();
+  const c = campaign!;
+  const box = windowBox();
+  box.append(el('h1', 'The Campaign'));
+  const gold = c.kits.map((k) => `${HEROES.find((h) => h.id === k.id)!.name} ${k.gold}`).join(' · ');
+  box.append(el('p', `Gold: ${gold}`));
+  const list = el('div', '', 'questList');
+  QUESTS.forEach((q, i) => {
+    const done = c.completed.includes(q.id);
+    const open = done || i <= c.current;
+    const b = button(`${i + 1}. ${q.title}${done ? ' ✓' : ''}`, open, () => startQuest(i), i === c.current && !done ? 'main' : '');
+    list.append(b);
+  });
+  box.append(list);
+  const row = el('div', '', 'row center');
+  row.append(button('Heroes', true, () => showLooks(0)), button('Armoury', true, () => showArmoury(0)), button('Title screen', true, showTitle));
+  box.append(row);
+}
+
+function showArmoury(heroIndex: number): void {
+  const c = campaign!;
+  const kit = c.kits[heroIndex];
+  const def = HEROES[heroIndex];
+  const box = windowBox();
+  box.append(el('h1', 'The Armoury'));
+  const tabs = el('div', '', 'row center');
+  HEROES.forEach((h, i) => tabs.append(button(h.name, i !== heroIndex, () => showArmoury(i), i === heroIndex ? 'main' : '')));
+  box.append(tabs);
+  const head = el('div', '', 'row center');
+  head.append(heroPic(kit, 4), el('div', `<b>${kit.name || def.name} the ${def.role}</b><br>Gold: ${kit.gold}<br>` +
+    `Weapon: ${WEAPONS[kit.weapon].name}<br>Armour: ${kit.armour.map((a) => ARMOUR[a].name).join(', ') || 'none'}` +
+    `${kit.artifacts.length ? `<br>Treasures: ${kit.artifacts.map((a) => ARTIFACTS[a].name).join(', ')}` : ''}`));
+  box.append(head);
+  const table = el('div', '', 'shop');
+  const item = (it: ShopItem, label: string, cost: number, text: string) => {
+    const why = whyNot(kit, it);
+    const line = el('div', `<span><b>${label}</b> (${cost} gold): ${text}</span>`, 'shopLine');
+    line.append(button(why ?? 'Buy', !why, () => { buy(kit, it); saveAll(); showArmoury(heroIndex); }));
+    table.append(line);
+  };
+  (Object.keys(WEAPONS) as WeaponId[]).forEach((id) => {
+    const w = WEAPONS[id];
+    const notes = [w.diagonal && 'attacks diagonally', w.ranged && 'shoots, not at a monster next to you', w.twoHanded && 'two hands'].filter(Boolean).join(', ');
+    item({ kind: 'weapon', id }, w.name, w.cost, `${w.dice} attack ${w.dice === 1 ? 'die' : 'dice'}${notes ? `; ${notes}` : ''}.`);
+  });
+  (Object.keys(ARMOUR) as ArmourId[]).forEach((id) => item({ kind: 'armour', id }, ARMOUR[id].name, ARMOUR[id].cost, ARMOUR[id].text));
+  box.append(table);
+  box.append(button('Back to the campaign', true, showCampaign, 'main'));
+}
+
+function startQuest(i: number): void {
+  questIndex = i;
+  state = newGame(QUESTS[i], (Date.now() ^ (Math.random() * 1e9)) >>> 0, campaign!.kits);
+  mode = null;
+  endShown = false;
+  saveAll();
+  const q = QUESTS[i];
+  const box = windowBox();
+  box.append(el('h1', esc(q.title)), el('p', esc(q.intro)), el('p', `<b>Goal:</b> ${esc(q.goal)}`));
+  box.append(button('Begin', true, () => { closeWindow(); render(); }, 'main'));
+  render();
 }
 
 let endShown = false;
 function showEnd(): void {
-  if (endShown) return;
+  if (endShown || !state || !campaign) return;
   endShown = true;
-  const gold = state.heroes.reduce((a, h) => a + h.gold, 0);
-  overlay(
-    state.result === 'won'
-      ? `<h1>Quest complete!</h1><p>The heroes found the stairs, with ${gold} gold between them.</p>`
-      : '<h1>The quest has failed</h1><p>All four heroes have fallen. Try again!</p>',
-    'Play again',
-    () => {
-      endShown = false;
-      startNew();
-    },
-  );
+  const s = state;
+  const q = QUESTS[questIndex];
+  const notes = finishQuest(campaign, s, questIndex, QUESTS.length, q.reward?.gold ?? 0);
+  const gold = s.heroes.reduce((a, h) => a + h.gold, 0);
+  state = null;
+  saveAll();
+  state = s; // keep the board on screen behind the window
+  const box = windowBox();
+  if (s.result === 'won') {
+    box.append(el('h1', 'Quest complete!'), el('p', `${esc(q.reward?.text ?? 'Old Hesper is proud of you.')} The party carries ${gold} gold.`));
+    notes.forEach((n) => box.append(el('p', esc(n))));
+    if (campaign.completed.length === QUESTS.length && questIndex === QUESTS.length - 1) {
+      box.append(el('p', '<b>Morvane is beaten and Millbrook is safe. You are true champions!</b>'));
+    }
+  } else {
+    box.append(el('h1', 'The quest has failed'), el('p', 'All four heroes have fallen. They wake up back in Millbrook with what they had before. Try again!'));
+  }
+  box.append(button('Back to the campaign', true, () => { state = null; showCampaign(); }, 'main'));
+}
+
+// ---------- hero looks ----------
+
+function showLooks(heroIndex: number): void {
+  const c = campaign!;
+  const kit = c.kits[heroIndex];
+  const def = HEROES[heroIndex];
+  const look = (kit.look ??= { ...DEFAULT_LOOKS[kit.id] });
+  const box = windowBox();
+  box.append(el('h1', 'Your Heroes'));
+  const tabs = el('div', '', 'row center');
+  HEROES.forEach((h, i) => tabs.append(button(c.kits[i].name || h.name, i !== heroIndex, () => showLooks(i), i === heroIndex ? 'main' : '')));
+  box.append(tabs);
+  const redraw = () => { saveAll(); showLooks(heroIndex); };
+  const head = el('div', '', 'row center');
+  head.append(heroPic(kit, 6));
+  const nameBox = el('div', `<div>${def.role}</div>`);
+  const input = document.createElement('input');
+  input.className = 'nameInput';
+  input.maxLength = 12;
+  input.value = kit.name || def.name;
+  input.onchange = () => { kit.name = input.value.trim() && input.value.trim() !== def.name ? input.value.trim() : undefined; saveAll(); };
+  nameBox.prepend(input);
+  head.append(nameBox);
+  box.append(head);
+  const swatches = (label: string, colours: string[], value: number, set: (i: number) => void) => {
+    const row = el('div', `<span class="swLabel">${label}</span>`, 'row swRow');
+    colours.forEach((col, i) => {
+      const b = document.createElement('button');
+      b.className = `swatch${i === value ? ' on' : ''}`;
+      b.style.background = col;
+      b.title = label;
+      b.onclick = () => { set(i); redraw(); };
+      row.append(b);
+    });
+    box.append(row);
+  };
+  swatches('Skin', SKINS, look.skin, (i) => (look.skin = i));
+  swatches('Hair', HAIRS, look.hair, (i) => (look.hair = i));
+  swatches('Clothes', CLOTHES, look.cloth, (i) => (look.cloth = i));
+  const extra = EXTRAS[kit.id];
+  const row = el('div', '', 'row center');
+  row.append(button(`${extra.name}: ${look.extra ? 'yes' : 'no'}`, true, () => { look.extra = !look.extra; redraw(); }));
+  row.append(button('Reset look', true, () => { kit.look = { ...DEFAULT_LOOKS[kit.id] }; redraw(); }));
+  box.append(row);
+  box.append(el('p', '<small>Weapons and armour bought in the armoury show on the hero too.</small>'));
+  box.append(button('Back to the campaign', true, showCampaign, 'main'));
+}
+
+// ---------- movement dice ----------
+
+function doRoll(): void {
+  const s = state;
+  if (!s || animating || s.turn.moveRoll || s.turn.moved || s.result !== 'playing') return;
+  rollMove(s);
+  saveAll();
+  animating = true;
+  render();
+  void rollingDice($('#moveDice'), s.turn.moveRoll!).then(() => {
+    animating = false;
+    render();
+  });
 }
 
 // ---------- input ----------
@@ -299,47 +630,70 @@ function cellFromEvent(e: MouseEvent): Pos {
   const canvas = $<HTMLCanvasElement>('#game');
   const rect = canvas.getBoundingClientRect();
   return {
-    x: Math.floor(((e.clientX - rect.left) / rect.width) * state.width),
-    y: Math.floor(((e.clientY - rect.top) / rect.height) * state.height),
+    x: Math.floor(((e.clientX - rect.left) / rect.width) * state!.width),
+    y: Math.floor(((e.clientY - rect.top) / rect.height) * state!.height),
   };
 }
 
-async function walk(path: Pos[], to: Pos): Promise<void> {
+async function walk(heroIndex: number, path: Pos[]): Promise<void> {
   animating = true;
   for (const p of path) {
-    anim = { heroIndex: state.turn.hero, at: p };
+    anim = { heroIndex, at: p };
     drawBoard();
     await new Promise((r) => setTimeout(r, 110));
   }
   anim = null;
   animating = false;
-  act(() => moveTo(state, to.x, to.y));
+  render();
 }
 
 function onBoardClick(e: MouseEvent): void {
-  if (animating || state.result !== 'playing') return;
+  const s = state;
+  if (!s || animating || s.result !== 'playing') return;
   const c = cellFromEvent(e);
-  const target = attackTargets(state).find((m) => m.x === c.x && m.y === c.y);
-  if (target) {
-    act(() => attack(state, target.id));
+  if (mode?.type === 'spell') {
+    const id = mode.id;
+    const t = spellTargets(s, id);
+    const hi = t.heroes.findIndex((x) => x.x === c.x && x.y === c.y);
+    const m = t.monsters.find((x) => x.x === c.x && x.y === c.y);
+    if (hi >= 0) act(() => castSpell(s, id, { hero: s.heroes.indexOf(t.heroes[hi]) }));
+    else if (m) act(() => castSpell(s, id, { monster: m.id }));
     return;
   }
-  const path = reachable(state).get(idx(state, c.x, c.y));
-  if (path) void walk(path, c);
+  if (mode?.type === 'disarm') {
+    if (disarmTargets(s).some((t) => t.x === c.x && t.y === c.y)) act(() => disarm(s, c.x, c.y));
+    return;
+  }
+  const target = attackTargets(s).find((m) => m.x === c.x && m.y === c.y);
+  if (target) {
+    act(() => attack(s, target.id));
+    return;
+  }
+  if (!s.turn.moveRoll && !s.turn.moved) {
+    doRoll();
+    return;
+  }
+  if (reachable(s).has(idx(s, c.x, c.y))) {
+    const heroIndex = s.turn.hero;
+    const walked = moveTo(s, c.x, c.y);
+    saveAll();
+    if (walked) void walk(heroIndex, walked);
+  }
 }
 
 // ---------- start ----------
 
 async function start(): Promise<void> {
-  const sheets = ['warrior', 'duelist', 'huntress', 'mage', ...new Set(Object.values(MONSTERS).map((m) => m.sprite))];
-  const [tiles, items, ...rest] = await Promise.all([
-    loadImage('environment/tiles_sewers.png'),
-    loadImage('sprites/items.png'),
-    ...sheets.map((n) => loadImage(`sprites/${n}.png`)),
+  const sprites = [...new Set(['warrior', 'duelist', 'huntress', 'mage', 'items', ...Object.keys(SPRITE_FRAMES)])];
+  const tilesets = [...new Set(TILESETS)];
+  const loaded = await Promise.all([
+    ...sprites.map((n) => loadImage(`sprites/${n}.png`)),
+    ...tilesets.map((n) => loadImage(`environment/tiles_${n}.png`)),
+    loadImage('environment/terrain_features.png'),
   ]);
-  images.tiles = tiles;
-  images.items = items;
-  sheets.forEach((n, i) => (images[n] = rest[i]));
+  sprites.forEach((n, i) => (images[n] = loaded[i]));
+  tilesets.forEach((n, i) => (images[`tiles_${n}`] = loaded[sprites.length + i]));
+  images.terrain_features = loaded[loaded.length - 1];
   try {
     const font = new FontFace(FONT, `url(${asset('fonts/pixel_font.ttf')})`);
     document.fonts.add(await font.load());
@@ -348,14 +702,16 @@ async function start(): Promise<void> {
   }
 
   $<HTMLCanvasElement>('#game').addEventListener('click', onBoardClick);
+  $('#menuButton').addEventListener('click', () => { if (!animating) showCampaign(); });
+  $('#moveDice').addEventListener('click', doRoll);
   addEventListener('resize', render);
 
-  const saved = loadText(localStorage.getItem(SAVE_KEY) ?? '');
-  if (saved && saved.result === 'playing' && saved.questId === quest.id) {
-    state = saved;
+  loadAll();
+  if (state) {
+    closeWindow();
     render();
   } else {
-    startNew();
+    showTitle();
   }
 }
 

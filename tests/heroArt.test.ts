@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_LOOKS, EXTRAS, HERO_BODIES, heroGrid } from '../src/ui/heroArt';
+import type { HeroId } from '../src/engine/data';
+
+const ids: HeroId[] = ['bram', 'tilda', 'wren', 'ossian'];
+
+describe('hero art', () => {
+  it('has 16x16 bodies and extras', () => {
+    for (const id of ids) {
+      expect(HERO_BODIES[id]).toHaveLength(16);
+      for (const r of HERO_BODIES[id]) expect(r, `${id} row`).toHaveLength(16);
+      for (const r of Object.values(EXTRAS[id].rows)) expect(r, `${id} extra`).toHaveLength(16);
+    }
+  });
+
+  it('draws the weapon the hero carries, and armour', () => {
+    const plain = heroGrid('bram', DEFAULT_LOOKS.bram, { weapon: 'dagger', armour: [], artifacts: [] }).flat().join('');
+    const axe = heroGrid('bram', DEFAULT_LOOKS.bram, { weapon: 'battleaxe', armour: [], artifacts: [] }).flat().join('');
+    const plate = heroGrid('bram', DEFAULT_LOOKS.bram, { weapon: 'dagger', armour: ['plate', 'helmet', 'shield'], artifacts: [] }).flat().join('');
+    expect(axe).not.toBe(plain);
+    expect(plate.split('m').length).toBeGreaterThan(plain.split('m').length + 10);
+  });
+});

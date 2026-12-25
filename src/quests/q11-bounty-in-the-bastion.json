@@ -1,0 +1,85 @@
+{
+  "id": "q11",
+  "title": "Bounty in the Bastion",
+  "intro": "Three of Morvane's captains are meeting in the bastion above the pass. The town has put a bounty on all three. Without them the sorcerer's army will not know where to march.",
+  "goal": "Defeat all three Dread Guard captains.",
+  "map": [
+    "##########################",
+    "#SS....#,#......#,#......#",
+    "#SS....+,#......#,+......#",
+    "#......#,+......#,#......#",
+    "#......#,#......#,#......#",
+    "########,########,########",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "####+###,###+####,####+###",
+    "#......#,#......#,#......#",
+    "#......#,#......+,#......#",
+    "#......#,#......#,#......#",
+    "########,########,########",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "####+###,###+####,####+###",
+    "#......#,#......#,#......#",
+    "#......#,#......#,#......#",
+    "#......#,#......#,#......#",
+    "#......#,#......#,#......#",
+    "##########################"
+  ],
+  "monsters": [
+    { "kind": "raider", "x": 11, "y": 2 },
+    { "kind": "raider", "x": 14, "y": 3 },
+    { "kind": "raider", "x": 20, "y": 3 },
+    { "kind": "raider", "x": 3, "y": 9 },
+    { "kind": "raider", "x": 5, "y": 9 },
+    { "kind": "brute", "x": 11, "y": 9 },
+    { "kind": "brute", "x": 14, "y": 9 },
+    { "kind": "raider", "x": 21, "y": 9 },
+    { "kind": "raider", "x": 2, "y": 16 },
+    { "kind": "raider", "x": 5, "y": 15 },
+    { "kind": "raider", "x": 11, "y": 16 },
+    { "kind": "brute", "x": 14, "y": 15 },
+    { "kind": "raider", "x": 21, "y": 16 },
+    { "kind": "raider", "x": 8, "y": 9 },
+    { "kind": "raider", "x": 17, "y": 9 },
+    { "kind": "raider", "x": 14, "y": 12 },
+    { "kind": "raider", "x": 13, "y": 6 },
+    { "kind": "brute", "x": 23, "y": 9 },
+    { "kind": "raider", "x": 17, "y": 16 },
+    { "kind": "darkknight", "x": 22, "y": 2, "name": "Captain Vask", "tag": "captain1", "body": 3 },
+    { "kind": "darkknight", "x": 3, "y": 15, "name": "Captain Orla", "tag": "captain2", "body": 3 },
+    { "kind": "darkknight", "x": 22, "y": 16, "name": "Captain Drum", "tag": "captain3", "body": 4 }
+  ],
+  "chests": [
+    { "x": 19, "y": 10, "note": "A" }
+  ],
+  "furniture": [
+    { "x": 19, "y": 8, "kind": "rack", "w": 2 },
+    { "x": 24, "y": 8, "kind": "rack", "h": 2 },
+    { "x": 11, "y": 1, "kind": "table", "w": 2 },
+    { "x": 2, "y": 17, "kind": "table", "w": 2 },
+    { "x": 23, "y": 14, "kind": "table", "w": 2 },
+    { "x": 12, "y": 17, "kind": "fireplace", "w": 2 }
+  ],
+  "traps": [
+    { "x": 8, "y": 4, "type": "spear" },
+    { "x": 17, "y": 11, "type": "spear" },
+    { "x": 12, "y": 12, "type": "pit" }
+  ],
+  "notes": {
+    "A": {
+      "text": "In the armoury chest lies a shining light coat of armour: the Wardplate.",
+      "artifact": "wardplate"
+    }
+  },
+  "wanderer": "brute",
+  "win": {
+    "defeat": [
+      "captain1",
+      "captain2",
+      "captain3"
+    ],
+    "reach": false
+  },
+  "reward": {
+    "gold": 200
+  }
+}
