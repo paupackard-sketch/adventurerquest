@@ -199,8 +199,13 @@ That is enough to test whether the turns and dice feel fun before building the r
   - tests.
 - **Bots:** playtests once a quest can be played to the end.
 
-## Questions for Pau
+## Art
 
-1. Build it as a new web game (A), inside Lucky Pixel Dungeon (B), or as a copy of the Java game (C)?
-2. The name: *AdventurerQuest*, or something else?
-3. Players: one person playing all four heroes, several people on one screen taking turns, or both?
+- **Rules spec:** `docs/classic-rules.md` (the numbers the code must match).
+- **First choice:** Shattered Pixel Dungeon's own sprites, tiles and interface graphics (`public/assets/`).
+- **New pieces** that SPD lacks (furniture such as a weapon rack, tomb, throne, bookcase, alchemy bench and
+  rubble; the combat dice; some monster roles): drawn new in SPD's style (16x16 tiles, 12-16 px figures, dark
+  outline). SPD sprites are the style references for AI art services; see `Shared Library\tools\ai-art-services.md`.
+- **Pau, 2026-12-25:** the HeroQuest tiles and minis may be used as references. We use them only as a list of what
+  pieces are needed and what each one does, and describe pieces in words. We never upload the scans to AI services,
+  trace them or copy their look, because they are Hasbro's art and the scans are for private use.
