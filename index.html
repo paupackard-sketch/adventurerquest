@@ -32,7 +32,12 @@
       .row.center { justify-content: center; margin: 8px 0; }
       button.spell { background: #2e3a5e; border-color: #8aa0e0; }
       #topRow { display: flex; justify-content: space-between; align-items: center; }
-      #menuButton { font-size: 14px; padding: 4px 8px; }
+      #menuButton, #examineButton { font-size: 14px; padding: 4px 8px; }
+      #examineButton.on { background: #ffe066; color: #1a1208; }
+      #boardWrap.examining canvas { cursor: help; }
+      .examCard { width: 250px; margin: 0 auto 10px; text-align: center; }
+      .examCard canvas { image-rendering: pixelated; display: block; margin: 8px auto; }
+      .examStats { color: #ffe066; margin: 4px 0; }
       .questList { display: flex; flex-direction: column; gap: 4px; text-align: left; }
       .questList button { text-align: left; }
       .shop { display: flex; flex-direction: column; gap: 4px; text-align: left; font-size: 15px; margin-bottom: 10px; }
@@ -90,7 +95,7 @@
     <div id="app" class="wide">
       <div id="boardWrap"><canvas id="game"></canvas><div id="moveDice"></div></div>
       <aside id="panel">
-        <div id="topRow"><button id="menuButton">Menu</button><div id="turn"></div><span></span></div>
+        <div id="topRow"><button id="menuButton">Menu</button><div id="turn"></div><button id="examineButton" title="Examine: tap this, then anything on the board">Examine</button></div>
         <div id="turnHelp"></div>
         <div id="actions"></div>
         <div id="dice"></div>

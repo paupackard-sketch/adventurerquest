@@ -31,7 +31,7 @@
     { "kind": "scamp", "x": 17, "y": 5 },
     { "kind": "raider", "x": 18, "y": 11 },
     { "kind": "scamp", "x": 14, "y": 3 },
-    { "kind": "raider", "x": 18, "y": 3, "name": "Chief Grubb", "tag": "grubb", "sprite": "shaman", "attack": 4, "defend": 3, "body": 3 }
+    { "kind": "raider", "x": 18, "y": 3, "name": "Chief Grubb", "tag": "grubb", "sprite": "grubb", "attack": 4, "defend": 3, "body": 3 }
   ],
   "chests": [
     { "x": 20, "y": 12, "note": "B" }

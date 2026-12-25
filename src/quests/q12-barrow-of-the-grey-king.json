@@ -43,7 +43,7 @@
     { "kind": "skeleton", "x": 23, "y": 16 },
     { "kind": "zombie", "x": 7, "y": 13 },
     { "kind": "mummy", "x": 17, "y": 6 },
-    { "kind": "mummy", "x": 12, "y": 9, "name": "The Grey King's Ghost", "tag": "greyking", "sprite": "wraith", "attack": 3, "defend": 4, "body": 3 }
+    { "kind": "mummy", "x": 12, "y": 9, "name": "The Grey King's Ghost", "tag": "greyking", "sprite": "greyking", "attack": 3, "defend": 4, "body": 3 }
   ],
   "chests": [
     { "x": 24, "y": 4, "note": "B" }

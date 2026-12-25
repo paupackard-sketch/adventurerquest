@@ -7,7 +7,7 @@ import {
   type ArmourId, type Face, type SpellGroup, type SpellId, type WeaponId,
 } from './engine/data';
 import {
-  activeHero, attack, attackTargets, attackDice, canSearch, canSearchTreasure, castSpell, cellAt, chestAt,
+  activeHero, attack, attackTargets, furnitureAt, attackDice, canSearch, canSearchTreasure, castSpell, cellAt, chestAt,
   defendDice, disarm, disarmTargets, drinkPotion, endTurn, goalsLeft, heroName, idx, isRevealed, loadText, moveTo,
   newGame, rangedDice, reachable, rollMove, saveText, searchSecretDoors, searchTraps, searchTreasure, spellDef,
   spellTargets, type GameState, type Pos,
@@ -16,6 +16,8 @@ import { buy, finishQuest, newCampaign, whyNot, type Campaign, type ShopItem } f
 import { drawFurniture } from './ui/furniture';
 import { CLOTHES, DEFAULT_LOOKS, EXTRAS, HAIRS, SKINS, heroSprite } from './ui/heroArt';
 import { GROUP_COLOURS, spellPicture } from './ui/spellArt';
+import { monsterSprite } from './ui/monsterArt';
+import { BOSS_INFO, CELL_INFO, FURNITURE_INFO, MONSTER_INFO, TRAP_INFO } from './ui/examine';
 import { rollingDice, showDice } from './ui/moveDice';
 import type { Kit } from './engine/game';
 
@@ -174,10 +176,14 @@ function drawBoard(): void {
   const targets = animating || mode ? [] : attackTargets(s);
   for (const m of s.monsters) {
     if (!isRevealed(s, m.x, m.y)) continue;
-    const [fw, fh] = SPRITE_FRAMES[m.sprite] ?? [12, 15];
-    const img = images[m.sprite];
-    const dw = Math.min(fw, TILE), dh = Math.min(fh, TILE);
-    if (img) ctx.drawImage(img, 0, 0, fw, fh, m.x * TILE + (TILE - dw) / 2, m.y * TILE + TILE - dh, dw, dh);
+    const own = monsterSprite(m.sprite);
+    if (own) ctx.drawImage(own, m.x * TILE, m.y * TILE);
+    else {
+      const [fw, fh] = SPRITE_FRAMES[m.sprite] ?? [12, 15];
+      const img = images[m.sprite];
+      const dw = Math.min(fw, TILE), dh = Math.min(fh, TILE);
+      if (img) ctx.drawImage(img, 0, 0, fw, fh, m.x * TILE + (TILE - dw) / 2, m.y * TILE + TILE - dh, dw, dh);
+    }
     if (m.maxBody > 1) {
       ctx.fillStyle = '#400';
       ctx.fillRect(m.x * TILE + 2, m.y * TILE, TILE - 4, 2);
@@ -561,6 +567,66 @@ function showEnd(): void {
   box.append(button('Back to the campaign', true, () => { state = null; showCampaign(); }, 'main'));
 }
 
+// ---------- examine (free, any time) ----------
+
+let examining = false;
+
+function setExamining(on: boolean): void {
+  examining = on;
+  $('#examineButton').classList.toggle('on', on);
+  $('#boardWrap').classList.toggle('examining', on);
+}
+
+function picCanvas(src: HTMLCanvasElement | null, scale = 6): HTMLCanvasElement {
+  const pic = document.createElement('canvas');
+  pic.className = 'pic';
+  pic.width = 16;
+  pic.height = 16;
+  pic.style.width = `${16 * scale}px`;
+  pic.style.height = `${16 * scale}px`;
+  if (src) pic.getContext('2d')!.drawImage(src, 0, 0);
+  return pic;
+}
+
+function examineAt(s: GameState, c: Pos): void {
+  setExamining(false);
+  if (c.x < 0 || c.y < 0 || c.y >= s.cells.length || c.x >= s.cells[0].length) return;
+  const card = el('div', '', 'examCard');
+  const show = (title: string, text: string, pic?: HTMLCanvasElement, extra = '') => {
+    card.append(el('div', `<b>${title}</b>`, 'spellName'));
+    if (pic) card.append(pic);
+    if (extra) card.append(el('div', extra, 'examStats'));
+    card.append(el('div', text, 'spellText'));
+  };
+  if (!isRevealed(s, c.x, c.y)) {
+    show('Unknown', 'Your heroes haven\'t seen this place yet.');
+  } else {
+    const hero = s.heroes.find((h) => !h.down && h.x === c.x && h.y === c.y);
+    const m = s.monsters.find((x) => x.x === c.x && x.y === c.y);
+    const f = furnitureAt(s, c.x, c.y);
+    const trap = s.traps.find((t) => t.found && t.x === c.x && t.y === c.y);
+    if (m) {
+      const boss = m.tag && BOSS_INFO[m.tag];
+      show(m.name, boss || MONSTER_INFO[m.kind], picCanvas(monsterSprite(m.sprite)),
+        `Move ${m.move} · Attack ${m.attack} · Defend ${m.defend}<br>Body ${m.body} of ${m.maxBody} · Mind ${m.mind}${m.asleep ? '<br>Asleep' : ''}`);
+    } else if (hero) {
+      const i = s.heroes.indexOf(hero);
+      show(`${heroName(hero)} the ${HEROES[i].role}`, 'One of your heroes.', picCanvas(heroSprite(hero.id, hero.look ?? DEFAULT_LOOKS[hero.id], hero)),
+        `Attack ${attackDice(hero)} · Defend ${defendDice(hero)}<br>Body ${hero.body} of ${hero.maxBody} · Mind ${hero.mind}`);
+    } else if (f) {
+      show(...FURNITURE_INFO[f.kind]);
+    } else if (trap) {
+      show(...TRAP_INFO[trap.type]);
+    } else if (chestAt(s, c.x, c.y)) {
+      show('Chest', 'A wooden chest. Search the room for treasure to open it.');
+    } else {
+      show(...(CELL_INFO[cellAt(s, c.x, c.y)] ?? ['Floor', 'Just floor.']));
+    }
+  }
+  const box = windowBox();
+  box.append(card, button('Close', true, closeWindow, 'main'));
+}
+
 // ---------- hero looks ----------
 
 function showLooks(heroIndex: number): void {
@@ -649,6 +715,10 @@ async function walk(heroIndex: number, path: Pos[]): Promise<void> {
 
 function onBoardClick(e: MouseEvent): void {
   const s = state;
+  if (s && examining) {
+    examineAt(s, cellFromEvent(e));
+    return;
+  }
   if (!s || animating || s.result !== 'playing') return;
   const c = cellFromEvent(e);
   if (mode?.type === 'spell') {
@@ -703,6 +773,7 @@ async function start(): Promise<void> {
 
   $<HTMLCanvasElement>('#game').addEventListener('click', onBoardClick);
   $('#menuButton').addEventListener('click', () => { if (!animating) showCampaign(); });
+  $('#examineButton').addEventListener('click', () => setExamining(!examining));
   $('#moveDice').addEventListener('click', doRoll);
   addEventListener('resize', render);
 

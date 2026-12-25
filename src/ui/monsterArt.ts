@@ -1,0 +1,277 @@
+// AdventurerQuest's own monster pictures (16x16, Pixel Dungeon style). Drawn by hand as letter maps;
+// the outline is added around each one automatically.
+
+const PAL: Record<string, string> = {"o": "#1a1208", "e": "#1a1208", "g": "#78b440", "G": "#46802a", "n": "#8c9c5c", "N": "#5c6c3a", "t": "#ece4c8", "T": "#b0a888", "r": "#f03420", "y": "#ffe040", "k": "#8c5c2c", "K": "#5a3a18", "m": "#d0d0d8", "M": "#808090", "d": "#4a4452", "D": "#2a2630", "p": "#a02828", "P": "#601818", "s": "#a4a498", "S": "#6c6c64", "z": "#90b080", "Z": "#5c7c54", "c": "#6c5c7c", "C": "#463a58", "u": "#ece0c0", "U": "#b8a888", "l": "#4c9474", "L": "#2e6448", "h": "#90909a", "H": "#5c5c66", "x": "#f0f0f0", "v": "#b060f0", "V": "#7030b0", "f": "#ff9020", "F": "#d04010", "q": "#b0d8f0", "Q": "#7090c0"};
+
+export const MONSTER_ART: Record<string, string[]> = {
+  scamp: [
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '.g..........g...',
+    '.gg.gggggg.gg...',
+    '..gggggggggg....',
+    '...gyygggyyg..m.',
+    '...gggGGgggg..m.',
+    '....gtgtgtg...m.',
+    '...kkkgggkkk.gK.',
+    '..gkkkkkkkkkgg..',
+    '..g.kKkkKkk.....',
+    '....GG...GG.....',
+    '................',
+  ],
+  raider: [
+    '................',
+    '................',
+    '....nnnnnn......',
+    '...nnnnnnnn.....',
+    '...nrnnnnrn..mm.',
+    '...nnnNNnnn..mmm',
+    '...ntnnnntn..mM.',
+    '....nnnnnn...K..',
+    '.nnkkkkkkkknnK..',
+    'nnnkkMkkMkknnn..',
+    'nn.kkkkkkkk.n...',
+    'nn.KKKKKKKK.....',
+    '...kkkk.kkkk....',
+    '...kkk...kkk....',
+    '..NNN....NNN....',
+    '................',
+  ],
+  skeleton: [
+    '................',
+    '.....tttt.......',
+    '....tttttt......',
+    '....teettet.....',
+    '....tttttt......',
+    '.....tTtT....m..',
+    '......tt.....m..',
+    '...ttTtttTtt.m..',
+    '..t..tTtTt..tK..',
+    '..t..tTtTt......',
+    '.....ttttt......',
+    '.....tt.tt......',
+    '.....t...t......',
+    '.....t...t......',
+    '....tt...tt.....',
+    '................',
+  ],
+  zombie: [
+    '................',
+    '.....zzzz.......',
+    '....zzzzzz......',
+    '....zeZzez......',
+    '....zzzzzz......',
+    '....zZtZtz......',
+    '.....zzzz.......',
+    '...ccccccczzzz..',
+    '..cccCccccczzz..',
+    '..zcccCcccc.....',
+    '..z.cccCcc......',
+    '....cccccc......',
+    '....cC..Cc......',
+    '....zz..zz......',
+    '...zzz..zz......',
+    '................',
+  ],
+  mummy: [
+    '................',
+    '.....uuuu.......',
+    '....uUuuuu......',
+    '....uuuuuu......',
+    '....uyuuyU......',
+    '....uuUuuu......',
+    '.....uuuu.......',
+    '...uuUuuUuuuuu..',
+    '..uuuuUuuuuuuU..',
+    '..uUuuuuUuu.....',
+    '..u.uuUuuu......',
+    '....uuuuUu......',
+    '....uUuuuu......',
+    '....uu..uU......',
+    '...UUu..uUU.....',
+    '................',
+  ],
+  brute: [
+    '................',
+    '...L......L.....',
+    '...LL.lll.LL....',
+    '....llllllll....',
+    '....lyllylll..k.',
+    '....llLLLlll.kkk',
+    '.....ltltll..kkk',
+    '..llllllllll.kK.',
+    '.lllkkkkkklll.K.',
+    '.ll.kkkkkkk.ll..',
+    '.ll.lllllll.....',
+    '....llLllll.....',
+    '....lll.lll..ll.',
+    '....lll.llllll..',
+    '...LLL..LLL.....',
+    '................',
+  ],
+  darkknight: [
+    '................',
+    '..M........M....',
+    '..MM.dddd.MM.m..',
+    '...MddddddM..m..',
+    '....dDDDDd...m..',
+    '....drDDrd...m..',
+    '....dddddd...m..',
+    '..ddddddddddMMM.',
+    '.dDddpppdddDdK..',
+    '.dd.dppppdd.d...',
+    '.dd.ddddddd.....',
+    '....dDdddDd.....',
+    '....ddd.ddd.....',
+    '....ddd.ddd.....',
+    '...DDD..DDD.....',
+    '................',
+  ],
+  statue: [
+    '................',
+    '.s...........s..',
+    '.ss..s....s.ss..',
+    '.sss.ssssss.sss.',
+    '.ssssyssyssssss.',
+    '..sssssssssss...',
+    '..ss.ssSSss.ss..',
+    '.....ssssss.....',
+    '...ssSssssSss...',
+    '..ss.ssssss.ss..',
+    '..s..ssSsss..s..',
+    '.....ssssss.....',
+    '.....sss.sss....',
+    '....sss...sss...',
+    '...SSSS...SSSS..',
+    '................',
+  ],
+  grubb: [
+    '................',
+    '...y..yy..y.....',
+    '...yyyyyyyy.....',
+    '...nnnnnnnn..mm.',
+    '...nrnnnnrn.mmm.',
+    '...nnnNNnnn.mmK.',
+    '...ntnnnntn..K..',
+    '....nnnnnn...K..',
+    '.nnppppppppnnK..',
+    'nnnpppyypppnnn..',
+    'nn.pppppppp.n...',
+    'nn.KKKKKKKK.....',
+    '...kkkk.kkkk....',
+    '...kkk...kkk....',
+    '..NNN....NNN....',
+    '................',
+  ],
+  sildra: [
+    '.......PP.......',
+    '......pppP......',
+    '.....pppppP.....',
+    '....pppppppP....',
+    '..ppppppppppp...',
+    '.....tttttt.....',
+    '.....tettet..f..',
+    '.....tttttt.fFf.',
+    '....kkpppppkfff.',
+    '...tppppppppt...',
+    '...t.pppPppp....',
+    '.....pppppPp....',
+    '....pppPppppp...',
+    '...ppppppppPpp..',
+    '...PPPPPPPPPPP..',
+    '................',
+  ],
+  warden: [
+    '................',
+    '....y.yy.y......',
+    '....yyyyyy......',
+    '....uuuuuu......',
+    '....uyyyyu......',
+    '....ueyyeu......',
+    '....uuyyuu......',
+    '..uuuuuuuuuuuu..',
+    '.uuUyyyyyyUuuU..',
+    '.uu.uuUuuuu.....',
+    '.u..uuuuUuu.....',
+    '....uuUuuuu.....',
+    '....uUuuuUu.....',
+    '....uuu.uUu.....',
+    '...UUuu.uUUU....',
+    '................',
+  ],
+  greyking: [
+    '................',
+    '....y.yy.y......',
+    '....yyyyyy......',
+    '....qqqqqq......',
+    '...qqeqqeqq.....',
+    '...qqqqqqqq.....',
+    '....qQQQQq......',
+    '..qqqqqqqqqq....',
+    '.qq.qqqqqq.qq...',
+    '.q..qqqQqq..q...',
+    '....qqqqqqq.....',
+    '....qqQqqqq.....',
+    '.....qqqQq......',
+    '......qqq.......',
+    '.......q........',
+    '................',
+  ],
+  morvane: [
+    '.............vv.',
+    '.....hhhh....vv.',
+    '....hhhhhh...K..',
+    '...hhHHHHhh..K..',
+    '...hHeHHeHh..K..',
+    '...hHxxxxHh..K..',
+    '...hhxxxxhh..K..',
+    '..hhhhxxhhhhhK..',
+    '.hhhhhxxhhhhh...',
+    '.h..hhhvhhh.....',
+    '....hhhhhhh.....',
+    '....hhHhhhh.....',
+    '...hhhhhHhhh....',
+    '..hhhhhhhhhHh...',
+    '..HHHHHHHHHHH...',
+    '................',
+  ],
+};
+
+/** Old Pixel Dungeon sprite names that saved games may still hold. */
+const OLD_NAMES: Record<string, string> = {
+  gnoll: 'scamp', brute: 'raider', ghoul: 'zombie', undead: 'mummy', gnoll_guard: 'brute', guard: 'darkknight',
+  shaman: 'grubb', warlock: 'sildra', necromancer: 'morvane', wraith: 'greyking',
+};
+
+const cache = new Map<string, HTMLCanvasElement | null>();
+
+/** The monster's picture as a 16x16 canvas, or null when we have no drawing for that name. */
+export function monsterSprite(name: string): HTMLCanvasElement | null {
+  const key = MONSTER_ART[name] ? name : OLD_NAMES[name];
+  if (!key) return null;
+  const hit = cache.get(key);
+  if (hit !== undefined) return hit;
+  const g = MONSTER_ART[key].map((r) => [...r]);
+  const c = document.createElement('canvas');
+  c.width = 16;
+  c.height = 16;
+  const ctx = c.getContext('2d')!;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    let ch = g[y][x];
+    if (ch === '.') {
+      const touch = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+        const n = g[y + dy]?.[x + dx];
+        return n !== undefined && n !== '.' && n !== 'o';
+      });
+      if (!touch) continue;
+      ch = 'o';
+    }
+    ctx.fillStyle = PAL[ch];
+    ctx.fillRect(x, y, 1, 1);
+  }
+  cache.set(key, c);
+  return c;
+}

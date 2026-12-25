@@ -54,7 +54,7 @@
       "y": 10,
       "name": "Morvane the Grey Sorcerer",
       "tag": "morvane",
-      "sprite": "necromancer",
+      "sprite": "morvane",
       "attack": 3,
       "defend": 5,
       "body": 6,

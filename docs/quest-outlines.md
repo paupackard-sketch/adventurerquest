@@ -5,7 +5,7 @@ one goal, a twist, about 12-25 monsters, two to five lettered notes, one wanderi
 None copies a HeroQuest quest's map, story or wording.*
 
 **The story.** Old Hesper, a retired adventurer, trains four young heroes (Bram, Tilda, Wren, Ossian) in the
-river town of Millbrook. The grey sorcerer **Morvane**, Hesper's old rival, is gathering an army of gnolls,
+river town of Millbrook. The grey sorcerer **Morvane**, Hesper's old rival, is gathering an army of scamps, raiders,
 brutes and the restless dead in the hills. Fourteen quests take the heroes from the mill cellars to Morvane's
 tower.
 

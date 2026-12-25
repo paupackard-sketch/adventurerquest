@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LOOKS, EXTRAS, HERO_BODIES, heroGrid } from '../src/ui/heroArt';
+import { MONSTER_ART } from '../src/ui/monsterArt';
 import type { HeroId } from '../src/engine/data';
 
 const ids: HeroId[] = ['bram', 'tilda', 'wren', 'ossian'];
@@ -19,5 +20,12 @@ describe('hero art', () => {
     const plate = heroGrid('bram', DEFAULT_LOOKS.bram, { weapon: 'dagger', armour: ['plate', 'helmet', 'shield'], artifacts: [] }).flat().join('');
     expect(axe).not.toBe(plain);
     expect(plate.split('m').length).toBeGreaterThan(plain.split('m').length + 10);
+  });
+
+  it('has 16x16 monster pictures', () => {
+    for (const [k, rows] of Object.entries(MONSTER_ART)) {
+      expect(rows, k).toHaveLength(16);
+      for (const r of rows) expect(r, k).toHaveLength(16);
+    }
   });
 });

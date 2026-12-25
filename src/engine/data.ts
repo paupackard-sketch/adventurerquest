@@ -36,13 +36,13 @@ export interface MonsterDef {
 }
 
 export const MONSTERS: Record<MonsterKind, MonsterDef> = {
-  scamp: { kind: 'scamp', name: 'Gnoll Scamp', move: 10, attack: 2, defend: 1, body: 1, mind: 1, sprite: 'gnoll', frameW: 12, frameH: 15 },
-  raider: { kind: 'raider', name: 'Brute Raider', move: 8, attack: 3, defend: 2, body: 1, mind: 2, sprite: 'brute', frameW: 12, frameH: 16 },
+  scamp: { kind: 'scamp', name: 'Scamp', move: 10, attack: 2, defend: 1, body: 1, mind: 1, sprite: 'scamp', frameW: 12, frameH: 15 },
+  raider: { kind: 'raider', name: 'Raider', move: 8, attack: 3, defend: 2, body: 1, mind: 2, sprite: 'raider', frameW: 12, frameH: 16 },
   skeleton: { kind: 'skeleton', name: 'Skeleton', move: 6, attack: 2, defend: 2, body: 1, mind: 0, sprite: 'skeleton', frameW: 12, frameH: 15 },
-  zombie: { kind: 'zombie', name: 'Ghoul', move: 5, attack: 2, defend: 3, body: 1, mind: 0, sprite: 'ghoul', frameW: 12, frameH: 14 },
-  mummy: { kind: 'mummy', name: 'Wrapped Dead', move: 4, attack: 3, defend: 4, body: 2, mind: 0, sprite: 'undead', frameW: 12, frameH: 16 },
-  brute: { kind: 'brute', name: 'Marsh Brute', move: 6, attack: 3, defend: 3, body: 2, mind: 3, sprite: 'gnoll_guard', frameW: 12, frameH: 16 },
-  darkknight: { kind: 'darkknight', name: 'Dread Guard', move: 7, attack: 4, defend: 4, body: 3, mind: 3, sprite: 'guard', frameW: 12, frameH: 16 },
+  zombie: { kind: 'zombie', name: 'Ghoul', move: 5, attack: 2, defend: 3, body: 1, mind: 0, sprite: 'zombie', frameW: 12, frameH: 14 },
+  mummy: { kind: 'mummy', name: 'Wrapped Dead', move: 4, attack: 3, defend: 4, body: 2, mind: 0, sprite: 'mummy', frameW: 12, frameH: 16 },
+  brute: { kind: 'brute', name: 'Marsh Brute', move: 6, attack: 3, defend: 3, body: 2, mind: 3, sprite: 'brute', frameW: 12, frameH: 16 },
+  darkknight: { kind: 'darkknight', name: 'Dread Guard', move: 7, attack: 4, defend: 4, body: 3, mind: 3, sprite: 'darkknight', frameW: 12, frameH: 16 },
   statue: { kind: 'statue', name: 'Stone Sentinel', move: 6, attack: 4, defend: 5, body: 3, mind: 4, sprite: 'statue', frameW: 12, frameH: 15 },
 };
 

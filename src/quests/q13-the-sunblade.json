@@ -44,7 +44,7 @@
     { "kind": "skeleton", "x": 17, "y": 4 },
     { "kind": "zombie", "x": 12, "y": 16 },
     { "kind": "skeleton", "x": 24, "y": 14 },
-    { "kind": "mummy", "x": 22, "y": 11, "name": "The Barrow Warden", "tag": "warden", "sprite": "undead", "attack": 4, "defend": 5, "body": 4 }
+    { "kind": "mummy", "x": 22, "y": 11, "name": "The Barrow Warden", "tag": "warden", "sprite": "warden", "attack": 4, "defend": 5, "body": 4 }
   ],
   "chests": [
     { "x": 24, "y": 1, "note": "B" }

@@ -5,7 +5,8 @@ import {
   isRevealed, loadText, moveTo, newGame, reachable, roomOf, rollMove, saveText, searchSecretDoors, searchTraps,
   searchTreasure, spellTargets, updateSight, type Quest,
 } from '../src/engine/game';
-import { MONSTERS, SPRITE_FRAMES, faceOf } from '../src/engine/data';
+import { MONSTERS, faceOf } from '../src/engine/data';
+import { MONSTER_ART } from '../src/ui/monsterArt';
 import { buy, finishQuest, newCampaign, whyNot } from '../src/engine/campaign';
 import { playWholeGame } from '../src/engine/bot';
 
@@ -44,7 +45,7 @@ describe('every quest', () => {
       const rooms = findRooms(q.map);
       const floor = (x: number, y: number) => '.,S>'.includes(q.map[y]?.[x] ?? '#');
       for (const m of q.monsters) expect(floor(m.x, m.y), `monster at ${m.x},${m.y}`).toBe(true);
-      for (const m of q.monsters) expect(SPRITE_FRAMES[m.sprite ?? MONSTERS[m.kind]?.sprite], `sprite of ${m.name ?? m.kind}`).toBeTruthy();
+      for (const m of q.monsters) expect(MONSTER_ART[m.sprite ?? MONSTERS[m.kind]?.sprite], `sprite of ${m.name ?? m.kind}`).toBeTruthy();
       for (const c of q.chests) expect(floor(c.x, c.y) && rooms[c.y * w + c.x] > 0, `chest at ${c.x},${c.y}`).toBe(true);
       for (const f of q.furniture ?? []) {
         for (let y = f.y; y < f.y + (f.h ?? 1); y++) for (let x = f.x; x < f.x + (f.w ?? 1); x++) {
