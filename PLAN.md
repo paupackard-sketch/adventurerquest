@@ -1,0 +1,206 @@
+## Decisions (2026-12-25)
+
+- Built as a new web game: TypeScript + Vite + canvas.
+- Name: **AdventurerQuest**.
+- Players: one person playing all four heroes, or 2-4 people taking turns on one screen.
+
+---
+
+# Plan: a HeroQuest-style board game with Pixel Dungeon art
+
+*Draft 1, 2026-12-24. Moved here on 2026-12-25; this is the live copy.*
+
+
+## The idea
+
+Make a family dungeon board game in the style of the 1989 classic, played on a screen:
+
+- four heroes, played by up to four people, or one person playing all four;
+- a board of rooms and corridors that shows each room only when a hero looks in;
+- moving by dice, then one action;
+- fights decided with battle dice and shield dice;
+- a campaign of quests, with gold and better gear between them.
+
+It uses the Shattered Pixel Dungeon art we already have: hero sprites, monsters, items and dungeon tiles.
+
+## Direction (Pau, 2026-12-24)
+
+**Start as faithful to HeroQuest's rules as possible, using Shattered Pixel Dungeon's UI and art wherever we can.
+Add more SPD, Advanced HeroQuest and homebrew elements later**, as switchable rules (Phase 8).
+
+"Faithful" means the game *plays* like the classic: the same turn order, the same dice odds and the same stat
+lines. Rules and numbers are game mechanics, so we can match them.
+
+### Classic rules to match (from our research notes, section 1)
+
+- **Turns:** each hero, clockwise, then the dungeon side. A hero may move and take one action, in either order.
+- **Movement:** heroes roll 2 six-sided dice; monsters move a fixed number of squares. No diagonal moves, and no
+  passing through others.
+- **Actions:** attack, cast a spell, search for treasure, search for traps and secret doors, disarm a trap
+  (the dwarf-type hero only, or with the tool kit).
+- **Combat dice:** each die has 3 of 6 faces that hit, 2 that block for a hero and 1 that blocks for a monster.
+  The attacker rolls its attack dice; each unblocked hit takes 1 Body point.
+- **Heroes:** four roles with the classic attack, defend, body and mind numbers: a strong fighter, a tough
+  trap-expert, a fighter-caster and a spellcaster. The spell split is three element groups for the wizard and
+  one for the fighter-caster.
+- **Monsters:** the classic stat line (move, attack, defend, body, mind) for each type, mapped onto Pixel Dungeon
+  monsters of the same weight (small, medium, big, undead, boss).
+- **Rooms:** fog of war; a room is shown when a hero looks in. Searching shows the room's traps and secret doors.
+- **Treasure deck:** gold, potions, hazards and wandering monsters, with the classic proportions.
+- **Gear:** an armoury between quests, with the classic kind of price list and weapon and armour effects.
+- **Campaign:** a quest book of linked quests, with gold and gear carried over.
+  A fallen hero loses their items to the party.
+
+### What still has to be our own
+
+HeroQuest is a commercial game (Hasbro). The rules may match, but what makes it *HeroQuest* may not:
+
+- the name;
+- the heroes' and villains' names;
+- the quest maps and story text;
+- the card and spell wording;
+- the dice art and the board.
+
+So:
+
+- **Working title:** *AdventurerQuest*.
+- **Heroes:** Bram (fighter), Tilda (trap-expert), Wren (fighter-caster) and Ossian (wizard). Their numbers match
+  the classic roles.
+- **Spells:** our own names and wording; the effects can do the same jobs (heal, a bolt, pass through rock, and
+  so on).
+- **Quests:** our own maps and stories. The 14 base quests in our research show how a quest is built (goal,
+  twist, boss, about 20 monsters, two or three notes), and we build ours the same way. We don't copy their maps.
+- **The look:** Pixel Dungeon's look throughout.
+
+### Using SPD's UI
+
+Shattered Pixel Dungeon's UI is the window frames, buttons, toolbar, pixel fonts, item icons and status bars.
+
+- **Option A** (web game) redraws that look with SPD's own interface graphics, so it looks like SPD.
+- **Option C** (a Java copy of SPD) uses the real UI code as it is.
+
+## Licence
+
+Shattered Pixel Dungeon's art (and code) is GPLv3, so the new game is GPLv3 too:
+
+- keep the licence text in the repo;
+- credit Watabou, Evan Debenham and the other artists in `CREDITS.md`;
+- before the game's first time on the portal, ask Pau whether to make the repo public (copyleft rule).
+
+Still to check: the exact licence of each folder we copy (art, music, sound). Pixel Dungeon's music has its own
+credit.
+
+## How to build it: three ways
+
+| | A. New web game (recommended) | B. A mode inside Lucky Pixel Dungeon | C. A new copy of the Java game |
+|---|---|---|---|
+| What | TypeScript + Vite, drawn on a canvas, like Pathfinder Arena | A "board turns" mode in this repo | Fork this repo and cut it down |
+| Turn style | Built for board-game turns from the start | Fights the roguelike's time system | Same problem as B |
+| Four heroes | Real control of all four | Hard (~1,850 uses of "the one hero") | Hard |
+| Portal | Easy (Vite build with `--base=/games/<id>/`) | Already planned | Heavy Java web build |
+| Reuse | Art, sounds and dice rules (ported from Java) | Everything | Everything |
+| Online play later | Shared Library `online-rooms` / `party` | Hard | Hard |
+
+**Recommendation: A.**
+
+- A board game needs its own turn rules, and a small new game is quicker than bending the roguelike.
+- Lucky Pixel Dungeon keeps its AdventurerQuest *rules mode* for players who like the roguelike.
+
+## Who plays the dungeon side
+
+- **First version:** the computer plays the monsters with a simple plan: chase the nearest hero, gang up, use the
+  doorways. It also places the wandering monsters.
+- **Later:** a person can be the Dungeon Keeper on the same screen, and maybe online after that.
+
+## Phases
+
+**Phase 0: set up** (small; a helper agent can do most of it)
+
+- New folder and GitHub repo, with: Vite + TypeScript, GPLv3 licence, `CREDITS.md`, a `?mute` test mode, the
+  save prefix (`aqboard.`, never renamed later) and a `Play` .bat.
+- Copy the sprites and tiles we need. Also put a "Pixel Dungeon art" pack in the Shared Library (`art/`, with
+  `CREDITS.md`) so other games can use it.
+
+**Phase 1: the board**
+
+- A tile grid drawn with Pixel Dungeon tiles; rooms, corridors and doors.
+- Rooms stay hidden until seen. Furniture uses item and terrain sprites.
+- A quest is a data file (JSON): the map, monsters, furniture, notes and the goal.
+
+**Phase 2: turns and movement**
+
+- Hero turn: roll to move (2 dice), then one action, in either order. Monster turn after all heroes.
+- Tap a square to move; the path shows before you confirm.
+
+**Phase 3: fights**
+
+- Classic combat dice odds (3 hit faces, 2 hero-shield faces, 1 monster-shield face), with our own die faces
+  drawn in Pixel Dungeon style. Lucky Pixel Dungeon's battle/shield dice become a later switchable rule.
+- Big animated dice, the result read aloud if wanted.
+- Body points (life) and Mind points (for magic and fear).
+
+**Phase 4: heroes**
+
+- Bram, Tilda, Wren and Ossian, each wearing a Pixel Dungeon hero sprite (Warrior, Duelist, Huntress, Mage), with
+  the classic role numbers.
+- Their own starting gear, and spells in four element groups (classic split, our own names and wording).
+
+**Phase 5: searching and treasure**
+
+- Search for traps, search for secret doors, search for treasure.
+- A treasure deck of our own: gold, potions, wandering monsters, traps.
+
+**Phase 6: monsters**
+
+- Pixel Dungeon monsters in weak / medium / strong / boss roles: rat, gnoll, skeleton, ghoul, golem, wraith,
+  warlock, and others.
+- Each has a stat card: move, attack dice, defend dice, body, mind.
+
+**Phase 7: campaign**
+
+- 10–14 quests of our own; gold carries over; an armoury between quests; a save after each quest.
+- The finale against our own villain.
+
+**Phase 8: beyond classic (after the faithful version works)**
+
+- Rule switches: Classic (default) / Advanced / Homebrew presets plus single rules, as in Lucky Pixel Dungeon's
+  Quest rules window.
+- More SPD things: its monsters' special powers, potions and scrolls, its items and the shop.
+- Advanced HeroQuest ideas (research section 2): random dungeons, hit-on-a-number combat, experience.
+- Homebrew from the fan files (research sections 5b and 5c): random dungeon tables, furniture tables.
+
+**Phase 9: for kids, bots, portal**
+
+- Big text and read aloud (from Lucky Pixel Dungeon's reading helps).
+- A playtest bot for the bot panel.
+- Ask Pau before the first time on the portal.
+
+**Later**
+
+- A quest editor (workbench), a Dungeon Keeper player, and online play.
+
+## First playable goal
+
+Phase 0–3 with one small quest:
+
+- two rooms and a corridor, four heroes, five monsters and one chest;
+- win by reaching the stairs.
+
+That is enough to test whether the turns and dice feel fun before building the rest.
+
+## Who does what
+
+- **Main session:** design, the turn engine, the dice rules, checking everything.
+- **Cheaper helper agents:**
+  - the project skeleton;
+  - copying art and writing credits;
+  - sprite lists (which sprite sheet frame is which monster);
+  - turning quest ideas into JSON;
+  - tests.
+- **Bots:** playtests once a quest can be played to the end.
+
+## Questions for Pau
+
+1. Build it as a new web game (A), inside Lucky Pixel Dungeon (B), or as a copy of the Java game (C)?
+2. The name: *AdventurerQuest*, or something else?
+3. Players: one person playing all four heroes, several people on one screen taking turns, or both?
