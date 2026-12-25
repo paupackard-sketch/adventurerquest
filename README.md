@@ -17,3 +17,5 @@ On Windows you can also double-click `Play AdventurerQuest.bat`. Add `?mute` to 
 GPLv3 (see `LICENSE.txt`), because it uses Shattered Pixel Dungeon's art. Credits are in `CREDITS.md`.
 
 The plan lives in `PLAN.md`.
+
+Source code: https://github.com/paupackard-sketch/adventurerquest (GPLv3, see LICENSE.txt and CREDITS.md).

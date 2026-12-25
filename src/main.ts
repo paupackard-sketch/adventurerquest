@@ -474,7 +474,8 @@ function showTitle(): void {
   if (campaign) row.append(button('Continue', true, showCampaign, 'main'));
   row.append(button('New campaign', true, showNewCampaign, campaign ? '' : 'main'));
   box.append(row);
-  box.append(el('p', '<small>Art from Shattered Pixel Dungeon (GPLv3). See CREDITS.md.</small>'));
+  box.append(el('p', '<small>Free software under the GPLv3, with art from Pixel Dungeon and Shattered Pixel Dungeon (GPLv3). '
+    + '<a href="https://github.com/paupackard-sketch/adventurerquest" target="_blank" rel="noopener">Source code and credits</a>.</small>'));
 }
 
 function showNewCampaign(): void {
