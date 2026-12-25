@@ -209,3 +209,24 @@ That is enough to test whether the turns and dice feel fun before building the r
 - **Pau, 2026-12-25:** the HeroQuest tiles and minis may be used as references. We use them only as a list of what
   pieces are needed and what each one does, and describe pieces in words. We never upload the scans to AI services,
   trace them or copy their look, because they are Hasbro's art and the scans are for private use.
+
+## Progress
+
+**2026-12-25: first playable quest, "The Old Cellars" (phases 1-3).**
+- Engine (`src/engine/`): board from a text map (rooms found automatically), fog of war, doors that open as you
+  walk through, 2d6 movement (no diagonals, pass heroes, never monsters), classic combat dice, monsters that walk up
+  and attack, treasure search with the 24-card deck and quest notes, potions, falling, winning and losing, saves
+  (`aqboard.save`).
+- Screen (`src/main.ts`): SPD tiles and sprites; tap a yellow square to move, tap a red-boxed monster to attack;
+  side panel with turn, actions, dice faces, hero cards and log; intro and end screens.
+- Tests: 13 pass; a simple bot (`src/engine/bot.ts`) wins all 60 test games of quest 1 (it's the easy teaching
+  quest).
+- Checked in the browser (muted): move, door, corridor sight, attack, monster turn, win screen, phone layout.
+
+**Next:**
+- On phones the board is small: add zoom and pan.
+- Step-by-step monster moves (they jump now).
+- Spells (phase 4).
+- Search for traps and secret doors, and traps (phase 5).
+- Our own dice art.
+- More monsters, the armoury, and quest 2.

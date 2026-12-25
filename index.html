@@ -5,13 +5,63 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AdventurerQuest</title>
     <style>
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #fff; }
-      body { display: flex; align-items: center; justify-content: center; font-family: monospace; }
-      canvas { image-rendering: pixelated; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b09; color: #f2e8d0; }
+      body { font-family: SpdPixel, monospace; font-size: 18px; }
+      #app { display: flex; height: 100%; }
+      #app.wide { flex-direction: row; }
+      #app.tall { flex-direction: column; }
+      #boardWrap { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+      canvas { image-rendering: pixelated; cursor: pointer; }
+      #panel { background: #2a241c; border: 3px solid #6b5a40; box-sizing: border-box; padding: 10px; overflow-y: auto;
+        display: flex; flex-direction: column; gap: 8px; }
+      #app.wide #panel { width: 380px; height: 100%; border-width: 0 0 0 3px; }
+      #app.tall #panel { height: 46%; border-width: 3px 0 0 0; }
+      #turn { font-size: 24px; color: #ffe066; text-align: center; }
+      #turnHelp { font-size: 15px; color: #c8b896; text-align: center; min-height: 18px; }
+      #heroes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .hero { background: #1d1914; border: 2px solid #4a3e2c; padding: 4px 6px; display: flex; gap: 6px; align-items: center; }
+      .hero.active { border-color: #ffe066; background: #3a3020; }
+      .hero.down { opacity: 0.4; }
+      .hero .pic { width: 36px; height: 45px; image-rendering: pixelated; flex: none; }
+      .hero .name { color: #ffe066; }
+      .hero .stats { font-size: 14px; line-height: 1.3; }
+      .bar { height: 6px; background: #400; margin-top: 2px; }
+      .bar > div { height: 100%; background: #d33; }
+      #actions { display: flex; flex-wrap: wrap; gap: 6px; }
+      button { font-family: inherit; font-size: 18px; color: #f2e8d0; background: #4a3e2c; border: 2px solid #9a8458;
+        padding: 8px 10px; cursor: pointer; }
+      button:hover:not(:disabled) { background: #5e4f36; }
+      button:disabled { opacity: 0.35; cursor: default; }
+      button.main { background: #6b5320; border-color: #ffe066; }
+      #dice { min-height: 40px; display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+      .diceRow { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+      .die { width: 26px; height: 26px; background: #efe6d2; border-radius: 5px; display: inline-flex; align-items: center;
+        justify-content: center; box-shadow: inset 0 -3px 0 #b8a98a; }
+      .die svg { width: 20px; height: 20px; }
+      .die.used { outline: 2px solid #ffe066; }
+      #log { flex: 1; min-height: 80px; background: #15120e; border: 2px solid #4a3e2c; padding: 6px; font-size: 15px;
+        overflow-y: auto; line-height: 1.35; }
+      #log div:last-child { color: #ffe066; }
+      #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; }
+      #overlay.show { display: flex; }
+      #overlay .box { background: #2a241c; border: 3px solid #9a8458; padding: 20px; max-width: 520px; margin: 10px; text-align: center; }
+      #overlay h1 { color: #ffe066; font-size: 30px; margin: 0 0 10px; font-weight: normal; }
+      #overlay p { line-height: 1.4; }
     </style>
   </head>
   <body>
-    <canvas id="game"></canvas>
+    <div id="app" class="wide">
+      <div id="boardWrap"><canvas id="game"></canvas></div>
+      <aside id="panel">
+        <div id="turn"></div>
+        <div id="turnHelp"></div>
+        <div id="actions"></div>
+        <div id="dice"></div>
+        <div id="heroes"></div>
+        <div id="log"></div>
+      </aside>
+    </div>
+    <div id="overlay"><div class="box"></div></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
