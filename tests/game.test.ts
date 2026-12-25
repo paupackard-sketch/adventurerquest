@@ -54,7 +54,7 @@ describe('every quest', () => {
           expect(floor(x, y), `${f.kind} at ${x},${y}`).toBe(true);
         }
       }
-      for (const t of q.traps ?? []) expect(floor(t.x, t.y), `trap at ${t.x},${t.y}`).toBe(true);
+      for (const t of q.traps ?? []) if (t.type !== 'needle' && t.type !== 'gas') expect(floor(t.x, t.y), `trap at ${t.x},${t.y}`).toBe(true);
       for (const n of [...q.chests, ...(q.furniture ?? [])]) if (n.note) expect(q.notes[n.note], `note ${n.note}`).toBeTruthy();
       for (const tag of q.win?.defeat ?? []) expect(q.monsters.some((m) => m.tag === tag), `tag ${tag}`).toBe(true);
       if (q.win?.find) expect((Object.values(q.notes).some((n) => n.item) || q.monsters.some((m) => m.carries)), 'an item note').toBe(true);
@@ -70,7 +70,11 @@ describe('every quest', () => {
       (q.furniture ?? []).forEach((f) => {
         for (let y = f.y; y < f.y + (f.h ?? 1); y++) for (let x = f.x; x < f.x + (f.w ?? 1); x++) put(x, y, f.kind);
       });
-      (q.traps ?? []).forEach((t) => put(t.x, t.y, 'trap'));
+      // a needle or gas trap sits on its chest by design
+      (q.traps ?? []).forEach((t) => {
+        if (t.type === 'needle' || t.type === 'gas') expect(q.chests.some((c) => c.x === t.x && c.y === t.y), `chest trap at ${t.x},${t.y}`).toBe(true);
+        else put(t.x, t.y, 'trap');
+      });
     });
   }
 });
@@ -255,10 +259,11 @@ describe('whole games', () => {
   const kitsBefore = (i: number) => {
     const kits = startingKits(defaultSpells().wren, defaultSpells().ossian);
     for (const earlier of QUESTS.slice(0, i)) {
-      for (const n of Object.values(earlier.notes)) {
-        if (!n.artifact) continue;
-        const wizardThing = n.artifact === 'starcloak' || n.artifact === 'sparkstaff';
-        kits[wizardThing ? 3 : 0].artifacts.push(n.artifact);
+      const found = [...Object.values(earlier.notes).map((n) => n.artifact), ...earlier.monsters.map((m) => m.dropsArtifact)];
+      for (const a of found) {
+        if (!a) continue;
+        const wizardThing = a === 'starcloak' || a === 'sparkstaff';
+        kits[wizardThing ? 3 : 0].artifacts.push(a);
       }
     }
     return kits;

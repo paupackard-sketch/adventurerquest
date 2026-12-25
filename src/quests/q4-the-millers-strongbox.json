@@ -1,7 +1,7 @@
 {
   "id": "q4",
   "title": "The Miller's Strongboxes",
-  "intro": "Captain Brack has stolen the miller's three strongboxes. Without them Millbrook cannot buy grain for the winter. Brack keeps them in a row of strongrooms. The boxes are very heavy, so whoever carries one walks slowly.",
+  "intro": "Captain Brack has stolen the miller's three strongboxes. Without them Millbrook cannot buy grain for the winter. Brack keeps all three in one strongroom. The boxes are very heavy. One hero can carry only one box, and walks slowly with it.",
   "goal": "Find all three strongboxes, then return to the stairs.",
   "map": [
     "##########################",
@@ -47,8 +47,8 @@
     {"kind":"raider","x":12,"y":9}
   ],
   "chests": [
-    {"x":24,"y":5,"note":"A"},
-    {"x":24,"y":7,"note":"B"},
+    {"x":24,"y":13,"note":"A"},
+    {"x":24,"y":14,"note":"B"},
     {"x":24,"y":17,"note":"C"}
   ],
   "furniture": [

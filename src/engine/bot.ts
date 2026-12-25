@@ -31,6 +31,8 @@ function goals(s: GameState): Pos[] {
   const seen = s.monsters.filter((m) => isActiveMonster(s, m) && canHurt(m, activeHero(s)));
   if (seen.length) return seen.flatMap((m) => DIRS.map((d) => ({ x: m.x + d.x, y: m.y + d.y })));
   const list: Pos[] = [];
+  const me = activeHero(s);
+  if (!me.carrying && s.waiting?.length) return s.waiting.flatMap((w) => DIRS.map((d) => ({ x: w.x + d.x, y: w.y + d.y })));
   if (goalsLeft(s).every((g) => g.startsWith('bring '))) { // done, or only the prisoner left to lead out
     s.cells.forEach((row, y) => [...row].forEach((c, x) => c === '>' && list.push({ x, y })));
     if (s.quest.win?.reach !== false && list.length) return list;

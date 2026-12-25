@@ -46,13 +46,14 @@ export const MONSTERS: Record<MonsterKind, MonsterDef> = {
   statue: { kind: 'statue', name: 'Stone Sentinel', move: 6, attack: 4, defend: 5, body: 3, mind: 4, sprite: 'statue', frameW: 12, frameH: 15 },
 };
 
-export type PotionKind = 'healing' | 'strength' | 'shielding' | 'frenzy';
+export type PotionKind = 'healing' | 'strength' | 'shielding' | 'frenzy' | 'stone';
 
 export const POTIONS: Record<PotionKind, { name: string; text: string }> = {
   healing: { name: 'Healing Draught', text: 'Heals 1 die of Body.' },
   strength: { name: 'Bull Tonic', text: '+2 attack dice on your next attack.' },
   shielding: { name: 'Ironbark Tea', text: '+2 defend dice the next time you defend.' },
   frenzy: { name: 'Frenzy Brew', text: 'Attack twice this turn.' },
+  stone: { name: 'Purple Potion', text: 'An unlabelled purple potion. Who knows what it does?' },
 };
 
 export type TreasureCard =

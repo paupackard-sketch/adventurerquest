@@ -44,7 +44,8 @@
     {"kind":"skeleton","x":19,"y":3}
   ],
   "chests": [
-    {"x":24,"y":1,"note":"D"}
+    {"x":24,"y":1,"note":"D"},
+    {"x":16,"y":17,"note":"C"}
   ],
   "furniture": [
     {"x":9,"y":17,"w":2,"kind":"bookcase","note":"A"},
@@ -56,11 +57,13 @@
   ],
   "traps": [
     {"x":7,"y":6,"type":"pit"},
-    {"x":18,"y":13,"type":"pit"}
+    {"x":18,"y":13,"type":"pit"},
+    {"x":16,"y":17,"type":"needle","damage":2}
   ],
   "notes": {
     "A": {"text":"A page from the journal: \"The knights are made of stone. Hit them hard!\""},
     "B": {"text":"On the rack hangs the Ward Plate, a shining suit of armour.","artifact":"wardplate"},
+    "C": {"text":"The chest holds a purple potion with no label. Who knows what it does?","potion":"stone"},
     "D": {"text":"You find 144 gold coins and the last pages: \"I tried the wild magic. It was a terrible mistake.\"","gold":144}
   },
   "wanderer": "mummy",

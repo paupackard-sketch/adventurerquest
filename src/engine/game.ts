@@ -25,6 +25,7 @@ export interface QuestMonster {
   dormant?: boolean; // looks like a statue: can't be hurt until it wakes and acts
   carries?: string; // a quest item it drops when defeated
   escapeTo?: Pos; // where Vanish takes it
+  dropsArtifact?: ArtifactId; // the hero who defeats it gets this (the wizard, for wizard things)
 }
 
 export interface QuestNote {
@@ -37,6 +38,9 @@ export interface QuestNote {
   alarm?: boolean; // every door opens and every monster comes
   gear?: boolean; // the heroes' confiscated gear is here (quest.noGear)
   rescue?: { name: string; sprite: string; body: number; defend: number }; // a prisoner who then follows the finder
+  weapon?: WeaponId; // a weapon found here (goes to whoever can use it best)
+  armour?: ArmourId; // a piece of armour found here
+  opens?: Pos; // a secret door that only this note reveals (searching the walls never finds it)
 }
 
 export interface Ally extends Pos { name: string; sprite: string; body: number; defend: number; follows: number }
@@ -45,7 +49,10 @@ export type FurnitureKind = 'table' | 'rack' | 'tomb' | 'bookcase' | 'throne' | 
   | 'fireplace' | 'statue' | 'well';
 
 export interface Furniture { x: number; y: number; w?: number; h?: number; kind: FurnitureKind; note?: string }
-export type TrapType = 'pit' | 'spear' | 'block' | 'stones'; // stones: falling rocks that hurt but block nothing
+// stones: falling rocks that hurt but block nothing; needle, gas: on a chest, they hurt whoever searches the room
+// before the trap is disarmed; closing: a block that falls by itself once every hero has passed it
+export type TrapType = 'pit' | 'spear' | 'block' | 'stones' | 'needle' | 'gas' | 'closing';
+export interface QuestTrap { x: number; y: number; type: TrapType; damage?: number; wakes?: boolean }
 
 export interface Quest {
   id: string;
@@ -56,13 +63,14 @@ export interface Quest {
   monsters: QuestMonster[];
   chests: { x: number; y: number; note?: string }[];
   furniture?: Furniture[];
-  traps?: { x: number; y: number; type: TrapType }[];
+  traps?: QuestTrap[];
   notes: Record<string, QuestNote>;
   wanderer: MonsterKind;
   win?: { defeat?: string[]; find?: string | string[]; reach?: boolean; defeatAll?: boolean; escort?: boolean };
   reward?: { gold?: number; text?: string };
   bounty?: Partial<Record<MonsterKind, number>>; // gold to the hero who defeats each monster of that kind
   noGear?: boolean; // heroes start without weapons, armour, artifacts, potions or spells
+  magicDoors?: Record<string, number>; // "x,y" of a door -> its number (2-12); walking into a door sends you to another
 }
 
 export interface Pos { x: number; y: number }
@@ -125,6 +133,9 @@ export interface Hero extends Pos {
   asleep: boolean;
   skipTurn: boolean;
   carrying?: boolean; // a heavy quest item
+  carried?: string; // which one
+  stoneTurns?: number; // turned to stone: can't act and can't be hurt for this many of their turns
+  teleported?: boolean; // used a magic door this turn
   echoUsed?: boolean;
   ringUsed?: boolean;
   stripped?: Pick<Hero, 'weapon' | 'armour' | 'artifacts' | 'potions' | 'spells'>; // gear taken away (quest.noGear)
@@ -150,6 +161,7 @@ export interface Monster extends Pos {
   dormant?: boolean;
   carries?: string;
   escapeTo?: Pos;
+  dropsArtifact?: ArtifactId;
 }
 
 export interface CombatRoll {
@@ -202,13 +214,14 @@ export interface GameState {
   nextMonsterId: number;
   chests: { x: number; y: number; note?: string }[];
   furniture: Furniture[];
-  traps: { x: number; y: number; type: TrapType; found: boolean }[];
+  traps: (QuestTrap & { found: boolean; passed?: number[] })[];
   usedNotes: string[];
   defeated: string[];
   found: boolean;
   foundItems?: string[];
   allies?: Ally[];
   gearRoom?: number;
+  waiting?: { x: number; y: number; item: string }[]; // heavy items found but not yet picked up
   deck: TreasureCard[];
   turn: TurnState;
   round: number;
@@ -310,7 +323,7 @@ export function makeMonster(id: number, q: QuestMonster): Monster {
     mind: q.mind ?? def.mind, spells: [...(q.spells ?? [])], asleep: false, skipTurn: false,
     ...(q.onlyHurtBy ? { onlyHurtBy: q.onlyHurtBy } : {}), ...(q.immune ? { immune: q.immune } : {}),
     ...(q.dormant ? { dormant: true } : {}), ...(q.carries ? { carries: q.carries } : {}),
-    ...(q.escapeTo ? { escapeTo: { ...q.escapeTo } } : {}),
+    ...(q.escapeTo ? { escapeTo: { ...q.escapeTo } } : {}), ...(q.dropsArtifact ? { dropsArtifact: q.dropsArtifact } : {}),
   };
 }
 
@@ -490,7 +503,7 @@ function openDoor(s: GameState, x: number, y: number): void {
 
 /** Monsters that can see this square. */
 export function monstersInSight(s: GameState, p: Pos): Monster[] {
-  return s.monsters.filter((m) => isActiveMonster(s, m) && lineOfSight(s, p, m));
+  return s.monsters.filter((m) => isActiveMonster(s, m) && !m.dormant && lineOfSight(s, p, m)); // a still statue doesn't count
 }
 
 // ---------- hero movement ----------
@@ -544,20 +557,31 @@ export function moveTo(s: GameState, x: number, y: number): Pos[] | null {
   const h = activeHero(s);
   const walked: Pos[] = [];
   const start: Pos = { x: h.x, y: h.y };
+  let stop = false;
   for (let i = 0; i < path.length; i++) {
     const p = path[i];
     const last = i === path.length - 1;
+    const door = cellAt(s, p.x, p.y) === '+' || cellAt(s, p.x, p.y) === '/';
     if (cellAt(s, p.x, p.y) === '+') openDoor(s, p.x, p.y);
     h.x = p.x;
     h.y = p.y;
     walked.push(p);
+    if (door && !h.teleported && s.quest.magicDoors?.[`${p.x},${p.y}`] !== undefined) {
+      magicDoor(s, h);
+      stop = true;
+      break;
+    }
     const trap = trapAt(s, p.x, p.y);
+    if (trap && trap.type === 'closing') {
+      trap.passed = [...new Set([...(trap.passed ?? []), s.heroes.indexOf(h)])];
+      continue;
+    }
     if (trap && trap.type === 'stones') {
       fallingStones(s, h, trap);
       if (h.down) break;
       continue;
     }
-    if (trap && !trap.found) {
+    if (trap && !trap.found && (trap.type === 'pit' || trap.type === 'spear' || trap.type === 'block')) {
       // falling stones push the hero back to the last free square they walked through
       const back = [...walked.slice(0, -1)].reverse().find((q) => !heroAt(s, q.x, q.y)) ?? start;
       springTrap(s, h, trap, back);
@@ -575,11 +599,84 @@ export function moveTo(s: GameState, x: number, y: number): Pos[] | null {
   }
   s.turn.stepsTaken += walked.length;
   s.turn.stepsLeft = Math.max(0, s.turn.stepsLeft - walked.length);
-  if (walked.length < path.length || s.turn.stepsLeft === 0) finishMove(s); // a trap stops the move
+  if (stop || walked.length < path.length || s.turn.stepsLeft === 0) finishMove(s); // a trap or a magic door stops the move
   collectGear(s, h);
+  pickUp(s, h);
+  closeBehind(s);
   updateSight(s);
   checkWin(s);
   return walked;
+}
+
+/** A magic door: roll 2 dice and step out of the door with that number (2 or 12: back to the start room). */
+function magicDoor(s: GameState, h: Hero): void {
+  h.teleported = true;
+  const doors = Object.entries(s.quest.magicDoors ?? {});
+  for (let tries = 0; tries < 40; tries++) {
+    const roll = d6(s) + d6(s);
+    let to: Pos | undefined;
+    if (roll === 2 || roll === 12) {
+      const starts: Pos[] = [];
+      s.quest.map.forEach((row, y) => [...row].forEach((c, x) => c === 'S' && starts.push({ x, y })));
+      to = starts.find((p) => !heroAt(s, p.x, p.y) && !monsterAt(s, p.x, p.y)) ?? starts[0];
+    } else {
+      const hit = doors.find(([key, n]) => {
+        const [x, y] = key.split(',').map(Number);
+        return n === roll && '+/'.includes(cellAt(s, x, y));
+      });
+      if (!hit) continue; // no such door: roll again
+      const [x, y] = hit[0].split(',').map(Number);
+      to = { x, y };
+    }
+    if (!to || (to.x === h.x && to.y === h.y)) continue;
+    say(s, `The door glows: ${heroName(h)} rolls ${roll}${roll === 2 || roll === 12 ? ' and is sent back to the start!' : ` and steps out of door ${roll}.`}`);
+    const m = monsterAt(s, to.x, to.y);
+    const other = heroAt(s, to.x, to.y);
+    if (m) damageMonster(s, m, 1, heroName(h));
+    else if (other && other !== h) hurtHero(s, other, 1);
+    if (monsterAt(s, to.x, to.y) || (heroAt(s, to.x, to.y) && heroAt(s, to.x, to.y) !== h)) continue; // still taken: roll again
+    if (cellAt(s, to.x, to.y) === '+') setCell(s, to.x, to.y, '/');
+    h.x = to.x;
+    h.y = to.y;
+    return;
+  }
+  say(s, 'The door flickers, but nothing happens.');
+}
+
+/** A closing block falls once every hero still standing has walked past it. */
+function closeBehind(s: GameState): void {
+  for (const t of [...s.traps]) {
+    if (t.type !== 'closing') continue;
+    const living = s.heroes.map((h, i) => (h.down ? -1 : i)).filter((i) => i >= 0);
+    if (!living.every((i) => t.passed?.includes(i)) || heroAt(s, t.x, t.y) || monsterAt(s, t.x, t.y)) continue;
+    s.traps = s.traps.filter((x) => x !== t);
+    setCell(s, t.x, t.y, 'x');
+    say(s, 'With a great rumble, a block of stone falls behind you. That way is closed for good!');
+  }
+}
+
+/** A hero who isn't carrying anything picks up a heavy item lying next to them. */
+function pickUp(s: GameState, h: Hero): void {
+  if (h.carrying || !s.waiting?.length) return;
+  const w = s.waiting.find((x) => Math.abs(x.x - h.x) <= 1 && Math.abs(x.y - h.y) <= 1);
+  if (!w) return;
+  s.waiting = s.waiting.filter((x) => x !== w);
+  s.chests = s.chests.filter((c) => !(c.x === w.x && c.y === w.y));
+  h.carrying = true;
+  h.carried = w.item;
+  foundItem(s, w.item);
+  say(s, `${heroName(h)} picks up ${w.item}, moving with only 1 die.`);
+}
+
+/** Gives an artifact to the hero who can use it: the wizard's things to the wizard, blades and armour to the others. */
+function giveArtifact(s: GameState, h: Hero, a: ArtifactId): void {
+  const wizardOnly = a === 'starcloak';
+  const wizardCant = a === 'sunblade' || a === 'wardplate' || a === 'raiderbane';
+  let taker = h;
+  if (wizardOnly) taker = s.heroes.find((x) => !x.down && isWizard(x)) ?? h;
+  else if (wizardCant && isWizard(h)) taker = s.heroes.find((x) => !x.down && !isWizard(x)) ?? h;
+  if (!taker.artifacts.includes(a)) taker.artifacts.push(a);
+  say(s, taker === h ? `${heroName(h)} takes the ${ARTIFACTS[a].name}.` : `The ${ARTIFACTS[a].name} goes to ${heroName(taker)}.`);
 }
 
 /** Loose rocks: every hero who walks onto the square risks a knock on the head. */
@@ -599,11 +696,28 @@ function collectGear(s: GameState, h: Hero): void {
   say(s, `${heroName(h)} gets their gear back.`);
 }
 
+function wakeStatues(s: GameState, near: Pos): void {
+  for (const m of s.monsters) {
+    if (!m.dormant || roomOf(s, m.x, m.y) !== roomOf(s, near.x, near.y) || roomOf(s, m.x, m.y) < 0) continue;
+    m.dormant = false;
+    s.revealed[idx(s, m.x, m.y)] = 1;
+    say(s, `The ${m.name} was no statue: it comes to life!`);
+    const h = s.heroes.find((x) => !x.down && adjacent(x, m));
+    if (h) monsterAttacks(s, m, h);
+  }
+}
+
 function springTrap(s: GameState, h: Hero, trap: GameState['traps'][number], prev: Pos): void {
   if (trap.type === 'pit') {
     trap.found = true;
     say(s, `${heroName(h)} falls into a hidden pit!`);
     hurtHero(s, h, 1);
+  } else if (trap.type === 'needle' || trap.type === 'gas') {
+    s.traps = s.traps.filter((t) => t !== trap);
+    say(s, trap.type === 'needle' ? `A poisoned needle pricks ${heroName(h)}!` : `Green gas puffs out of the chest at ${heroName(h)}!`);
+    hurtHero(s, h, trap.damage ?? 1);
+    if (trap.wakes) wakeStatues(s, trap);
+    return;
   } else if (trap.type === 'spear') {
     s.traps = s.traps.filter((t) => t !== trap);
     say(s, `A spear shoots out of the wall at ${heroName(h)}!`);
@@ -655,6 +769,13 @@ function foundItem(s: GameState, item: string): void {
 
 function checkWin(s: GameState): void {
   if (s.result !== 'playing') return;
+  const living = s.heroes.filter((x) => !x.down);
+  const needed = (s.waiting ?? []).filter((w) => findList(s).includes(w.item));
+  if (living.length && needed.length && living.every((x) => x.carrying)) {
+    s.result = 'lost';
+    say(s, 'There are not enough free hands left to carry everything out. The quest has failed.');
+    return;
+  }
   const win = s.quest.win ?? { reach: true };
   if (goalsLeft(s).length) return;
   const onStairs = s.heroes.some((h) => !h.down && cellAt(s, h.x, h.y) === '>');
@@ -717,6 +838,7 @@ function damageMonster(s: GameState, m: Monster, damage: number, who: string, h:
       h.gold += bounty;
       say(s, `${heroName(h)} earns a bounty of ${bounty} gold.`);
     }
+    if (m.dropsArtifact && h) giveArtifact(s, h, m.dropsArtifact);
     if (m.carries) {
       say(s, `It drops ${m.carries}!`);
       foundItem(s, m.carries);
@@ -748,6 +870,10 @@ export function attack(s: GameState, monsterId: number): boolean {
 
 function hurtHero(s: GameState, h: Hero, damage: number): void {
   if (damage <= 0) return;
+  if (h.stoneTurns) {
+    say(s, `${heroName(h)} is made of stone and takes no harm.`);
+    return;
+  }
   h.body = Math.max(0, h.body - damage);
   h.stoneHide = false;
   say(s, `${heroName(h)} loses ${damage} Body.`);
@@ -791,6 +917,15 @@ function heroDown(s: GameState, h: Hero): void {
   }
   h.down = true;
   say(s, `${heroName(h)} has fallen and is out of the quest.`);
+  if (h.carried) { // the heavy item drops where they fell
+    s.waiting = [...(s.waiting ?? []), { x: h.x, y: h.y, item: h.carried }];
+    s.foundItems = (s.foundItems ?? []).filter((i) => i !== h.carried);
+    s.found = false;
+    say(s, `${h.carried} falls to the floor.`);
+    h.carried = undefined;
+    h.carrying = false;
+  }
+  checkWin(s);
   if (s.heroes.every((x) => x.down)) {
     s.result = 'lost';
     say(s, 'All the heroes have fallen. The quest has failed.');
@@ -810,26 +945,48 @@ export function canSearchTreasure(s: GameState): boolean {
   return canSearch(s) && room > 0 && !h.searchedRooms.includes(room);
 }
 
-function giveNote(s: GameState, h: Hero, letter: string): void {
+function giveNote(s: GameState, h: Hero, letter: string, at?: Pos): void {
   const note = s.quest.notes[letter];
   s.usedNotes.push(letter);
   say(s, note.text);
   if (note.gold) h.gold += note.gold;
   if (note.potion) h.potions.push(note.potion);
-  if (note.artifact) {
-    // the wizard can't use a blade or armour: it goes to another hero
-    const wizardCant = ['sunblade', 'wardplate', 'raiderbane'].includes(note.artifact);
-    const taker = wizardCant && isWizard(h) ? s.heroes.find((x) => !x.down && !isWizard(x)) ?? h : h;
-    if (!taker.artifacts.includes(note.artifact)) taker.artifacts.push(note.artifact);
-    if (taker !== h) say(s, `${heroName(h)} hands the ${ARTIFACTS[note.artifact].name} to ${heroName(taker)}.`);
+  if (note.artifact) giveArtifact(s, h, note.artifact);
+  if (note.weapon) {
+    const w = note.weapon;
+    const wizardWeapon = w === 'staff' || w === 'dagger';
+    const taker = wizardWeapon ? s.heroes.find((x) => !x.down && isWizard(x) && x.weapon === 'dagger') ?? h
+      : !isWizard(h) ? h : s.heroes.find((x) => !x.down && !isWizard(x)) ?? h;
+    if (WEAPONS[w].dice > WEAPONS[taker.weapon].dice || (wizardWeapon && isWizard(taker))) {
+      taker.weapon = w;
+      say(s, `${heroName(taker)} takes the ${WEAPONS[w].name}.`);
+    } else say(s, `Nobody needs the ${WEAPONS[w].name}.`);
   }
-  if (note.item) {
-    foundItem(s, note.item);
-    if (note.heavy) {
+  if (note.armour) {
+    const a = note.armour;
+    const taker = [h, ...s.heroes].find((x) => !x.down && !isWizard(x) && !x.armour.includes(a));
+    if (taker) {
+      taker.armour.push(a);
+      say(s, `${heroName(taker)} takes the ${ARMOUR[a].name}.`);
+    } else say(s, `Nobody needs the ${ARMOUR[a].name}.`);
+  }
+  if (note.opens) {
+    setCell(s, note.opens.x, note.opens.y, '+');
+    s.revealed[idx(s, note.opens.x, note.opens.y)] = 1;
+    say(s, 'Something clicks, and a hidden door swings into view!');
+  }
+  if (note.item && note.heavy) {
+    if (h.carrying || !at) {
+      s.waiting = [...(s.waiting ?? []), { x: at?.x ?? h.x, y: at?.y ?? h.y, item: note.item }];
+      say(s, `${heroName(h)} can only carry one. Another hero must come and pick up ${note.item}.`);
+    } else { // the searcher takes this one at once
+      s.chests = s.chests.filter((c) => !(c.x === at.x && c.y === at.y));
       h.carrying = true;
-      say(s, `${heroName(h)} carries it, moving with only 1 die.`);
+      h.carried = note.item;
+      foundItem(s, note.item);
+      say(s, `${heroName(h)} takes ${note.item}, moving with only 1 die.`);
     }
-  }
+  } else if (note.item) foundItem(s, note.item);
   if (note.alarm) soundAlarm(s);
   if (note.gear) {
     s.gearRoom = roomOf(s, h.x, h.y);
@@ -883,9 +1040,13 @@ export function searchTreasure(s: GameState): boolean {
   h.searchedRooms.push(room);
   s.turn.acted = true;
   say(s, `${heroName(h)} searches the room for treasure.`);
+  for (const t of s.traps.filter((x) => (x.type === 'needle' || x.type === 'gas') && roomOf(s, x.x, x.y) === room)) {
+    springTrap(s, h, t, h);
+    if (h.down) return true;
+  }
   const holders = [...s.chests, ...s.furniture].filter((c) => c.note && roomOf(s, c.x, c.y) === room && !s.usedNotes.includes(c.note));
   if (holders.length) {
-    giveNote(s, h, holders[0].note!);
+    for (const c of holders) giveNote(s, h, c.note!, { x: c.x, y: c.y });
     return true;
   }
   const card = s.deck.shift()!;
@@ -948,7 +1109,8 @@ export function searchSecretDoors(s: GameState): boolean {
   let found = 0;
   for (const p of area) {
     for (const d of DIRS) {
-      if (cellAt(s, p.x + d.x, p.y + d.y) === '=') {
+      const hiddenByNote = Object.values(s.quest.notes).some((n) => n.opens && n.opens.x === p.x + d.x && n.opens.y === p.y + d.y);
+      if (cellAt(s, p.x + d.x, p.y + d.y) === '=' && !hiddenByNote) {
         setCell(s, p.x + d.x, p.y + d.y, '+');
         s.revealed[idx(s, p.x + d.x, p.y + d.y)] = 1;
         found++;
@@ -966,7 +1128,7 @@ export function canDisarm(s: GameState, h: Hero = activeHero(s)): boolean {
 export function disarmTargets(s: GameState): GameState['traps'] {
   const h = activeHero(s);
   if (s.result !== 'playing' || s.turn.acted || h.asleep || !canDisarm(s)) return [];
-  return s.traps.filter((t) => t.found && t.type !== 'pit' && (adjacent(h, t) || (t.x === h.x && t.y === h.y)));
+  return s.traps.filter((t) => t.found && ['spear', 'block', 'needle', 'gas'].includes(t.type) && (adjacent(h, t) || diagonal(h, t) || (t.x === h.x && t.y === h.y)));
 }
 
 export function disarm(s: GameState, x: number, y: number): boolean {
@@ -1044,6 +1206,11 @@ export function drinkPotion(s: GameState, potionIndex: number): boolean {
   } else if (p === 'shielding') {
     h.bonusDefend = 2;
     say(s, `${heroName(h)} drinks ${POTIONS.shielding.name}: +2 defend dice next time.`);
+  } else if (p === 'stone') {
+    h.stoneTurns = 5;
+    s.turn.moved = true;
+    s.turn.acted = true;
+    say(s, `${heroName(h)} drinks the purple potion and turns to stone! Nothing can hurt them, but they can't move for 5 turns.`);
   } else {
     h.extraAttack = true;
     say(s, `${heroName(h)} drinks a ${POTIONS.frenzy.name}: two attacks this turn.`);
@@ -1160,6 +1327,12 @@ export function endTurn(s: GameState): void {
     }
     const h = s.heroes[next];
     if (h.down) continue;
+    h.teleported = false;
+    if (h.stoneTurns) {
+      h.stoneTurns--;
+      say(s, h.stoneTurns ? `${heroName(h)} is still stone (${h.stoneTurns} more turn${h.stoneTurns === 1 ? '' : 's'}).` : `${heroName(h)} turns back to flesh!`);
+      if (h.stoneTurns) continue;
+    }
     if (h.skipTurn) {
       h.skipTurn = false;
       say(s, `${heroName(h)} is still dizzy and loses this turn.`);
@@ -1284,7 +1457,7 @@ export function monsterTurn(s: GameState): void {
       say(s, `The ${m.name} was no statue: it comes to life!`);
     }
     if (castDark(s, m)) continue;
-    const living = s.heroes.filter((h) => !h.down);
+    const living = s.heroes.filter((h) => !h.down && !h.stoneTurns);
     const ally = (s.allies ?? []).find((a) => adjacent(a, m));
     if (ally && !living.some((h) => adjacent(h, m)) ) {
       monsterAttacksAlly(s, m, ally);
@@ -1331,7 +1504,8 @@ export function kitsAfter(s: GameState, before: Kit[]): Kit[] {
   return s.heroes.map((h) => {
     const old = before.find((k) => k.id === h.id)!;
     const g = h.stripped ?? h; // gear left in the cupboard comes home anyway
-    return { ...old, gold: h.gold, potions: [...g.potions], artifacts: [...g.artifacts] };
+    return { ...old, gold: h.gold, potions: [...g.potions].filter((p) => p !== 'stone'), artifacts: [...g.artifacts],
+      weapon: h.stripped ? old.weapon : h.weapon, armour: h.stripped ? old.armour : [...h.armour] };
   });
 }
 

@@ -1,7 +1,7 @@
 {
   "id": "q12",
   "title": "Barrow of the Grey King",
-  "intro": "Only the Dawn Lantern can drive back the dark, and it lies in the barrow of the Grey King. One of the walking dead is carrying it. No weapon you have can hurt the Grey King. If you meet the Grey King, run!",
+  "intro": "Only the Dawn Lantern can drive back the dark, and it lies in the barrow of the Grey King. One of the walking dead is carrying it. No weapon you have can hurt the Grey King. If you meet the Grey King, run! Be careful: the way you came in may not stay open.",
   "goal": "Find the Dawn Lantern, then return to the stairs.",
   "map": [
     "##########################",
@@ -55,7 +55,7 @@
     {"x":11,"y":12,"type":"spear"},
     {"x":7,"y":8,"type":"pit"},
     {"x":22,"y":13,"type":"pit"},
-    {"x":14,"y":4,"type":"block"}
+    {"x":6,"y":17,"type":"closing"}
   ],
   "notes": {
     "E": {"text":"Between the old books you find the Spark Staff.","artifact":"sparkstaff"}

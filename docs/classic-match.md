@@ -36,10 +36,15 @@ otherwise. Counts below are the original's (read by eye from the printed maps, s
 | 13 | The Sunblade | find "the Sunblade" (note with `item` and `artifact: "sunblade"`), `reach: true` | 7 raider, 3 scamp, 4 skeleton, 1 mummy, 3 brute, 2 darkknight | 6 `stones` squares (loose rocks), 2 spear | B chest 200 gold. A temple ruin. | darkknight | 0 |
 | 14 | Return to the Barrow | defeat `greyking`; `reach: false` | The Grey King (mummy kind, sprite `greyking`, move 10, attack 5, defend 6, body 4, mind 6, `onlyHurtBy: "sunblade"`, spells summon, fear, darkbolt, tempest), 13 skeleton, 5 zombie, 4 mummy | 2 pit, 1 secret door | A the empty tomb. On defeat: `reward.text` makes the heroes Champions of Millbrook. A chest with `artifact: "echoring"`. | mummy | 0 |
 
-**Not built yet** (the quest notes say so in their own words):
+**Built later the same day** (all special rules of the 14 quests are now in the engine):
 
-- Quest 10's magic doors that send heroes to random doors.
-- Quest 5's secret door that only opens when the throne slides aside.
-- Trapped chests (needle and gas). For now they are text in the note.
-- Quest 7's potion that turns a hero to stone.
-- Quest 12's falling block that drops by itself behind the heroes.
+- One treasure search finds every note in the room. Heavy items: the searcher takes one, and the others wait
+  for a hero with free hands (quest 4's three strongboxes share one strongroom, as in the original).
+- Magic doors (`magicDoors`, quest 10): walking into a numbered door sends the hero to the door with the number
+  rolled on 2 dice; 2 or 12 means the start room. Quest 10 ends when every monster is defeated.
+- A secret door only a note can reveal (`opens`, quest 5's sliding throne).
+- Trapped chests (`needle` and `gas` traps on a chest square; `wakes` also wakes the room's statues, quest 11).
+- The purple potion that turns a hero to stone for 5 turns (quest 7).
+- A block that falls by itself once every hero has passed (`closing`, quest 12).
+- Monsters that hand over an artifact when defeated (`dropsArtifact`: Grubbin's cloak, the Raiderbane).
+- Weapons and armour found in notes (quest 3's staff, quest 11's shield), kept after the quest.

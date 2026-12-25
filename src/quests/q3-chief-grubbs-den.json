@@ -58,7 +58,7 @@
     {"x":12,"y":13,"type":"pit"}
   ],
   "notes": {
-    "A": {"text":"An old wooden staff leans in the rack. It is cracked and no use to anyone."},
+    "A": {"text":"An old wooden staff leans in the rack. It is still strong.","weapon":"staff"},
     "B": {"text":"Grubb hid 24 gold coins and a Healing Draught in here.","gold":24,"potion":"healing"}
   },
   "wanderer": "raider",

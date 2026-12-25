@@ -1,7 +1,7 @@
 {
   "id": "q11",
   "title": "Bounty in the Bastion",
-  "intro": "Millbrook is tired of the monsters in the old bastion. The mayor will pay gold for every one you beat. Do not leave a single one behind. Some things that look like statues may not be statues.",
+  "intro": "Millbrook is tired of the monsters in the old bastion. The mayor will pay gold for every one you beat. Do not leave a single one behind. Some things that look like statues may not be statues. One Dread Guard carries a special blade.",
   "goal": "Defeat every monster in the bastion.",
   "map": [
     "##########################",
@@ -36,7 +36,7 @@
     {"kind":"darkknight","x":16,"y":2},
     {"kind":"raider","x":19,"y":7},
     {"kind":"scamp","x":19,"y":1},
-    {"kind":"darkknight","x":24,"y":3},
+    {"kind":"darkknight","x":24,"y":3,"dropsArtifact":"raiderbane"},
     {"kind":"raider","x":24,"y":14},
     {"kind":"scamp","x":16,"y":14},
     {"kind":"brute","x":20,"y":14},
@@ -63,12 +63,13 @@
     {"x":12,"y":6,"type":"pit"},
     {"x":19,"y":10,"type":"pit"},
     {"x":6,"y":9,"type":"pit"},
-    {"x":13,"y":15,"type":"pit"}
+    {"x":13,"y":15,"type":"pit"},
+    {"x":3,"y":5,"type":"needle","damage":1,"wakes":true}
   ],
   "notes": {
-    "A": {"text":"An old shield with a big dent. It is too broken to use."},
+    "A": {"text":"An old shield with a big dent. It still works well.","armour":"shield"},
     "B": {"text":"The chest beside the statue is full of old buttons. No treasure here."},
-    "C": {"text":"You find the Raiderbane, a blade that raiders fear.","artifact":"raiderbane"}
+    "C": {"text":"You find 20 gold coins in the chest.","gold":20}
   },
   "wanderer": "brute",
   "win": {"defeatAll":true,"reach":false},

@@ -60,7 +60,9 @@
     {"x":10,"y":12,"w":2,"kind":"table"},
     {"x":8,"y":1,"w":2,"kind":"bench"}
   ],
-  "traps": [],
+  "traps": [
+    {"x":23,"y":12,"type":"gas","damage":3}
+  ],
   "notes": {
     "B": {"text":"A chest with 100 gold coins.","gold":100},
     "C2": {"text":"Another chest with 100 gold coins!","gold":100},

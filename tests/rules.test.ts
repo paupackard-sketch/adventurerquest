@@ -1,7 +1,7 @@
 // The special rules the classic-style quests use.
 import { describe, expect, it } from 'vitest';
 import {
-  attack, attackDice, endTurn, freshTurn, goalsLeft, kitsAfter, moveDiceCount, moveTo, newGame, searchTreasure,
+  attack, attackDice, drinkPotion, endTurn, searchSecretDoors, freshTurn, goalsLeft, kitsAfter, moveDiceCount, moveTo, newGame, searchTreasure,
   startingKits, useHomingRing, type GameState, type Quest,
 } from '../src/engine/game';
 
@@ -35,8 +35,11 @@ describe('quest rules', () => {
     expect(s.heroes[0].carrying).toBe(true);
     expect(moveDiceCount(s.heroes[0])).toBe(1);
     expect(goalsLeft(s)).toEqual(['find chest two']);
-    at(s, 3, 2, 1);
-    searchTreasure(s);
+    for (let x = 0; x < 10; x++) for (let y = 0; y < 5; y++) s.revealed[y * 10 + x] = 1;
+    at(s, 6, 1, 1);
+    s.turn.moveRoll = [1, 1];
+    s.turn.stepsLeft = 2;
+    moveTo(s, 6, 2); // next to the second chest: picks it up
     expect(goalsLeft(s)).toEqual([]);
   });
 
@@ -137,5 +140,96 @@ describe('quest rules', () => {
     s.turn = freshTurn(2);
     expect(useHomingRing(s)).toBe(true);
     expect(s.heroes.map((h) => s.quest.map[h.y][h.x])).toEqual(['S', 'S', 'S', 'S']);
+  });
+
+  it('one search finds all three heavy chests; each hero carries one', () => {
+    const notes = Object.fromEntries(['A', 'B', 'C'].map((l, i) => [l, { text: 'A strongbox.', item: `box ${i}`, heavy: true }]));
+    const s = newGame(base({
+      notes, chests: [{ x: 5, y: 1, note: 'A' }, { x: 6, y: 1, note: 'B' }, { x: 7, y: 1, note: 'C' }],
+      win: { find: ['box 0', 'box 1', 'box 2'], reach: true },
+    }), 10);
+    at(s, 5, 2);
+    searchTreasure(s);
+    expect(s.heroes[0].carrying).toBe(true);
+    expect(s.waiting).toHaveLength(2);
+    expect(goalsLeft(s)).toHaveLength(2);
+    at(s, 3, 3, 1);
+    s.turn.moveRoll = [3, 3];
+    s.turn.stepsLeft = 6;
+    for (let x = 0; x < 10; x++) for (let y = 0; y < 5; y++) s.revealed[y * 10 + x] = 1;
+    moveTo(s, 6, 2);
+    expect(s.heroes[1].carrying).toBe(true);
+    expect(s.waiting).toHaveLength(1);
+  });
+
+  it('a trapped chest hurts whoever searches before disarming', () => {
+    const s = newGame(base({ notes: { A: { text: 'Gold!', gold: 10 } }, chests: [{ x: 5, y: 1, note: 'A' }], traps: [{ x: 5, y: 1, type: 'gas', damage: 2 }] }), 11);
+    searchTreasure(s);
+    expect(s.heroes[0].body).toBe(s.heroes[0].maxBody - 2);
+    expect(s.heroes[0].gold).toBe(10);
+  });
+
+  it('defeating a monster can hand over an artifact', () => {
+    const s = newGame(base({ monsters: [{ kind: 'raider', x: 3, y: 1, body: 1, defend: 0, dropsArtifact: 'starcloak' }] }), 12);
+    at(s, 3, 2);
+    s.heroes[0].weapon = 'longsword';
+    for (let i = 0; i < 30 && s.monsters.length; i++) {
+      s.turn = freshTurn(0);
+      attack(s, s.monsters[0].id);
+    }
+    expect(s.heroes[3].artifacts).toContain('starcloak'); // the wizard's cloak goes to the wizard
+  });
+
+  it('a door only a note can reveal', () => {
+    const map = ['##########', '#SS..=...#', '#SS..#.>.#', '#....#...#', '##########'];
+    const s = newGame(base({ map, notes: { A: { text: 'A key!', opens: { x: 5, y: 1 } } }, furniture: [{ x: 4, y: 3, kind: 'throne', note: 'A' }] }), 13);
+    searchSecretDoors(s);
+    expect(s.cells[1][5]).toBe('=');
+    s.turn = freshTurn(0);
+    searchTreasure(s);
+    expect(s.cells[1][5]).toBe('+');
+  });
+
+  it('the purple potion turns a hero to stone for 5 turns', () => {
+    const kits = startingKits();
+    kits[0].potions = ['stone'];
+    const s = newGame(base({}), 14, kits);
+    drinkPotion(s, 0);
+    expect(s.heroes[0].stoneTurns).toBe(5);
+    for (let i = 0; i < 4 * 5; i++) endTurn(s);
+    expect(s.heroes[0].stoneTurns).toBe(0);
+  });
+
+  it('a closing block falls once everyone has passed', () => {
+    const s = newGame(base({ traps: [{ x: 4, y: 2, type: 'closing' }] }), 15);
+    for (let x = 0; x < 10; x++) for (let y = 0; y < 5; y++) s.revealed[y * 10 + x] = 1;
+    for (let i = 0; i < 4; i++) {
+      at(s, 3, 2, i);
+      s.turn.moveRoll = [3, 3];
+      s.turn.stepsLeft = 6;
+      moveTo(s, 5 + (i % 2), 1 + Math.floor(i / 2) * 2);
+      if (i < 3) expect(s.cells[2][4]).toBe('.');
+    }
+    expect(s.cells[2][4]).toBe('x');
+  });
+
+  it('a magic door sends the hero to another door', () => {
+    const map = [
+      '##############',
+      '#SS..+...#...#',
+      '#SS..#...+...#',
+      '#....#...#...#',
+      '##############',
+    ];
+    const s = newGame(base({ map, magicDoors: { '5,1': 3, '9,2': 4 } }), 16);
+    for (let x = 0; x < 14; x++) for (let y = 0; y < 5; y++) s.revealed[y * 14 + x] = 1;
+    at(s, 4, 1);
+    s.turn.moveRoll = [3, 3];
+    s.turn.stepsLeft = 6;
+    moveTo(s, 5, 1);
+    const h = s.heroes[0];
+    expect(h.teleported).toBe(true);
+    expect(s.turn.moved).toBe(true);
+    expect(h.x === 5 && h.y === 1).toBe(false);
   });
 });

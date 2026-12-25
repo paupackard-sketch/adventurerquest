@@ -10,7 +10,7 @@ import {
   activeHero, allyAt, attack, attackTargets, canUseRing, furnitureAt, useHomingRing, attackDice, canSearch, canSearchTreasure, castSpell, cellAt, chestAt,
   defendDice, disarm, disarmTargets, drinkPotion, endTurn, goalsLeft, heroName, idx, isRevealed, loadText, moveTo,
   newGame, rangedDice, reachable, rollMove, saveText, searchSecretDoors, searchTraps, searchTreasure, spellDef,
-  spellTargets, type GameState, type Pos,
+  spellTargets, type GameState, type Pos, type TrapType,
 } from './engine/game';
 import { buy, finishQuest, newCampaign, whyNot, type Campaign, type ShopItem } from './engine/campaign';
 import { drawFurniture } from './ui/furniture';
@@ -34,7 +34,7 @@ const T = {
   rubble: { x: 16, y: 64 },
 };
 // positions in environment/terrain_features.png (SPD trap visuals: colour + shape * 16)
-const TRAP_ART = { pit: { x: 112, y: 32 }, spear: { x: 0, y: 64 }, block: { x: 16, y: 96 }, stones: { x: 16, y: 96 } };
+const TRAP_ART: Partial<Record<TrapType, Pos>> = { pit: { x: 112, y: 32 }, spear: { x: 0, y: 64 }, block: { x: 16, y: 96 }, stones: { x: 16, y: 96 }, closing: { x: 16, y: 96 } };
 const CHEST = { x: 64, y: 32 }; // sprites/items.png
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}assets/${path}`;
@@ -149,13 +149,23 @@ function drawBoard(): void {
       if (c === '/') tile(T.doorOpen, x, y);
       if (c === 'x') tile(T.rubble, x, y);
       if (chestAt(s, x, y)) ctx.drawImage(images.items, CHEST.x, CHEST.y, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
+      const magic = s.quest.magicDoors?.[`${x},${y}`];
+      if (magic !== undefined && (c === '+' || c === '/')) {
+        ctx.fillStyle = '#c8a0ff';
+        ctx.font = `7px ${FONT}, monospace`;
+        ctx.fillText(String(magic), x * TILE + 1, y * TILE + 7);
+      }
     }
   }
   for (const f of s.furniture) if (isRevealed(s, f.x, f.y)) drawFurniture(ctx, tiles, f);
   for (const t of s.traps) {
     if (!t.found || !isRevealed(s, t.x, t.y)) continue;
     const a = TRAP_ART[t.type];
-    ctx.drawImage(images.terrain_features, a.x, a.y, TILE, TILE, t.x * TILE, t.y * TILE, TILE, TILE);
+    if (a) ctx.drawImage(images.terrain_features, a.x, a.y, TILE, TILE, t.x * TILE, t.y * TILE, TILE, TILE);
+    else { // a trapped chest: a red mark on it
+      ctx.fillStyle = '#ff4040';
+      ctx.fillRect(t.x * TILE + 12, t.y * TILE + 1, 3, 3);
+    }
   }
 
   const box = (p: Pos, color: string) => {
@@ -207,7 +217,9 @@ function drawBoard(): void {
       ctx.ellipse(at.x * TILE + 8, at.y * TILE + 14, 6, 2.5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+    if (hero.stoneTurns) ctx.filter = 'grayscale(1) brightness(1.2)';
     ctx.drawImage(heroSprite(hero.id, hero.look ?? DEFAULT_LOOKS[hero.id], hero), at.x * TILE, at.y * TILE);
+    ctx.filter = 'none';
     if (hero.asleep) zz(ctx, at);
   });
 
@@ -629,7 +641,9 @@ function examineAt(s: GameState, c: Pos): void {
     } else if (chestAt(s, c.x, c.y)) {
       show('Chest', 'A wooden chest. Search the room for treasure to open it.');
     } else {
-      show(...(CELL_INFO[cellAt(s, c.x, c.y)] ?? ['Floor', 'Just floor.']));
+      const magic = s.quest.magicDoors?.[`${c.x},${c.y}`];
+      if (magic !== undefined && '+/'.includes(cellAt(s, c.x, c.y))) show(`Magic door ${magic}`, 'Walk into it and roll 2 dice: you step out of the door with that number. A 2 or a 12 sends you back to the start.');
+      else show(...(CELL_INFO[cellAt(s, c.x, c.y)] ?? ['Floor', 'Just floor.']));
     }
   }
   const box = windowBox();
