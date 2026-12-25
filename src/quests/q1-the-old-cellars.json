@@ -1,69 +1,75 @@
 {
   "id": "q1",
-  "title": "The Old Cellars",
-  "intro": "Raiders have moved into the old cellars under the mill. Find the way down to the stairs at the far end. Stay together: this first trip is about learning to fight as a team. There are no traps or hidden doors here.",
-  "goal": "Reach the stairs.",
+  "title": "Hesper's Trial",
+  "intro": "Old Hesper has watched you practise for weeks. Now comes the real test. Deep under the hill stands Gravelmaw, a stone guardian with many nasty friends. There are no traps and no hidden doors here. Stay close and help each other.",
+  "goal": "Defeat Gravelmaw, the stone guardian.",
   "map": [
-    "######################",
-    "#SS..#,,,,,,,,#......#",
-    "#SS..+,######,+......#",
-    "#....#,######,#......#",
-    "#....#,######,#......#",
-    "##+###,######,###+####",
-    "#,,,,,,,,,,,,,,,,,,,,#",
-    "#,###+#########+####,#",
-    "#,#......#.........#,#",
-    "#,#......#....>....#,#",
-    "#,#......#.........#,#",
-    "#,##################,#",
-    "#,,,,,,,,,,,,,,,,,,,,#",
-    "######################"
+    "##########################",
+    "#.....#....#,,#.....#....#",
+    "#.....#....#,,#.....#....#",
+    "#.....#....#,,#.....#....#",
+    "#.....+....#,,#.....+....#",
+    "#.....#....#,,#.....#....#",
+    "#.....#....+,,+.....#....#",
+    "###+########,,#########+##",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "####+#######,,#########+##",
+    "#......#...#,,#.....#....#",
+    "#......#...#,,+.....#....#",
+    "#......#...+,,#.....#....#",
+    "#......+...#,,#.....+....#",
+    "#......#...#,,#.....#....#",
+    "#SS>>..#...#,,#.....#....#",
+    "#SS>>..#...#,,#.....#....#",
+    "##########################"
   ],
   "monsters": [
-    {
-      "kind": "raider",
-      "x": 16,
-      "y": 3
-    },
-    {
-      "kind": "scamp",
-      "x": 4,
-      "y": 9
-    },
-    {
-      "kind": "scamp",
-      "x": 6,
-      "y": 8
-    },
-    {
-      "kind": "skeleton",
-      "x": 12,
-      "y": 9
-    },
-    {
-      "kind": "raider",
-      "x": 16,
-      "y": 10
-    }
+    {"x":23,"y":1,"kind":"statue","name":"Gravelmaw","tag":"gravelmaw","sprite":"warden"},
+    {"x":15,"y":2,"kind":"mummy","attack":4},
+    {"kind":"scamp","x":2,"y":2},
+    {"kind":"scamp","x":4,"y":6},
+    {"kind":"raider","x":8,"y":1},
+    {"kind":"raider","x":10,"y":4},
+    {"kind":"skeleton","x":9,"y":3},
+    {"kind":"zombie","x":17,"y":6},
+    {"kind":"skeleton","x":17,"y":1},
+    {"kind":"darkknight","x":24,"y":5},
+    {"kind":"scamp","x":9,"y":17},
+    {"kind":"scamp","x":8,"y":11},
+    {"kind":"raider","x":18,"y":11},
+    {"kind":"raider","x":18,"y":17},
+    {"kind":"darkknight","x":15,"y":14},
+    {"kind":"skeleton","x":24,"y":16},
+    {"kind":"skeleton","x":22,"y":12},
+    {"kind":"zombie","x":22,"y":17},
+    {"kind":"darkknight","x":24,"y":13},
+    {"kind":"raider","x":18,"y":8},
+    {"kind":"raider","x":23,"y":9},
+    {"kind":"scamp","x":12,"y":3},
+    {"kind":"brute","x":13,"y":6},
+    {"kind":"mummy","x":4,"y":8}
   ],
   "chests": [
-    {
-      "x": 20,
-      "y": 1,
-      "note": "A"
-    }
+    {"x":10,"y":1,"note":"B"},
+    {"x":24,"y":17,"note":"D"},
+    {"x":24,"y":1,"note":"E"}
   ],
+  "furniture": [
+    {"x":1,"y":1,"w":2,"kind":"rack","note":"A"},
+    {"x":15,"y":1,"w":2,"kind":"tomb"},
+    {"x":21,"y":6,"kind":"statue"},
+    {"x":10,"y":16,"h":2,"kind":"table"},
+    {"x":15,"y":17,"w":2,"kind":"bench"},
+    {"x":3,"y":1,"kind":"cupboard"}
+  ],
+  "traps": [],
   "notes": {
-    "A": {
-      "gold": 40,
-      "text": "The chest holds the raiders' takings: 40 gold coins."
-    }
+    "A": {"text":"A rack of rusty swords and bent spears. Nothing here is worth taking."},
+    "B": {"text":"The chest is empty. Someone got here first!"},
+    "D": {"text":"The chest holds 84 gold coins.","gold":84},
+    "E": {"text":"Gravelmaw's treasure: 120 gold coins.","gold":120}
   },
-  "wanderer": "scamp",
-  "win": {
-    "reach": true
-  },
-  "reward": {
-    "gold": 50
-  }
+  "wanderer": "raider",
+  "win": {"defeat":["gravelmaw"],"reach":false}
 }

@@ -1,75 +1,72 @@
 {
   "id": "q5",
   "title": "The Maze of Whispers",
-  "intro": "Deep under the hills lies a maze where the walls seem to murmur. Somewhere inside rests the Whisper Stone, which can tell the heroes what Morvane is planning. Find the stone, then make for the stairs on the far side.",
-  "goal": "Find the Whisper Stone, then reach the stairs.",
+  "intro": "Under the old church lies a maze where the walls seem to whisper. Old Hesper says a magic stone is hidden there. Morvane wants it too. Watch your step, and do not trust the statues.",
+  "goal": "Find the Whisper Stone, then return to the stairs.",
   "map": [
-    "#########################",
-    "#SS.+,,,,,#,,,,,,,#.....#",
-    "#SS.#,#,#,#,#####,#.....#",
-    "#...#,,,#,#,,,#,,,+.....#",
-    "#=#######,#,#,#,#,###=###",
-    "#,,,,,,,,,#,,,,,#,,,,,,,#",
-    "#,#####,#####=###,#,###,#",
-    "#,#,,,#,,,#.....#,#,,,#,#",
-    "#,#,#,#,#,#.....#,#,#,#,#",
-    "#,#,,,,,#,+.....#,,,#,,,#",
-    "#,#,#####,#############,#",
-    "#,#,,,,,,,,,,,,,,,,,,,,,#",
-    "#,#,#########,#,#,#######",
-    "#,,,,,,,,,,,#,#,,,+.....#",
-    "#,#########,#,###,#.....#",
-    "#,,,,,,,,,,,,,,,,,#....>#",
-    "#########################"
+    "##########################",
+    "#SS>>#,,,,#,,,,,,,,,,,,,,#",
+    "#SS>>#,,,,,,,#,,,,,,,,,,,#",
+    "#....#,,########,,########",
+    "#....#,,#...#..#,,#......#",
+    "#....+,,+...=..#,,+......#",
+    "#....#,,#...#..+,,#......#",
+    "######,,########,,########",
+    "#,,#,,,,,,,,,,,,,,,,,#,,,#",
+    "#,,,,,,,,,,#,,,,,,,,,,,,,#",
+    "######,,########,,########",
+    "#....#,,#...#..#,,#......#",
+    "#....+,,+...=..+,,+......#",
+    "#....#,,#...#..#,,#......#",
+    "######,,########,,########",
+    "#,,,,,,,,,#,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,#,,,,#",
+    "######,,########,,####,,,#",
+    "##########################"
   ],
   "monsters": [
-    { "kind": "mummy", "x": 7, "y": 3 },
-    { "kind": "darkknight", "x": 3, "y": 7 },
-    { "kind": "mummy", "x": 11, "y": 3 },
-    { "kind": "scamp", "x": 5, "y": 13 },
-    { "kind": "mummy", "x": 11, "y": 13 },
-    { "kind": "darkknight", "x": 17, "y": 3 },
-    { "kind": "skeleton", "x": 17, "y": 9 },
-    { "kind": "darkknight", "x": 19, "y": 7 },
-    { "kind": "mummy", "x": 23, "y": 7 },
-    { "kind": "scamp", "x": 13, "y": 15 },
-    { "kind": "mummy", "x": 13, "y": 8 },
-    { "kind": "mummy", "x": 21, "y": 14 }
+    {"x":14,"y":12,"kind":"statue","dormant":true},
+    {"kind":"skeleton","x":10,"y":6},
+    {"kind":"skeleton","x":14,"y":4},
+    {"kind":"skeleton","x":23,"y":6},
+    {"kind":"zombie","x":2,"y":13},
+    {"kind":"raider","x":9,"y":11},
+    {"kind":"mummy","x":22,"y":13},
+    {"kind":"mummy","x":24,"y":11},
+    {"kind":"mummy","x":20,"y":11},
+    {"kind":"zombie","x":22,"y":11},
+    {"kind":"zombie","x":19,"y":13},
+    {"kind":"zombie","x":23,"y":12},
+    {"kind":"skeleton","x":23,"y":11},
+    {"kind":"skeleton","x":21,"y":11},
+    {"kind":"raider","x":24,"y":12},
+    {"kind":"raider","x":19,"y":15},
+    {"kind":"skeleton","x":17,"y":12}
   ],
   "chests": [
-    { "x": 23, "y": 1, "note": "B" }
+    {"x":24,"y":4,"note":"C"}
   ],
   "furniture": [
-    { "x": 12, "y": 9, "kind": "altar", "note": "A" },
-    { "x": 11, "y": 7, "kind": "statue" },
-    { "x": 15, "y": 9, "kind": "statue" }
+    {"x":24,"y":13,"kind":"altar","note":"B"},
+    {"x":1,"y":11,"w":2,"kind":"bench","note":"A"},
+    {"x":11,"y":6,"kind":"throne"},
+    {"x":14,"y":13,"kind":"cupboard"},
+    {"x":10,"y":11,"h":2,"kind":"table"}
   ],
   "traps": [
-    { "x": 5, "y": 3, "type": "spear" },
-    { "x": 1, "y": 9, "type": "spear" },
-    { "x": 9, "y": 11, "type": "spear" },
-    { "x": 7, "y": 7, "type": "spear" },
-    { "x": 17, "y": 5, "type": "spear" },
-    { "x": 15, "y": 13, "type": "spear" },
-    { "x": 21, "y": 9, "type": "spear" },
-    { "x": 3, "y": 11, "type": "pit" }
+    {"x":9,"y":2,"type":"pit"},
+    {"x":16,"y":12,"type":"pit"},
+    {"x":13,"y":8,"type":"pit"},
+    {"x":7,"y":13,"type":"pit"},
+    {"x":20,"y":1,"type":"spear"},
+    {"x":5,"y":15,"type":"spear"},
+    {"x":16,"y":11,"type":"block"}
   ],
   "notes": {
-    "A": {
-      "text": "On the altar a smooth grey stone is whispering to itself. It is the Whisper Stone!",
-      "item": "the Whisper Stone"
-    },
-    "B": {
-      "text": "An old purse with 40 gold coins.",
-      "gold": 40
-    }
+    "A": {"text":"A bottle on the bench is still full: a Healing Draught.","potion":"healing"},
+    "B": {"text":"The Whisper Stone! It hums softly and makes your mind feel clear.","item":"the Whisper Stone","artifact":"mindstone"},
+    "C": {"text":"The chest holds 144 gold coins.","gold":144}
   },
-  "wanderer": "skeleton",
-  "win": {
-    "find": "the Whisper Stone",
-    "reach": true
-  },
-  "reward": {
-    "gold": 80
-  }
+  "wanderer": "zombie",
+  "win": {"find":"the Whisper Stone","reach":true}
 }

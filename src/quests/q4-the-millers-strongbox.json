@@ -1,70 +1,77 @@
 {
   "id": "q4",
-  "title": "The Miller's Strongbox",
-  "intro": "Raiders came in the night and carried off the miller's strongbox, with the whole village's winter savings in it. Their captain has it hidden in an old storehouse. Bring it back, and do not trust every wall you see.",
-  "goal": "Find the miller's strongbox, then reach the stairs.",
+  "title": "The Miller's Strongboxes",
+  "intro": "Captain Brack has stolen the miller's three strongboxes. Without them Millbrook cannot buy grain for the winter. Brack keeps them in a row of strongrooms. The boxes are very heavy, so whoever carries one walks slowly.",
+  "goal": "Find all three strongboxes, then return to the stairs.",
   "map": [
-    "######################",
-    "#SS..#,#......##.....#",
-    "#SS..+,#......##.....#",
-    "#....#,#......##.....#",
-    "#....#,#......##.....#",
-    "######,####+######+###",
-    "##...=,,,,,,,,,,,,,,,#",
-    "######,####+###,##+###",
-    "#....#,##.....#,#....#",
-    "#....#,##.....#,#....#",
-    "#....+,##.....=,+....#",
-    "#....#,##.....#,#....#",
-    "#>...#,##.....#,#....#",
-    "######################"
+    "##########################",
+    "#.....#,,+......#,,#.....#",
+    "#.....#,,#......#,,#.....#",
+    "#.....+,,#......#,,+.....#",
+    "#.....#,,#......#,,#.....#",
+    "#.....#,,#......#,,#.....#",
+    "#######,,#......#,,#######",
+    "#SS>>.#,,######+#,,#.....#",
+    "#SS>>.#,,,,,,,,,,,,#.....#",
+    "#.....+,,,,,,,,,,,,+.....#",
+    "#.....#,,#+######,,#.....#",
+    "#.....#,,#......#,,#.....#",
+    "#######,,#......#,,###=###",
+    "#.....#,,#......#,,#.....#",
+    "#.....#,,#......#,,#.....#",
+    "#.....+,,#......#,,+.....#",
+    "#.....#,,#......#,,#.....#",
+    "#.....#,,#......+,,#.....#",
+    "##########################"
   ],
   "monsters": [
-    { "kind": "raider", "x": 9, "y": 2 },
-    { "kind": "scamp", "x": 12, "y": 3 },
-    { "kind": "scamp", "x": 10, "y": 4 },
-    { "kind": "raider", "x": 17, "y": 2 },
-    { "kind": "scamp", "x": 19, "y": 3 },
-    { "kind": "brute", "x": 10, "y": 9 },
-    { "kind": "raider", "x": 12, "y": 11 },
-    { "kind": "scamp", "x": 9, "y": 11 },
-    { "kind": "raider", "x": 17, "y": 9 },
-    { "kind": "raider", "x": 19, "y": 11 },
-    { "kind": "scamp", "x": 18, "y": 11 },
-    { "kind": "scamp", "x": 3, "y": 9 },
-    { "kind": "raider", "x": 13, "y": 11 },
-    { "kind": "raider", "x": 18, "y": 10, "name": "Raider Captain", "tag": "captain", "attack": 3, "body": 2 }
+    {"x":23,"y":8,"kind":"darkknight","name":"Captain Brack","tag":"brack"},
+    {"kind":"raider","x":1,"y":1},
+    {"kind":"scamp","x":3,"y":5},
+    {"kind":"raider","x":2,"y":13},
+    {"kind":"scamp","x":3,"y":17},
+    {"kind":"raider","x":12,"y":5},
+    {"kind":"raider","x":14,"y":2},
+    {"kind":"scamp","x":11,"y":4},
+    {"kind":"raider","x":12,"y":14},
+    {"kind":"raider","x":15,"y":12},
+    {"kind":"scamp","x":10,"y":16},
+    {"kind":"raider","x":24,"y":1},
+    {"kind":"raider","x":22,"y":4},
+    {"kind":"raider","x":20,"y":11},
+    {"kind":"scamp","x":21,"y":7},
+    {"kind":"raider","x":24,"y":15},
+    {"kind":"brute","x":22,"y":17},
+    {"kind":"raider","x":8,"y":16},
+    {"kind":"scamp","x":18,"y":15},
+    {"kind":"raider","x":12,"y":9}
   ],
   "chests": [
-    { "x": 20, "y": 12, "note": "A" }
+    {"x":24,"y":5,"note":"A"},
+    {"x":24,"y":7,"note":"B"},
+    {"x":24,"y":17,"note":"C"}
   ],
   "furniture": [
-    { "x": 2, "y": 6, "kind": "tomb", "note": "B" },
-    { "x": 9, "y": 1, "kind": "table", "w": 2 },
-    { "x": 20, "y": 1, "kind": "cupboard" },
-    { "x": 9, "y": 12, "kind": "bench", "w": 2 },
-    { "x": 17, "y": 12, "kind": "rack", "w": 2 }
+    {"x":14,"y":1,"w":2,"kind":"table"},
+    {"x":10,"y":17,"w":2,"kind":"rack"},
+    {"x":1,"y":5,"w":2,"kind":"bench"},
+    {"x":1,"y":17,"w":2,"kind":"fireplace"}
   ],
   "traps": [
-    { "x": 15, "y": 8, "type": "spear" },
-    { "x": 13, "y": 6, "type": "spear" }
+    {"x":8,"y":4,"type":"pit"},
+    {"x":17,"y":12,"type":"pit"},
+    {"x":12,"y":8,"type":"pit"},
+    {"x":7,"y":14,"type":"spear"},
+    {"x":18,"y":5,"type":"spear"},
+    {"x":15,"y":9,"type":"spear"},
+    {"x":17,"y":3,"type":"spear"}
   ],
   "notes": {
-    "A": {
-      "text": "Under a heap of sacks sits the miller's strongbox, still locked. The village will eat this winter!",
-      "item": "the miller's strongbox"
-    },
-    "B": {
-      "text": "A little stash, hidden like a tomb. Inside is a Life Flask.",
-      "artifact": "lifeflask"
-    }
+    "A": {"text":"The miller's first strongbox! It is very heavy.","item":"the first strongbox","heavy":true},
+    "B": {"text":"The miller's second strongbox! It is very heavy.","item":"the second strongbox","heavy":true},
+    "C": {"text":"The miller's third strongbox! It is very heavy.","item":"the third strongbox","heavy":true}
   },
-  "wanderer": "raider",
-  "win": {
-    "find": "the miller's strongbox",
-    "reach": true
-  },
-  "reward": {
-    "gold": 100
-  }
+  "wanderer": "brute",
+  "win": {"find":["the first strongbox","the second strongbox","the third strongbox"],"reach":true},
+  "reward": {"gold":60}
 }

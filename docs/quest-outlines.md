@@ -1,5 +1,8 @@
 # AdventurerQuest campaign: quest outlines
 
+> **Replaced on 2026-12-25 by [classic-match.md](classic-match.md)**, which matches each quest to its original.
+> This first outline is kept for the history.
+
 *2026-12-25. Our own story, villain, places and maps. Each quest is built the way the classic's quests are:
 one goal, a twist, about 12-25 monsters, two to five lettered notes, one wandering monster and a reward.
 None copies a HeroQuest quest's map, story or wording.*

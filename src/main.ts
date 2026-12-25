@@ -7,7 +7,7 @@ import {
   type ArmourId, type Face, type SpellGroup, type SpellId, type WeaponId,
 } from './engine/data';
 import {
-  activeHero, attack, attackTargets, furnitureAt, attackDice, canSearch, canSearchTreasure, castSpell, cellAt, chestAt,
+  activeHero, allyAt, attack, attackTargets, canUseRing, furnitureAt, useHomingRing, attackDice, canSearch, canSearchTreasure, castSpell, cellAt, chestAt,
   defendDice, disarm, disarmTargets, drinkPotion, endTurn, goalsLeft, heroName, idx, isRevealed, loadText, moveTo,
   newGame, rangedDice, reachable, rollMove, saveText, searchSecretDoors, searchTraps, searchTreasure, spellDef,
   spellTargets, type GameState, type Pos,
@@ -34,7 +34,7 @@ const T = {
   rubble: { x: 16, y: 64 },
 };
 // positions in environment/terrain_features.png (SPD trap visuals: colour + shape * 16)
-const TRAP_ART = { pit: { x: 112, y: 32 }, spear: { x: 0, y: 64 }, block: { x: 16, y: 96 } };
+const TRAP_ART = { pit: { x: 112, y: 32 }, spear: { x: 0, y: 64 }, block: { x: 16, y: 96 }, stones: { x: 16, y: 96 } };
 const CHEST = { x: 64, y: 32 }; // sprites/items.png
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}assets/${path}`;
@@ -194,6 +194,10 @@ function drawBoard(): void {
     if (targets.includes(m)) box(m, '#ff4040');
   }
 
+  for (const a of s.allies ?? []) {
+    const pic = monsterSprite(a.sprite);
+    if (pic && isRevealed(s, a.x, a.y)) ctx.drawImage(pic, a.x * TILE, a.y * TILE);
+  }
   s.heroes.forEach((hero, i) => {
     if (hero.down) return;
     const at = anim && anim.heroIndex === i ? anim.at : hero;
@@ -372,6 +376,7 @@ function renderPanel(): void {
           return b;
         }));
       }
+      if (canUseRing(s)) row(button('Use the Homing Ring', true, () => act(() => useHomingRing(s))));
       if (h.potions.length) {
         row(...h.potions.map((p, i) => {
           const b = button(`Drink ${POTIONS[p].name}`, true, () => act(() => drinkPotion(s, i)));
@@ -604,6 +609,7 @@ function examineAt(s: GameState, c: Pos): void {
     const hero = s.heroes.find((h) => !h.down && h.x === c.x && h.y === c.y);
     const m = s.monsters.find((x) => x.x === c.x && x.y === c.y);
     const f = furnitureAt(s, c.x, c.y);
+    const ally = allyAt(s, c.x, c.y);
     const trap = s.traps.find((t) => t.found && t.x === c.x && t.y === c.y);
     if (m) {
       const boss = m.tag && BOSS_INFO[m.tag];
@@ -613,6 +619,9 @@ function examineAt(s: GameState, c: Pos): void {
       const i = s.heroes.indexOf(hero);
       show(`${heroName(hero)} the ${HEROES[i].role}`, 'One of your heroes.', picCanvas(heroSprite(hero.id, hero.look ?? DEFAULT_LOOKS[hero.id], hero)),
         `Attack ${attackDice(hero)} · Defend ${defendDice(hero)}<br>Body ${hero.body} of ${hero.maxBody} · Mind ${hero.mind}`);
+    } else if (ally) {
+      show(ally.name, 'A prisoner you rescued. They follow the hero who found them. Keep them safe and get them to the stairs!',
+        picCanvas(monsterSprite(ally.sprite)), `Defend ${ally.defend} · Body ${ally.body}`);
     } else if (f) {
       show(...FURNITURE_INFO[f.kind]);
     } else if (trap) {

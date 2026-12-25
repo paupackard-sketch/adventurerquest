@@ -38,6 +38,7 @@ export const FURNITURE_INFO: Record<FurnitureKind, [string, string]> = {
 export const TRAP_INFO: Record<TrapType, [string, string]> = {
   pit: ['Pit trap', 'A hole in the floor. Falling in costs 1 Body and ends the move. A hero in a pit rolls 1 less die. You can jump over a pit you know about.'],
   spear: ['Spear trap', 'Spears shoot out of the wall. A hero who steps here rolls one combat die and loses 1 Body unless it shows a shield.'],
+  stones: ['Loose rocks', 'Rocks fall here whenever someone walks by: roll a die, and 4, 5 or 6 costs 1 Body (only a 6 with a helmet). Nothing gets blocked.'],
   block: ['Falling stones', 'Stones fall from the ceiling: the hero is pushed back and the square is blocked by rubble for good.'],
 };
 

@@ -239,3 +239,14 @@ That is enough to test whether the turns and dice feel fun before building the r
 - Spell cards with a picture and a plain-words explanation (hover or click).
 - Bot wins out of 30: q1-4 ~30, q5-9 14-27, q10-14 5-16.
 - Next: walking monster animation, phone zoom/pan, bot searches secret doors away from where it stands, our own furniture art.
+
+### 2026-12-25 (evening): quests matched to the originals
+- The 14 quests rebuilt from `docs/classic-match.md`: the originals' goals, twists, monster counts and traps on full
+  26x19 boards, with our own maps and text. Quests 12-14 now follow the Grey King arc.
+- New rules: escorting a rescued prisoner, alarms, heavy chests, bounties and "defeat all", bosses only one artifact
+  can hurt, fire immunity, statues that wake, starting without gear, monsters carrying quest items, loose rocks,
+  Dread and Vanish dark spells, and four artifacts (Twin Wand, Homing Ring, Raiderbane, Echo Ring).
+- Own monster sprites for all kinds and bosses; Examine button (free, any time).
+- Not built yet: quest 10's random doors, quest 5's sliding throne, trapped chests, quest 7's stone potion,
+  quest 12's self-dropping block.
+- Next: the expansion packs, in release order (check what the offline wiki copy and the fan PDFs cover first).

@@ -1,89 +1,82 @@
 {
   "id": "q8",
   "title": "The Ember Witch",
-  "intro": "The journal names Sildra the Ember Witch, who forges fire charms for Morvane's army. Her hall is warm, bright and well guarded. Put out her plans, then leave before the roof starts to smoke.",
-  "goal": "Defeat Sildra the Ember Witch, then reach the stairs.",
+  "intro": "Sildra the Ember Witch works for Morvane. Sildra is setting the farms around Millbrook on fire. Fire spells cannot hurt the witch. Watch out: Sildra can vanish in a puff of smoke.",
+  "goal": "Defeat Sildra the Ember Witch, then return to the stairs.",
   "map": [
-    "########################",
-    "#SS..#,#.....#.........#",
-    "#SS..+,#.....#.........#",
-    "#....#,#.....#.........#",
-    "######,###+#######+#####",
-    "#,,,,,,,,,,,,,,,,,,,,,,#",
-    "######,#######,###+#####",
-    "#....#,#.....#,#.......#",
-    "#....+,+.....+,+.......#",
-    "#....#,#.....#,#.......#",
-    "#....#,#.....#,#########",
-    "######,#######,#.......#",
-    "#....#,#.....#,#.......#",
-    "#....#,#.....#,+.......#",
-    "#....+,+.....+,#.......#",
-    "#....#,#.....#,#.......#",
-    "#....#,#.....#,#......>#",
-    "########################"
+    "##########################",
+    "#.....##....#......#.....#",
+    "#.....##....+......#.....#",
+    "#.....####+#####+###.....#",
+    "#.....=,,,,,,,,,,,,#.....#",
+    "#.....#,,,,,,,,,,,,#.....#",
+    "#.....#,,#+######,,#.....#",
+    "##+####,,#......#,,##+####",
+    "#,,,,,,,,#......#,,,,,,,,#",
+    "#,,,,,,,,#......#,,,,,,,,#",
+    "#####+#,,#......#,,#=###+#",
+    "#.....#,,#......#,,#.....#",
+    "#.....#,,######+#,,#.....#",
+    "#.....#,,,,,,,,,,,,#.....#",
+    "#.....#,,,,,,,,,,,,#.....#",
+    "#.....#######+######.....#",
+    "#SS>>.####.......###.....#",
+    "#SS>>.####.......###.....#",
+    "##########################"
   ],
   "monsters": [
-    { "kind": "darkknight", "x": 10, "y": 2 },
-    { "kind": "raider", "x": 17, "y": 2 },
-    { "kind": "scamp", "x": 20, "y": 2 },
-    { "kind": "brute", "x": 2, "y": 8 },
-    { "kind": "darkknight", "x": 3, "y": 9 },
-    { "kind": "raider", "x": 2, "y": 15 },
-    { "kind": "brute", "x": 10, "y": 9 },
-    { "kind": "darkknight", "x": 11, "y": 8 },
-    { "kind": "scamp", "x": 10, "y": 15 },
-    { "kind": "raider", "x": 18, "y": 8 },
-    { "kind": "darkknight", "x": 20, "y": 8 },
-    { "kind": "brute", "x": 18, "y": 12 },
-    { "kind": "brute", "x": 18, "y": 15 },
-    { "kind": "raider", "x": 14, "y": 11 },
-    {
-      "kind": "darkknight",
-      "x": 20,
-      "y": 13,
-      "name": "Sildra the Ember Witch",
-      "tag": "sildra",
-      "sprite": "sildra",
-      "attack": 2,
-      "defend": 4,
-      "body": 4,
-      "mind": 6,
-      "spells": [
-        "darkbolt",
-        "firestorm",
-        "tempest"
-      ]
-    }
+    {"x":21,"y":2,"kind":"darkknight","name":"Sildra the Ember Witch","tag":"sildra","sprite":"sildra","move":8,"attack":2,"defend":5,"body":3,"mind":7,"immune":"fire","spells":["darkbolt","firestorm","tempest","summon","fear","escape"],"escapeTo":{"x":13,"y":9}},
+    {"kind":"skeleton","x":2,"y":2},
+    {"kind":"skeleton","x":5,"y":6},
+    {"kind":"zombie","x":4,"y":1},
+    {"kind":"skeleton","x":11,"y":1},
+    {"kind":"skeleton","x":8,"y":1},
+    {"kind":"raider","x":16,"y":1},
+    {"kind":"skeleton","x":18,"y":2},
+    {"kind":"raider","x":24,"y":5},
+    {"kind":"raider","x":20,"y":6},
+    {"kind":"skeleton","x":21,"y":15},
+    {"kind":"skeleton","x":24,"y":17},
+    {"kind":"zombie","x":23,"y":11},
+    {"kind":"mummy","x":22,"y":13},
+    {"kind":"skeleton","x":10,"y":16},
+    {"kind":"zombie","x":16,"y":17},
+    {"kind":"raider","x":12,"y":9},
+    {"kind":"skeleton","x":15,"y":7},
+    {"kind":"zombie","x":11,"y":10},
+    {"kind":"mummy","x":13,"y":8},
+    {"kind":"raider","x":23,"y":8},
+    {"kind":"raider","x":2,"y":9},
+    {"kind":"skeleton","x":11,"y":13},
+    {"kind":"skeleton","x":14,"y":5},
+    {"kind":"zombie","x":18,"y":6}
   ],
   "chests": [
-    { "x": 1, "y": 16, "note": "A" }
+    {"x":24,"y":1,"note":"A"}
   ],
   "furniture": [
-    { "x": 20, "y": 11, "kind": "fireplace", "w": 2 },
-    { "x": 16, "y": 16, "kind": "table", "w": 2 },
-    { "x": 8, "y": 1, "kind": "cupboard" },
-    { "x": 8, "y": 12, "kind": "fireplace" },
-    { "x": 21, "y": 7, "kind": "bench", "w": 2 }
+    {"x":20,"y":1,"w":2,"kind":"fireplace"},
+    {"x":1,"y":1,"w":2,"kind":"bench"},
+    {"x":17,"y":1,"w":2,"kind":"bookcase"},
+    {"x":20,"y":17,"w":2,"kind":"tomb"},
+    {"x":10,"y":11,"kind":"altar"}
   ],
   "traps": [
-    { "x": 9, "y": 5, "type": "pit" },
-    { "x": 14, "y": 10, "type": "block" }
+    {"x":8,"y":11,"type":"pit"},
+    {"x":12,"y":4,"type":"pit"},
+    {"x":18,"y":11,"type":"pit"},
+    {"x":13,"y":14,"type":"pit"},
+    {"x":7,"y":6,"type":"spear"},
+    {"x":15,"y":5,"type":"spear"},
+    {"x":17,"y":7,"type":"spear"},
+    {"x":4,"y":8,"type":"spear"},
+    {"x":21,"y":9,"type":"spear"},
+    {"x":15,"y":13,"type":"spear"}
   ],
   "notes": {
-    "A": {
-      "text": "The witch's spare coins: 50 gold.",
-      "gold": 50
-    }
+    "A": {"text":"Sildra's chest holds 150 gold coins and the Twin Wand.","gold":150,"artifact":"twinwand"}
   },
-  "wanderer": "brute",
-  "win": {
-    "defeat": [
-      "sildra"
-    ],
-    "reach": true
-  },
-  "reward": {
-    "gold": 150
-  }
+  "wanderer": "raider",
+  "win": {"defeat":["sildra"],"reach":true},
+  "reward": {"gold":100}
 }

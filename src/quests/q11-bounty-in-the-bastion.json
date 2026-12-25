@@ -1,85 +1,76 @@
 {
   "id": "q11",
   "title": "Bounty in the Bastion",
-  "intro": "Three of Morvane's captains are meeting in the bastion above the pass. The town has put a bounty on all three. Without them the sorcerer's army will not know where to march.",
-  "goal": "Defeat all three Dread Guard captains.",
+  "intro": "Millbrook is tired of the monsters in the old bastion. The mayor will pay gold for every one you beat. Do not leave a single one behind. Some things that look like statues may not be statues.",
+  "goal": "Defeat every monster in the bastion.",
   "map": [
     "##########################",
-    "#SS....#,#......#,#......#",
-    "#SS....+,#......#,+......#",
-    "#......#,+......#,#......#",
-    "#......#,#......#,#......#",
-    "########,########,########",
+    "#..........#,,#.....#....#",
+    "#..........+,,#.....#....#",
+    "#..........#,,#.....#....#",
+    "########=###,,#.....+....#",
+    "#...#......+,,#.....#....#",
+    "#...#......#,,#.....#....#",
+    "#...#......#,,+.....#....#",
+    "##+#######+#,,#########+##",
     "#,,,,,,,,,,,,,,,,,,,,,,,,#",
-    "####+###,###+####,####+###",
-    "#......#,#......#,#......#",
-    "#......#,#......+,#......#",
-    "#......#,#......#,#......#",
-    "########,########,########",
     "#,,,,,,,,,,,,,,,,,,,,,,,,#",
-    "####+###,###+####,####+###",
-    "#......#,#......#,#......#",
-    "#......#,#......#,#......#",
-    "#......#,#......#,#......#",
-    "#......#,#......#,#......#",
+    "###+########,,#######+####",
+    "#.....#....#,,#..........#",
+    "#.....#....+,,#..........#",
+    "#.....#....#,,#..........#",
+    "#.....+....#,,############",
+    "#SS>>.#....#,,#..........#",
+    "#SS>>.#....#,,+..........#",
     "##########################"
   ],
   "monsters": [
-    { "kind": "raider", "x": 11, "y": 2 },
-    { "kind": "raider", "x": 14, "y": 3 },
-    { "kind": "raider", "x": 20, "y": 3 },
-    { "kind": "raider", "x": 3, "y": 9 },
-    { "kind": "raider", "x": 5, "y": 9 },
-    { "kind": "brute", "x": 11, "y": 9 },
-    { "kind": "brute", "x": 14, "y": 9 },
-    { "kind": "raider", "x": 21, "y": 9 },
-    { "kind": "raider", "x": 2, "y": 16 },
-    { "kind": "raider", "x": 5, "y": 15 },
-    { "kind": "raider", "x": 11, "y": 16 },
-    { "kind": "brute", "x": 14, "y": 15 },
-    { "kind": "raider", "x": 21, "y": 16 },
-    { "kind": "raider", "x": 8, "y": 9 },
-    { "kind": "raider", "x": 17, "y": 9 },
-    { "kind": "raider", "x": 14, "y": 12 },
-    { "kind": "raider", "x": 13, "y": 6 },
-    { "kind": "brute", "x": 23, "y": 9 },
-    { "kind": "raider", "x": 17, "y": 16 },
-    { "kind": "darkknight", "x": 22, "y": 2, "name": "Captain Vask", "tag": "captain1", "body": 3 },
-    { "kind": "darkknight", "x": 3, "y": 15, "name": "Captain Orla", "tag": "captain2", "body": 3 },
-    { "kind": "darkknight", "x": 22, "y": 16, "name": "Captain Drum", "tag": "captain3", "body": 4 }
+    {"x":2,"y":6,"kind":"statue","dormant":true},
+    {"kind":"raider","x":5,"y":2},
+    {"kind":"scamp","x":2,"y":1},
+    {"kind":"scamp","x":9,"y":1},
+    {"kind":"raider","x":7,"y":7},
+    {"kind":"scamp","x":5,"y":6},
+    {"kind":"scamp","x":9,"y":17},
+    {"kind":"scamp","x":8,"y":12},
+    {"kind":"darkknight","x":16,"y":2},
+    {"kind":"raider","x":19,"y":7},
+    {"kind":"scamp","x":19,"y":1},
+    {"kind":"darkknight","x":24,"y":3},
+    {"kind":"raider","x":24,"y":14},
+    {"kind":"scamp","x":16,"y":14},
+    {"kind":"brute","x":20,"y":14},
+    {"kind":"darkknight","x":18,"y":13},
+    {"kind":"raider","x":22,"y":17},
+    {"kind":"scamp","x":18,"y":16},
+    {"kind":"raider","x":13,"y":3},
+    {"kind":"brute","x":22,"y":9},
+    {"kind":"darkknight","x":12,"y":11},
+    {"kind":"raider","x":3,"y":10},
+    {"kind":"scamp","x":18,"y":9}
   ],
   "chests": [
-    { "x": 19, "y": 10, "note": "A" }
+    {"x":3,"y":5,"note":"B"},
+    {"x":24,"y":1,"note":"C"}
   ],
   "furniture": [
-    { "x": 19, "y": 8, "kind": "rack", "w": 2 },
-    { "x": 24, "y": 8, "kind": "rack", "h": 2 },
-    { "x": 11, "y": 1, "kind": "table", "w": 2 },
-    { "x": 2, "y": 17, "kind": "table", "w": 2 },
-    { "x": 23, "y": 14, "kind": "table", "w": 2 },
-    { "x": 12, "y": 17, "kind": "fireplace", "w": 2 }
+    {"x":1,"y":3,"w":2,"kind":"rack","note":"A"},
+    {"x":15,"y":1,"w":2,"kind":"table"},
+    {"x":15,"y":12,"w":2,"kind":"bench"},
+    {"x":23,"y":17,"w":2,"kind":"fireplace"}
   ],
   "traps": [
-    { "x": 8, "y": 4, "type": "spear" },
-    { "x": 17, "y": 11, "type": "spear" },
-    { "x": 12, "y": 12, "type": "pit" }
+    {"x":12,"y":6,"type":"pit"},
+    {"x":19,"y":10,"type":"pit"},
+    {"x":6,"y":9,"type":"pit"},
+    {"x":13,"y":15,"type":"pit"}
   ],
   "notes": {
-    "A": {
-      "text": "In the armoury chest lies a shining light coat of armour: the Wardplate.",
-      "artifact": "wardplate"
-    }
+    "A": {"text":"An old shield with a big dent. It is too broken to use."},
+    "B": {"text":"The chest beside the statue is full of old buttons. No treasure here."},
+    "C": {"text":"You find the Raiderbane, a blade that raiders fear.","artifact":"raiderbane"}
   },
   "wanderer": "brute",
-  "win": {
-    "defeat": [
-      "captain1",
-      "captain2",
-      "captain3"
-    ],
-    "reach": false
-  },
-  "reward": {
-    "gold": 200
-  }
+  "win": {"defeatAll":true,"reach":false},
+  "bounty": {"scamp":10,"raider":20,"brute":30,"darkknight":50}
 }

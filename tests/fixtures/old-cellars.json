@@ -1,0 +1,69 @@
+{
+  "id": "q1",
+  "title": "The Old Cellars",
+  "intro": "Raiders have moved into the old cellars under the mill. Find the way down to the stairs at the far end. Stay together: this first trip is about learning to fight as a team. There are no traps or hidden doors here.",
+  "goal": "Reach the stairs.",
+  "map": [
+    "######################",
+    "#SS..#,,,,,,,,#......#",
+    "#SS..+,######,+......#",
+    "#....#,######,#......#",
+    "#....#,######,#......#",
+    "##+###,######,###+####",
+    "#,,,,,,,,,,,,,,,,,,,,#",
+    "#,###+#########+####,#",
+    "#,#......#.........#,#",
+    "#,#......#....>....#,#",
+    "#,#......#.........#,#",
+    "#,##################,#",
+    "#,,,,,,,,,,,,,,,,,,,,#",
+    "######################"
+  ],
+  "monsters": [
+    {
+      "kind": "raider",
+      "x": 16,
+      "y": 3
+    },
+    {
+      "kind": "scamp",
+      "x": 4,
+      "y": 9
+    },
+    {
+      "kind": "scamp",
+      "x": 6,
+      "y": 8
+    },
+    {
+      "kind": "skeleton",
+      "x": 12,
+      "y": 9
+    },
+    {
+      "kind": "raider",
+      "x": 16,
+      "y": 10
+    }
+  ],
+  "chests": [
+    {
+      "x": 20,
+      "y": 1,
+      "note": "A"
+    }
+  ],
+  "notes": {
+    "A": {
+      "gold": 40,
+      "text": "The chest holds the raiders' takings: 40 gold coins."
+    }
+  },
+  "wanderer": "scamp",
+  "win": {
+    "reach": true
+  },
+  "reward": {
+    "gold": 50
+  }
+}

@@ -1,82 +1,75 @@
 {
   "id": "q6",
   "title": "Breakout",
-  "intro": "The stone's whispers were a trap, and the heroes wake up locked in Morvane's cell block. The bars will not move, but one stretch of wall sounds hollow. Slip out, get past the patrols and reach the stairs.",
-  "goal": "Find a way out of the cells and reach the stairs.",
+  "intro": "Oh no! You were caught, and you wake up in a cell. Your weapons and packs are gone. Grubbin, the son of Chief Grubb, is very angry with you. Find your gear and get out!",
+  "goal": "Get your gear back and escape up the stairs.",
   "map": [
     "##########################",
-    "#SS..#,#.......#,#....#,##",
-    "#SS..=,#.......#,#....#,##",
-    "#....#,+.......+,+....+,##",
-    "#....#,#.......#,#....#,##",
-    "######,#.......#,#....#,##",
-    "######,#########,######,##",
-    "######,,,,,,,,,,,,,,,,,,##",
-    "######,###+#######+####,##",
-    "#....#,#......##......#,##",
-    "#....#,#......##......#,##",
-    "#....+,#......##......+,##",
-    "#....#,#......##......#,##",
-    "#....#,###+############,##",
-    "#>...#,,,,,,,,,,,,,,,,,,##",
+    "###........#......#....SS#",
+    "###........#......#....SS#",
+    "###........#......+......#",
+    "###........#......#......#",
+    "#########+#####+######+###",
+    "#.....##,,,,,,,,,,,,,,,,,#",
+    "#.....##,,,,,,,,,,,,,,,,,#",
+    "#.....##+############+####",
+    "#.....#.........##.......#",
+    "#.....#.........##.......#",
+    "###+#####+#####+##.......#",
+    "#,,,,,,,,,#####..#.......#",
+    "#,,,,,,,,,#####..#####+###",
+    "####+####+#####..##......#",
+    "#......#......#..##......#",
+    "#>>....#......#..##......#",
+    "#>>....#......#..##......#",
     "##########################"
   ],
   "monsters": [
-    { "kind": "darkknight", "x": 12, "y": 7 },
-    { "kind": "darkknight", "x": 12, "y": 3 },
-    { "kind": "scamp", "x": 11, "y": 2 },
-    { "kind": "brute", "x": 13, "y": 4 },
-    { "kind": "darkknight", "x": 19, "y": 4 },
-    { "kind": "scamp", "x": 16, "y": 2 },
-    { "kind": "raider", "x": 19, "y": 7 },
-    { "kind": "darkknight", "x": 23, "y": 5 },
-    { "kind": "darkknight", "x": 19, "y": 10 },
-    { "kind": "raider", "x": 20, "y": 12 },
-    { "kind": "darkknight", "x": 23, "y": 13 },
-    { "kind": "darkknight", "x": 16, "y": 14 },
-    { "kind": "scamp", "x": 11, "y": 10 },
-    { "kind": "brute", "x": 10, "y": 11 },
-    { "kind": "darkknight", "x": 6, "y": 12 },
-    { "kind": "scamp", "x": 3, "y": 10 },
-    { "kind": "raider", "x": 2, "y": 13 },
-    { "kind": "darkknight", "x": 12, "y": 14 }
+    {"x":8,"y":10,"kind":"raider","name":"Grubbin","tag":"grubbin","sprite":"grubb","move":8,"attack":4,"defend":4,"body":3,"mind":3,"spells":["dreamdust","tempest","fear"]},
+    {"kind":"scamp","x":13,"y":2},
+    {"kind":"raider","x":5,"y":4},
+    {"kind":"scamp","x":7,"y":1},
+    {"kind":"scamp","x":3,"y":2},
+    {"kind":"raider","x":1,"y":8},
+    {"kind":"raider","x":4,"y":6},
+    {"kind":"scamp","x":5,"y":9},
+    {"kind":"raider","x":6,"y":17},
+    {"kind":"scamp","x":1,"y":15},
+    {"kind":"raider","x":13,"y":17},
+    {"kind":"scamp","x":11,"y":15},
+    {"kind":"raider","x":12,"y":9},
+    {"kind":"raider","x":14,"y":10},
+    {"kind":"brute","x":13,"y":9},
+    {"kind":"scamp","x":10,"y":9},
+    {"kind":"scamp","x":11,"y":10},
+    {"kind":"scamp","x":16,"y":14},
+    {"kind":"brute","x":15,"y":16},
+    {"kind":"raider","x":24,"y":11},
+    {"kind":"scamp","x":19,"y":10},
+    {"kind":"raider","x":21,"y":17},
+    {"kind":"scamp","x":24,"y":16},
+    {"kind":"raider","x":14,"y":6},
+    {"kind":"raider","x":5,"y":13},
+    {"kind":"brute","x":3,"y":13}
   ],
-  "chests": [
-    { "x": 18, "y": 1, "note": "A" },
-    { "x": 19, "y": 1, "note": "B" },
-    { "x": 20, "y": 1, "note": "C" }
-  ],
+  "chests": [],
   "furniture": [
-    { "x": 1, "y": 4, "kind": "bench", "w": 2 },
-    { "x": 10, "y": 3, "kind": "table", "w": 2 },
-    { "x": 8, "y": 1, "kind": "rack", "h": 2 },
-    { "x": 17, "y": 10, "kind": "table", "w": 2, "h": 2 },
-    { "x": 8, "y": 12, "kind": "well" }
+    {"x":12,"y":1,"w":2,"kind":"cupboard","note":"G"},
+    {"x":3,"y":1,"w":2,"kind":"rack"},
+    {"x":1,"y":6,"h":2,"kind":"table"},
+    {"x":7,"y":10,"kind":"throne"},
+    {"x":18,"y":9,"w":2,"kind":"fireplace"},
+    {"x":19,"y":17,"w":2,"kind":"bench"}
   ],
   "traps": [
-    { "x": 20, "y": 7, "type": "spear" },
-    { "x": 20, "y": 14, "type": "pit" },
-    { "x": 9, "y": 14, "type": "spear" }
+    {"x":8,"y":12,"type":"pit"},
+    {"x":21,"y":7,"type":"pit"},
+    {"x":4,"y":12,"type":"pit"}
   ],
   "notes": {
-    "A": {
-      "text": "The guards' medicine chest: a Healing Draught.",
-      "potion": "healing"
-    },
-    "B": {
-      "text": "Another Healing Draught, wrapped in a sock.",
-      "potion": "healing"
-    },
-    "C": {
-      "text": "A flask of Bull Tonic.",
-      "potion": "strength"
-    }
+    "G": {"text":"Your gear! Every hero in this room takes their things back.","gear":true}
   },
-  "wanderer": "raider",
-  "win": {
-    "reach": true
-  },
-  "reward": {
-    "gold": 100
-  }
+  "wanderer": "brute",
+  "noGear": true,
+  "win": {"reach":true}
 }

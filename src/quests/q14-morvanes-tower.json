@@ -1,105 +1,73 @@
 {
   "id": "q14",
-  "title": "Morvane's Tower",
-  "intro": "The hills are quiet and only the grey tower is left. Morvane waits on the top floor among Dread Guards and stone watchers. Hesper says: you are ready. Stand together and end this.",
-  "goal": "Defeat Morvane the Grey Sorcerer.",
+  "title": "Return to the Barrow",
+  "intro": "You have the Sunblade, and now you go back to the barrow. The Grey King is awake and stronger than before. Only the Sunblade can harm this king, so protect the hero who holds it. Old Hesper and all of Millbrook are counting on you.",
+  "goal": "Defeat the Grey King.",
   "map": [
     "##########################",
-    "#SS..#,#.......#,#.......#",
-    "#SS..+,+.......#,+.......#",
-    "#....#,#.......+,#.......#",
-    "###+##,#.......#,#.......#",
-    "#,,,,,,#########,#########",
-    "###+##,,,,,,,,,,,,,,######",
-    "#....#,#####+######,#....#",
-    "#....#,##.........#,#....#",
-    "#....#,##.........#,+....#",
-    "#....#,##.........#,#....#",
-    "#....#,##.........#,#....#",
-    "######,######+#####,######",
-    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
-    "####+########+########+###",
-    "#.......###......###.....#",
-    "#.......###......###.....#",
-    "#.......###......###.....#",
+    "#....#..............#....#",
+    "#....#..............#....#",
+    "#....#..............#....#",
+    "#....+..............+....#",
+    "#....#..............#....#",
+    "#....#..............#....#",
+    "######..............######",
+    "#....#..............#....#",
+    "#....+..............+....#",
+    "#....########+#######....#",
+    "#....#,,+........#,,#....#",
+    "#....#,,#........#,,#....#",
+    "###+##,,#........#,,###=##",
+    "#....#,,#........#,,#....#",
+    "#....#,,#........#,,#....#",
+    "#....+,,#SS>>....#,,+....#",
+    "#....#,,#SS>>....+,,#....#",
     "##########################"
   ],
   "monsters": [
-    { "kind": "raider", "x": 9, "y": 2 },
-    { "kind": "raider", "x": 13, "y": 3 },
-    { "kind": "brute", "x": 19, "y": 3 },
-    { "kind": "statue", "x": 23, "y": 2 },
-    { "kind": "brute", "x": 2, "y": 8 },
-    { "kind": "raider", "x": 4, "y": 10 },
-    { "kind": "raider", "x": 21, "y": 9 },
-    { "kind": "raider", "x": 23, "y": 11 },
-    { "kind": "raider", "x": 2, "y": 16 },
-    { "kind": "brute", "x": 6, "y": 16 },
-    { "kind": "raider", "x": 12, "y": 16 },
-    { "kind": "statue", "x": 15, "y": 16 },
-    { "kind": "darkknight", "x": 21, "y": 16 },
-    { "kind": "raider", "x": 23, "y": 17 },
-    { "kind": "raider", "x": 6, "y": 9 },
-    { "kind": "raider", "x": 12, "y": 6 },
-    { "kind": "brute", "x": 16, "y": 4 },
-    { "kind": "raider", "x": 19, "y": 10 },
-    { "kind": "raider", "x": 9, "y": 13 },
-    { "kind": "darkknight", "x": 17, "y": 13 },
-    { "kind": "statue", "x": 10, "y": 9 },
-    { "kind": "statue", "x": 16, "y": 9 },
-    { "kind": "raider", "x": 23, "y": 8 },
-    {
-      "kind": "darkknight",
-      "x": 13,
-      "y": 10,
-      "name": "Morvane the Grey Sorcerer",
-      "tag": "morvane",
-      "sprite": "morvane",
-      "attack": 3,
-      "defend": 5,
-      "body": 6,
-      "mind": 7,
-      "spells": [
-        "darkbolt",
-        "summon",
-        "dreamdust",
-        "firestorm",
-        "tempest"
-      ]
-    }
+    {"x":19,"y":2,"kind":"mummy","name":"The Grey King","tag":"greyking","sprite":"greyking","move":10,"attack":5,"defend":6,"body":4,"mind":6,"onlyHurtBy":"sunblade","spells":["summon","fear","darkbolt","tempest"]},
+    {"kind":"skeleton","x":13,"y":2},
+    {"kind":"skeleton","x":15,"y":7},
+    {"kind":"skeleton","x":7,"y":1},
+    {"kind":"skeleton","x":10,"y":5},
+    {"kind":"skeleton","x":7,"y":7},
+    {"kind":"skeleton","x":16,"y":1},
+    {"kind":"skeleton","x":11,"y":9},
+    {"kind":"skeleton","x":18,"y":6},
+    {"kind":"mummy","x":14,"y":4},
+    {"kind":"mummy","x":9,"y":3},
+    {"kind":"mummy","x":10,"y":1},
+    {"kind":"zombie","x":12,"y":7},
+    {"kind":"zombie","x":16,"y":5},
+    {"kind":"skeleton","x":24,"y":5},
+    {"kind":"mummy","x":23,"y":2},
+    {"kind":"skeleton","x":1,"y":8},
+    {"kind":"skeleton","x":1,"y":17},
+    {"kind":"skeleton","x":22,"y":11},
+    {"kind":"zombie","x":24,"y":10},
+    {"kind":"zombie","x":24,"y":16},
+    {"kind":"skeleton","x":6,"y":15},
+    {"kind":"zombie","x":19,"y":14}
   ],
   "chests": [
-    { "x": 24, "y": 4, "note": "A" }
+    {"x":24,"y":6,"note":"C"}
   ],
   "furniture": [
-    { "x": 11, "y": 11, "kind": "throne" },
-    { "x": 9, "y": 8, "kind": "statue" },
-    { "x": 17, "y": 8, "kind": "statue" },
-    { "x": 9, "y": 1, "kind": "bookcase", "w": 2 },
-    { "x": 2, "y": 11, "kind": "table", "w": 2 },
-    { "x": 13, "y": 17, "kind": "fireplace", "w": 2 },
-    { "x": 24, "y": 15, "kind": "rack", "h": 2 }
+    {"x":14,"y":1,"w":2,"kind":"tomb","note":"A"},
+    {"x":19,"y":1,"kind":"throne"},
+    {"x":1,"y":6,"w":2,"kind":"tomb"},
+    {"x":23,"y":8,"w":2,"kind":"tomb"},
+    {"x":15,"y":11,"w":2,"kind":"altar"}
   ],
   "traps": [
-    { "x": 11, "y": 6, "type": "spear" },
-    { "x": 19, "y": 12, "type": "pit" },
-    { "x": 6, "y": 11, "type": "spear" },
-    { "x": 6, "y": 10, "type": "block" }
+    {"x":7,"y":5,"type":"pit"},
+    {"x":18,"y":9,"type":"pit"}
   ],
   "notes": {
-    "A": {
-      "text": "Morvane's war chest: 100 gold coins.",
-      "gold": 100
-    }
+    "A": {"text":"The great tomb is empty. Its owner is up and about!"},
+    "C": {"text":"You find the Echo Ring. It lets a spell come back.","artifact":"echoring"}
   },
-  "wanderer": "darkknight",
-  "win": {
-    "defeat": [
-      "morvane"
-    ],
-    "reach": false
-  },
-  "reward": {
-    "gold": 300
-  }
+  "wanderer": "mummy",
+  "win": {"defeat":["greyking"],"reach":false},
+  "reward": {"text":"The Grey King is gone and the dark lifts. You are now the Champions of Millbrook!"}
 }

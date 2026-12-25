@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { QUESTS } from '../src/quests';
+import oldCellars from './fixtures/old-cellars.json';
 import {
-  attack, attackTargets, canSearchTreasure, castSpell, defendDice, disarm, disarmTargets, endTurn, findRooms, freshTurn, idx,
+  attack, attackTargets, canSearchTreasure, castSpell, defaultSpells, defendDice, disarm, disarmTargets, endTurn, findRooms, freshTurn, idx,
   isRevealed, loadText, moveTo, newGame, reachable, roomOf, rollMove, saveText, searchSecretDoors, searchTraps,
-  searchTreasure, spellTargets, updateSight, type Quest,
+  searchTreasure, spellTargets, startingKits, updateSight, type Quest,
 } from '../src/engine/game';
 import { MONSTERS, faceOf } from '../src/engine/data';
 import { MONSTER_ART } from '../src/ui/monsterArt';
 import { buy, finishQuest, newCampaign, whyNot } from '../src/engine/campaign';
 import { playWholeGame } from '../src/engine/bot';
 
-const quest = QUESTS[0];
+// a fixed small map for the rule tests (the first version of quest 1)
+const quest = oldCellars as unknown as Quest;
 
 /** A tiny test map: one room with a secret door to a second room. */
 const tiny: Quest = {
@@ -55,7 +57,7 @@ describe('every quest', () => {
       for (const t of q.traps ?? []) expect(floor(t.x, t.y), `trap at ${t.x},${t.y}`).toBe(true);
       for (const n of [...q.chests, ...(q.furniture ?? [])]) if (n.note) expect(q.notes[n.note], `note ${n.note}`).toBeTruthy();
       for (const tag of q.win?.defeat ?? []) expect(q.monsters.some((m) => m.tag === tag), `tag ${tag}`).toBe(true);
-      if (q.win?.find) expect(Object.values(q.notes).some((n) => n.item), 'an item note').toBe(true);
+      if (q.win?.find) expect((Object.values(q.notes).some((n) => n.item) || q.monsters.some((m) => m.carries)), 'an item note').toBe(true);
       if (q.win?.reach !== false) expect(q.map.join('')).toContain('>');
       // no two things on one square
       const used = new Set<string>();
@@ -249,17 +251,30 @@ describe('whole games', () => {
     expect(saveText(loadText(saveText(s))!)).toBe(saveText(s));
   });
 
-  for (const q of QUESTS) {
+  /** Starting kits plus the artifacts the earlier quests hand out, as a real campaign would have them. */
+  const kitsBefore = (i: number) => {
+    const kits = startingKits(defaultSpells().wren, defaultSpells().ossian);
+    for (const earlier of QUESTS.slice(0, i)) {
+      for (const n of Object.values(earlier.notes)) {
+        if (!n.artifact) continue;
+        const wizardThing = n.artifact === 'starcloak' || n.artifact === 'sparkstaff';
+        kits[wizardThing ? 3 : 0].artifacts.push(n.artifact);
+      }
+    }
+    return kits;
+  };
+
+  QUESTS.forEach((q, qi) => {
     it(`${q.id} ${q.title}: the bot can win it, and every game ends`, () => {
       let won = 0;
       const games = 30;
       for (let seed = 1; seed <= games; seed++) {
-        const s = playWholeGame(newGame(q, seed));
+        const s = playWholeGame(newGame(q, seed, kitsBefore(qi)));
         expect(s.result, `seed ${seed} still going after 250 rounds`).not.toBe('playing');
         if (s.result === 'won') won++;
       }
       console.log(`bot won ${won} of ${games}: ${q.id} ${q.title}`);
       expect(won).toBeGreaterThan(0);
     });
-  }
+  });
 });

@@ -1,96 +1,75 @@
 {
   "id": "q13",
   "title": "The Sunblade",
-  "intro": "The journal spoke of a blade of sunlight, and the lantern shows where it lies: in the Warden's vault. The Barrow Warden has guarded it for three hundred years and will not hand it over. Traps are everywhere, so tread lightly.",
-  "goal": "Defeat the Barrow Warden, find the Sunblade, then reach the stairs.",
+  "intro": "Old Hesper says only one thing can harm the Grey King: the Sunblade. It rests in a ruined temple in the hills. The roof is falling apart, so watch for loose rocks. Bring the blade home.",
+  "goal": "Find the Sunblade, then return to the stairs.",
   "map": [
     "##########################",
-    "#SS...#,#.......#,#......#",
-    "#SS...+,#.......#,+......#",
-    "#.....#,#.......#,#......#",
-    "#.....#,#.......#,#......#",
-    "#######,####+####,########",
     "#,,,,,,,,,,,,,,,,,,,,,,,,#",
-    "###+###,####+####,####+###",
-    "#.....#,#.......#,#......#",
-    "#.....#,#.......#,#......#",
-    "#.....#,#.......#,#......#",
-    "#.....#,#.......#,=......#",
-    "#.....#,#.......#,#......#",
-    "#######,#########,########",
     "#,,,,,,,,,,,,,,,,,,,,,,,,#",
-    "###+###,####+####,####+###",
-    "#.....#,#.......#,#......#",
-    "#>....#,#.......#,#......#",
+    "#####,,############,,#####",
+    "#SS.#,,+.....#....#,,+...#",
+    "#SS.+,,#.....#....+,,#...#",
+    "#>>.#,,#..#..#.#..#,,#...#",
+    "#>>.#,,#.....+....#,,#####",
+    "#...#,,#.....#....#,,#...#",
+    "#####,,#.....#....#,,+...#",
+    "#...#,,############,,#...#",
+    "#...#,,+..........#,,#####",
+    "#...#,,#..#....#..#,,#...#",
+    "#...#,,#..........#,,#...#",
+    "#...+,,#..........#,,#...#",
+    "#####,,##########+#,,#+###",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
     "##########################"
   ],
   "monsters": [
-    { "kind": "skeleton", "x": 10, "y": 3 },
-    { "kind": "zombie", "x": 14, "y": 3 },
-    { "kind": "skeleton", "x": 20, "y": 3 },
-    { "kind": "zombie", "x": 23, "y": 2 },
-    { "kind": "skeleton", "x": 2, "y": 10 },
-    { "kind": "zombie", "x": 4, "y": 11 },
-    { "kind": "skeleton", "x": 11, "y": 10 },
-    { "kind": "mummy", "x": 14, "y": 11 },
-    { "kind": "skeleton", "x": 4, "y": 17 },
-    { "kind": "zombie", "x": 11, "y": 16 },
-    { "kind": "skeleton", "x": 14, "y": 17 },
-    { "kind": "mummy", "x": 20, "y": 16 },
-    { "kind": "skeleton", "x": 23, "y": 17 },
-    { "kind": "zombie", "x": 12, "y": 10 },
-    { "kind": "skeleton", "x": 13, "y": 6 },
-    { "kind": "zombie", "x": 21, "y": 6 },
-    { "kind": "skeleton", "x": 17, "y": 4 },
-    { "kind": "zombie", "x": 12, "y": 16 },
-    { "kind": "skeleton", "x": 24, "y": 14 },
-    { "kind": "mummy", "x": 22, "y": 11, "name": "The Barrow Warden", "tag": "warden", "sprite": "warden", "attack": 4, "defend": 5, "body": 4 }
+    {"kind":"skeleton","x":1,"y":12},
+    {"kind":"raider","x":24,"y":5},
+    {"kind":"scamp","x":23,"y":6},
+    {"kind":"raider","x":24,"y":10},
+    {"kind":"raider","x":22,"y":12},
+    {"kind":"skeleton","x":10,"y":9},
+    {"kind":"raider","x":16,"y":9},
+    {"kind":"scamp","x":15,"y":4},
+    {"kind":"mummy","x":14,"y":13},
+    {"kind":"darkknight","x":8,"y":14},
+    {"kind":"darkknight","x":12,"y":11},
+    {"kind":"brute","x":11,"y":14},
+    {"kind":"brute","x":16,"y":12},
+    {"kind":"brute","x":13,"y":12},
+    {"kind":"raider","x":10,"y":13},
+    {"kind":"raider","x":13,"y":14},
+    {"kind":"skeleton","x":12,"y":13},
+    {"kind":"skeleton","x":16,"y":11},
+    {"kind":"scamp","x":11,"y":12},
+    {"kind":"raider","x":13,"y":1}
   ],
   "chests": [
-    { "x": 24, "y": 1, "note": "B" }
+    {"x":24,"y":12,"note":"B"}
   ],
   "furniture": [
-    { "x": 24, "y": 10, "kind": "altar", "note": "A" },
-    { "x": 11, "y": 1, "kind": "tomb", "w": 2 },
-    { "x": 19, "y": 12, "kind": "tomb", "w": 2 },
-    { "x": 19, "y": 9, "kind": "statue" },
-    { "x": 1, "y": 9, "kind": "tomb", "w": 2 },
-    { "x": 10, "y": 12, "kind": "statue" },
-    { "x": 15, "y": 12, "kind": "statue" }
+    {"x":14,"y":11,"w":2,"kind":"altar","note":"S"},
+    {"x":14,"y":4,"kind":"statue"},
+    {"x":11,"y":4,"w":2,"kind":"bench"},
+    {"x":24,"y":6,"kind":"well"},
+    {"x":1,"y":10,"w":2,"kind":"tomb"}
   ],
   "traps": [
-    { "x": 5, "y": 6, "type": "spear" },
-    { "x": 9, "y": 6, "type": "pit" },
-    { "x": 7, "y": 11, "type": "spear" },
-    { "x": 15, "y": 6, "type": "block" },
-    { "x": 17, "y": 9, "type": "spear" },
-    { "x": 20, "y": 6, "type": "pit" },
-    { "x": 5, "y": 14, "type": "spear" },
-    { "x": 15, "y": 14, "type": "pit" },
-    { "x": 20, "y": 14, "type": "spear" },
-    { "x": 12, "y": 12, "type": "spear" },
-    { "x": 20, "y": 10, "type": "pit" }
+    {"x":19,"y":7,"type":"stones"},
+    {"x":20,"y":11,"type":"stones"},
+    {"x":11,"y":1,"type":"stones"},
+    {"x":14,"y":16,"type":"stones"},
+    {"x":5,"y":9,"type":"stones"},
+    {"x":6,"y":13,"type":"stones"},
+    {"x":16,"y":2,"type":"spear"},
+    {"x":9,"y":17,"type":"spear"}
   ],
   "notes": {
-    "A": {
-      "text": "On the altar lies a sword that shines like morning: the Sunblade!",
-      "artifact": "sunblade",
-      "item": "the Sunblade"
-    },
-    "B": {
-      "text": "A dusty offering bowl with 50 gold coins.",
-      "gold": 50
-    }
+    "S": {"text":"The Sunblade! Its edge glows like the morning.","item":"the Sunblade","artifact":"sunblade"},
+    "B": {"text":"The temple chest holds 200 gold coins.","gold":200}
   },
-  "wanderer": "mummy",
-  "win": {
-    "defeat": [
-      "warden"
-    ],
-    "find": "the Sunblade",
-    "reach": true
-  },
-  "reward": {
-    "gold": 150
-  }
+  "wanderer": "darkknight",
+  "win": {"find":"the Sunblade","reach":true}
 }

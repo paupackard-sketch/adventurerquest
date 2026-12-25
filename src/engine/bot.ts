@@ -1,6 +1,6 @@
 // A plain bot that plays the heroes: used by tests and balance runs, and later by the bot panel.
 import {
-  activeHero, attack, attackTargets, canSearch, canSearchTreasure, castSpell, cellAt, drinkPotion, endTurn, goalsLeft,
+  activeHero, attack, attackTargets, canHurt, canSearch, canSearchTreasure, castSpell, cellAt, drinkPotion, endTurn, goalsLeft,
   idx, inside, isActiveMonster, isRevealed, lineOfSight, moveTo, reachable, roomOf, rollMove, searchSecretDoors,
   searchTreasure, spellTargets, standable, type GameState, type Pos,
 } from './game';
@@ -28,10 +28,10 @@ function distances(s: GameState, p: Pos): Map<number, number> {
 const searchedByAnyone = (s: GameState, room: number) => s.heroes.some((h) => h.searchedRooms.includes(room));
 
 function goals(s: GameState): Pos[] {
-  const seen = s.monsters.filter((m) => isActiveMonster(s, m));
+  const seen = s.monsters.filter((m) => isActiveMonster(s, m) && canHurt(m, activeHero(s)));
   if (seen.length) return seen.flatMap((m) => DIRS.map((d) => ({ x: m.x + d.x, y: m.y + d.y })));
   const list: Pos[] = [];
-  if (!goalsLeft(s).length) {
+  if (goalsLeft(s).every((g) => g.startsWith('bring '))) { // done, or only the prisoner left to lead out
     s.cells.forEach((row, y) => [...row].forEach((c, x) => c === '>' && list.push({ x, y })));
     if (s.quest.win?.reach !== false && list.length) return list;
   }
@@ -93,10 +93,10 @@ export function playHeroTurn(s: GameState): void {
   const heal = h.potions.indexOf('healing');
   if (h.body <= 2 && heal >= 0) drinkPotion(s, heal);
   const tryAttack = () => {
-    let t = attackTargets(s);
+    let t = attackTargets(s).filter((m) => canHurt(m, activeHero(s)));
     while (t.length) {
       attack(s, t.sort((a, b) => a.body - b.body)[0].id);
-      t = attackTargets(s);
+      t = attackTargets(s).filter((m) => canHurt(m, activeHero(s)));
     }
   };
   tryAttack();
@@ -108,7 +108,7 @@ export function playHeroTurn(s: GameState): void {
     for (let hop = 0; hop < 4 && !s.turn.moved && s.result === 'playing'; hop++) {
       const to = bestMove(s);
       if (!to || !moveTo(s, to.x, to.y)) break;
-      if (attackTargets(s).length) break;
+      if (attackTargets(s).some((m) => canHurt(m, activeHero(s)))) break;
     }
   }
   if (s.result !== 'playing') return;
