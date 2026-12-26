@@ -72,7 +72,7 @@
     "B": {"text": "Under the table lies a glowing fire opal, worth 100 gold coins.", "gold": 100},
     "C": {"text": "In the chest is an Ember Ring. It can shoot fire, just once.", "artifact": "firering"},
     "E": {"text": "Inside the chest lies a flat carved stone: the first piece of Nim's map!", "item": "the first map piece"},
-    "F": {"text": "A hidden dwarf hoard: 300 gold coins!", "gold": 300}
+    "F": {"text": "A hidden dwarf hoard: 300 gold coins!", "gold": 300, "shared": true}
   },
   "wanderer": "brute",
   "win": {"find": "the first map piece", "exit": true, "reach": false},

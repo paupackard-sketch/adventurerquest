@@ -35,6 +35,14 @@ describe('second quest book rules', () => {
     at(s, 9, 1);
     expect(s.result).toBe('playing');
     walk(s, 11, 1);
+    expect(s.result).toBe('playing'); // the others are still inside
+    endTurn(s);
+    expect(s.heroes[0].escaped).toBe(true);
+    for (let i = 1; i < 4; i++) {
+      at(s, 10, 1, i);
+      walk(s, 11, 1);
+      if (i < 3) endTurn(s);
+    }
     expect(s.result).toBe('won');
   });
 

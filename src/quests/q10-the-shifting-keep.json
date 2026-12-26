@@ -5,63 +5,193 @@
   "goal": "Defeat every monster in the keep.",
   "map": [
     "##########################",
-    "#.......#........+.......#",
     "#.......#........#.......#",
-    "####+######+#+#######+####",
-    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
-    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
-    "#++##,,#+######+###,,#=###",
-    "#...#,,#..........#,,#...#",
-    "#...#,,#..........#,,#...#",
-    "#...#,,#..........#,,+...#",
-    "#...#,,#..........#,,#...#",
-    "#...#,,#..........#,,#...#",
-    "###=#,,##########=#,,###+#",
-    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
-    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
-    "####+######+#+#######+#+##",
+    "#.......#........#.......#",
+    "####+########+######+#####",
+    "##########################",
+    "##########################",
+    "#+######+#################",
+    "#...####..........####...#",
+    "#...####..........####...#",
+    "#...####..........####...#",
+    "#...####..........####...#",
+    "#...####..........####...#",
+    "########################+#",
+    "##########################",
+    "##########################",
+    "####+########+#######+####",
     "#SS>>...#........#.......#",
-    "#SS>>...#........=.......#",
+    "#SS>>...#........#.......#",
     "##########################"
   ],
   "monsters": [
-    {"kind":"skeleton","x":16,"y":2},
-    {"kind":"darkknight","x":23,"y":1},
-    {"kind":"darkknight","x":19,"y":1},
-    {"kind":"scamp","x":1,"y":9},
-    {"kind":"darkknight","x":13,"y":9},
-    {"kind":"raider","x":8,"y":11},
-    {"kind":"raider","x":16,"y":7},
-    {"kind":"raider","x":10,"y":10},
-    {"kind":"mummy","x":11,"y":7},
-    {"kind":"mummy","x":12,"y":10},
-    {"kind":"skeleton","x":14,"y":11},
-    {"kind":"skeleton","x":11,"y":9},
-    {"kind":"scamp","x":14,"y":8},
-    {"kind":"scamp","x":15,"y":9},
-    {"kind":"skeleton","x":23,"y":9},
-    {"kind":"zombie","x":9,"y":16},
-    {"kind":"zombie","x":16,"y":16},
-    {"kind":"raider","x":24,"y":16},
-    {"kind":"scamp","x":20,"y":17},
-    {"kind":"raider","x":22,"y":4}
+    {
+      "kind": "skeleton",
+      "x": 16,
+      "y": 2
+    },
+    {
+      "kind": "darkknight",
+      "x": 23,
+      "y": 1
+    },
+    {
+      "kind": "darkknight",
+      "x": 19,
+      "y": 1
+    },
+    {
+      "kind": "scamp",
+      "x": 1,
+      "y": 9
+    },
+    {
+      "kind": "darkknight",
+      "x": 13,
+      "y": 9
+    },
+    {
+      "kind": "raider",
+      "x": 8,
+      "y": 11
+    },
+    {
+      "kind": "raider",
+      "x": 16,
+      "y": 7
+    },
+    {
+      "kind": "raider",
+      "x": 10,
+      "y": 10
+    },
+    {
+      "kind": "mummy",
+      "x": 11,
+      "y": 7
+    },
+    {
+      "kind": "mummy",
+      "x": 12,
+      "y": 10
+    },
+    {
+      "kind": "skeleton",
+      "x": 14,
+      "y": 11
+    },
+    {
+      "kind": "skeleton",
+      "x": 11,
+      "y": 9
+    },
+    {
+      "kind": "scamp",
+      "x": 14,
+      "y": 8
+    },
+    {
+      "kind": "scamp",
+      "x": 15,
+      "y": 9
+    },
+    {
+      "kind": "skeleton",
+      "x": 23,
+      "y": 9
+    },
+    {
+      "kind": "zombie",
+      "x": 9,
+      "y": 16
+    },
+    {
+      "kind": "zombie",
+      "x": 16,
+      "y": 16
+    },
+    {
+      "kind": "raider",
+      "x": 24,
+      "y": 16
+    },
+    {
+      "kind": "scamp",
+      "x": 20,
+      "y": 17
+    },
+    {
+      "kind": "raider",
+      "x": 2,
+      "y": 8
+    }
   ],
   "chests": [
-    {"x":17,"y":7,"note":"G"},
-    {"x":24,"y":1,"note":"A"}
+    {
+      "x": 2,
+      "y": 1,
+      "note": "G"
+    },
+    {
+      "x": 24,
+      "y": 1,
+      "note": "A"
+    }
   ],
   "furniture": [
-    {"x":3,"y":7,"kind":"throne"},
-    {"x":22,"y":11,"w":2,"kind":"table"},
-    {"x":9,"y":1,"w":2,"kind":"bookcase"},
-    {"x":9,"y":17,"w":2,"kind":"rack"}
+    {
+      "x": 3,
+      "y": 7,
+      "kind": "throne"
+    },
+    {
+      "x": 22,
+      "y": 11,
+      "w": 2,
+      "kind": "table"
+    },
+    {
+      "x": 9,
+      "y": 1,
+      "w": 2,
+      "kind": "bookcase"
+    },
+    {
+      "x": 9,
+      "y": 17,
+      "w": 2,
+      "kind": "rack"
+    }
   ],
   "traps": [],
   "notes": {
-    "G": {"text":"The mine's gold! It is very heavy. Wait... it is only fool's gold, worth nothing at all.","item":"the mine's gold","heavy":true},
-    "A": {"text":"You find the Homing Ring. It can carry the heroes back to the start.","artifact":"homingring"}
+    "G": {
+      "text": "The mine's gold! It is very heavy. Wait... it is only fool's gold, worth nothing at all.",
+      "item": "the mine's gold",
+      "heavy": true,
+      "noFight": true
+    },
+    "A": {
+      "text": "You find the Homing Ring. It can carry the heroes back to the start.",
+      "artifact": "homingring"
+    }
   },
-  "wanderer": "skeleton",
-  "magicDoors": {"4,15":3,"13,15":5,"21,15":9,"24,12":4,"1,6":10,"8,6":7,"4,3":8,"13,3":6,"17,1":11},
-  "win": {"defeatAll":true,"reach":false}
+  "wanderer": null,
+  "wandererText": "A ghostly laugh rings through the keep, then fades away.",
+  "magicDoors": {
+    "4,15": 3,
+    "13,15": 5,
+    "21,15": 9,
+    "24,12": 4,
+    "1,6": 10,
+    "8,6": 7,
+    "4,3": 8,
+    "13,3": 6,
+    "20,3": 11
+  },
+  "win": {
+    "defeatAll": true,
+    "reach": false,
+    "leaveAtStart": true
+  }
 }

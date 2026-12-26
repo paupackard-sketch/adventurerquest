@@ -270,3 +270,15 @@ That is enough to test whether the turns and dice feel fun before building the r
   Rust costs 1 attack die for the quest; the Sunrise Gate's magic lock opens for everyone once one hero passes.
 - Art to do: Skarn uses the Ember Witch picture and Nazzik the Warden's; Captain Murg a raider's.
 - Next: Return of the Witch Lord, then the other packs in release order.
+
+### 2026-12-26 (later): all 24 quests checked against the originals
+- `docs/quest-audit.md` compares every quest with its original (all but map shape and wording). Monster counts
+  already matched; the fixes moved monsters and treasure to where the originals have them and rebuilt quest 10 as
+  sealed rooms joined only by magic doors.
+- New rules (tests in `tests/faithful.test.ts`): every hero has to get out on their own (end a turn on the stairs or
+  exit door); Dread lasts until a 6 on the Mind dice; the Puppet (Command) spell; note potions that heal up to 4 or
+  2; shared chest gold; gas that fills a room; room-entry notes; carriers who can't fight; statues woken only by their
+  trigger; per-hero magic gates; hidden traps found one at a time; the Life Flask can save a friend; caster artifacts
+  go to a caster; quests with no wandering monster; quest 10 also ends when the heroes leave by the start room.
+- Fixed: the exploding chest lock never fired; quest 7's stone knights lacked their 5 defend dice.
+- The bot now uses magic doors. Quest 10 is the hardest to play well; worth a human playtest.

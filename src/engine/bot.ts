@@ -51,12 +51,25 @@ function goals(s: GameState): Pos[] {
   // a locked door that can be forced is worth walking up to
   for (const l of s.locks ?? []) if (l.lock !== 'never' && isRevealed(s, l.x, l.y)) list.push(...beside(l));
   for (let y = 0; y < s.height; y++) for (let x = 0; x < s.width; x++) {
-    if (!isRevealed(s, x, y) || !standable(s, x, y)) continue;
+    if (!isRevealed(s, x, y) || !standable(s, x, y) || (x === me.x && y === me.y)) continue; // not where it already stands
     const room = roomOf(s, x, y);
     if (room > 0 && !searchedByAnyone(s, room)) list.push({ x, y });
     else if (cellAt(s, x, y) === '+' || DIRS.some((d) => inside(s, x + d.x, y + d.y) && !isRevealed(s, x + d.x, y + d.y))) list.push({ x, y });
   }
   return list;
+}
+
+/** With nothing else in reach: the magic doors it can see (each one leads somewhere new). */
+function magicDoorGoals(s: GameState): Pos[] {
+  const h = activeHero(s);
+  const doors = Object.keys(s.quest.magicDoors ?? {}).map((k) => { const [x, y] = k.split(',').map(Number); return { x, y }; });
+  const others = doors.filter((p) => isRevealed(s, p.x, p.y) && !s.heroes.some((x) => !x.down && x.x === p.x && x.y === p.y));
+  // standing in a door with no other door in reach: step well off it (making room for the others), to walk back in next turn
+  const near: Pos[] = [];
+  if (doors.some((p) => p.x === h.x && p.y === h.y) && score(s, h, others) >= 999) {
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (Math.abs(dx) + Math.abs(dy) >= 2) near.push({ x: h.x + dx, y: h.y + dy });
+  }
+  return [...others, ...near];
 }
 
 /** With nothing else to do: rooms whose walls nobody has searched yet (a secret door may be the only way on). */
@@ -78,6 +91,7 @@ function score(s: GameState, from: Pos, targets: Pos[]): number {
 
 function bestMove(s: GameState): Pos | null {
   let targets = goals(s);
+  if (score(s, activeHero(s), targets) >= 999) targets = magicDoorGoals(s);
   if (score(s, activeHero(s), targets) >= 999) targets = wallGoals(s);
   if (!targets.length) return null;
   let best: Pos | null = null;

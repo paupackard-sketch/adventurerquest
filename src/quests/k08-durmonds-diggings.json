@@ -62,9 +62,9 @@
     {"x": 21, "y": 4, "h": 2, "kind": "table"}
   ],
   "traps": [
-    {"x": 17, "y": 3, "type": "gas", "damage": 2},
-    {"x": 19, "y": 4, "type": "gas", "damage": 2},
-    {"x": 17, "y": 5, "type": "gas", "damage": 2},
+    {"x": 17, "y": 3, "type": "gas", "damage": 2, "hitsRoom": true},
+    {"x": 19, "y": 4, "type": "gas", "damage": 2, "hitsRoom": true},
+    {"x": 17, "y": 5, "type": "gas", "damage": 2, "hitsRoom": true},
     {"x": 16, "y": 3, "type": "pit"},
     {"x": 17, "y": 4, "type": "pit"},
     {"x": 16, "y": 5, "type": "pit"},
@@ -78,9 +78,9 @@
     {"x": 20, "y": 1, "type": "block"}
   ],
   "notes": {
-    "A1": {"text": "The chest is full of nuggets: 200 gold coins.", "gold": 200},
-    "A2": {"text": "Another chest of mine gold: 200 gold coins.", "gold": 200},
-    "A3": {"text": "The third chest holds 200 gold coins.", "gold": 200}
+    "A1": {"text": "The chest is full of nuggets: 200 gold coins.", "gold": 200, "shared": true},
+    "A2": {"text": "Another chest of mine gold: 200 gold coins.", "gold": 200, "shared": true},
+    "A3": {"text": "The third chest holds 200 gold coins.", "gold": 200, "shared": true}
   },
   "wanderer": "darkknight",
   "win": {"exit": true, "reach": false},

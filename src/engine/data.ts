@@ -46,10 +46,12 @@ export const MONSTERS: Record<MonsterKind, MonsterDef> = {
   statue: { kind: 'statue', name: 'Stone Sentinel', move: 6, attack: 4, defend: 5, body: 3, mind: 4, sprite: 'statue', frameW: 12, frameH: 15 },
 };
 
-export type PotionKind = 'healing' | 'strength' | 'shielding' | 'frenzy' | 'stone' | 'restoration' | 'antidote' | 'dexterity' | 'battle';
+export type PotionKind = 'healing' | 'strength' | 'shielding' | 'frenzy' | 'stone' | 'restoration' | 'antidote' | 'dexterity' | 'battle' | 'heal4' | 'heal2';
 
 export const POTIONS: Record<PotionKind, { name: string; text: string }> = {
   healing: { name: 'Healing Draught', text: 'Heals 1 die of Body.' },
+  heal4: { name: 'Healing Potion', text: 'Heals up to 4 Body.' },
+  heal2: { name: 'Half a Healing Potion', text: 'Heals up to 2 Body.' },
   strength: { name: 'Bull Tonic', text: '+2 attack dice on your next attack.' },
   shielding: { name: 'Ironbark Tea', text: '+2 defend dice the next time you defend.' },
   frenzy: { name: 'Frenzy Brew', text: 'Attack twice this turn.' },
@@ -172,14 +174,15 @@ export const SPELL_GROUPS: SpellGroup[] = ['fire', 'air', 'water', 'earth'];
 export const GROUP_NAMES: Record<SpellGroup, string> = { fire: 'Fire', air: 'Air', water: 'Water', earth: 'Earth' };
 
 /** Spells that bosses can cast, once each per quest. */
-export type DarkSpellId = 'darkbolt' | 'summon' | 'dreamdust' | 'firestorm' | 'tempest' | 'fear' | 'escape' | 'rust';
+export type DarkSpellId = 'darkbolt' | 'summon' | 'dreamdust' | 'firestorm' | 'tempest' | 'fear' | 'escape' | 'rust' | 'command';
 export const DARK_SPELLS: Record<DarkSpellId, { name: string; text: string }> = {
   darkbolt: { name: 'Dark Bolt', text: '2 Body to a hero, who rolls 2 dice: each 5 or 6 saves 1.' },
   summon: { name: 'Summon', text: 'Calls helpers next to the caster.' },
   dreamdust: { name: 'Dream Dust', text: 'A hero falls asleep until they roll a 6 (one die per Mind point).' },
   firestorm: { name: 'Firestorm', text: '3 Body to everyone else in the room; each defends.' },
   tempest: { name: 'Tempest', text: 'A hero loses their next turn.' },
-  fear: { name: 'Dread', text: 'A hero is so scared that their next attack rolls only 1 die.' },
+  fear: { name: 'Dread', text: 'A hero is so scared that they attack with only 1 die, until they roll a 6 (one die per Mind point).' },
+  command: { name: 'Puppet', text: 'A hero falls under the caster\'s control and attacks a friend beside them, until they roll a 6 (one die per Mind point).' },
   escape: { name: 'Vanish', text: 'The caster disappears and turns up somewhere else.' },
   rust: { name: 'Rust', text: "A hero's weapon rusts: it rolls 1 attack die less for the rest of the quest." },
 };

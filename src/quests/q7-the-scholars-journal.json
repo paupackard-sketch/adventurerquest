@@ -28,23 +28,23 @@
     {"x":11,"y":4,"kind":"zombie","name":"Scholar Aldous","tag":"aldous","sprite":"morvane","attack":3,"body":2},
     {"kind":"skeleton","x":2,"y":2},
     {"kind":"skeleton","x":1,"y":7},
-    {"kind":"darkknight","x":14,"y":1},
-    {"kind":"darkknight","x":15,"y":6},
+    {"kind":"darkknight","x":6,"y":3,"defend":5},
+    {"kind":"darkknight","x":10,"y":9,"defend":5},
     {"kind":"skeleton","x":12,"y":7},
-    {"kind":"darkknight","x":23,"y":1},
+    {"kind":"darkknight","x":19,"y":5,"defend":5},
     {"kind":"skeleton","x":21,"y":5},
     {"kind":"skeleton","x":24,"y":6},
     {"kind":"skeleton","x":11,"y":12},
     {"kind":"mummy","x":11,"y":17},
     {"kind":"skeleton","x":15,"y":14},
-    {"kind":"darkknight","x":23,"y":17},
+    {"kind":"darkknight","x":15,"y":10,"defend":5},
     {"kind":"skeleton","x":24,"y":12},
     {"kind":"statue","x":24,"y":15},
     {"kind":"skeleton","x":12,"y":9},
     {"kind":"skeleton","x":19,"y":3}
   ],
   "chests": [
-    {"x":24,"y":1,"note":"D"},
+    {"x":12,"y":1,"note":"D"},
     {"x":16,"y":17,"note":"C"}
   ],
   "furniture": [

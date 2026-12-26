@@ -117,6 +117,7 @@ describe('quest rules', () => {
     at(s, 7, 2);
     s.turn.moveRoll = [1, 1];
     s.turn.stepsLeft = 2;
+    s.heroes.forEach((h, i) => { if (i !== s.turn.hero) Object.assign(h, { down: true, escaped: true }); }); // the others are out already
     moveTo(s, 8, 2);
     expect(s.result).toBe('won');
   });

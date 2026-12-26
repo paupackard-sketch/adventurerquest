@@ -25,34 +25,34 @@
     "##########################"
   ],
   "monsters": [
-    {"x":21,"y":2,"kind":"darkknight","name":"Sildra the Ember Witch","tag":"sildra","sprite":"sildra","move":8,"attack":2,"defend":5,"body":3,"mind":7,"immune":"fire","spells":["darkbolt","firestorm","tempest","summon","fear","escape"],"escapeTo":{"x":13,"y":9}},
+    {"x":21,"y":2,"kind":"darkknight","name":"Sildra the Ember Witch","tag":"sildra","sprite":"sildra","move":8,"attack":2,"defend":5,"body":3,"mind":7,"immune":"fire","spells":["darkbolt","firestorm","tempest","summon","fear","escape"],"escapeTo":{"x":13,"y":9},"summons":"raider"},
     {"kind":"skeleton","x":2,"y":2},
     {"kind":"skeleton","x":5,"y":6},
     {"kind":"zombie","x":4,"y":1},
     {"kind":"skeleton","x":11,"y":1},
     {"kind":"skeleton","x":8,"y":1},
     {"kind":"raider","x":16,"y":1},
-    {"kind":"skeleton","x":18,"y":2},
-    {"kind":"raider","x":24,"y":5},
-    {"kind":"raider","x":20,"y":6},
+    {"kind":"raider","x":18,"y":2},
+    {"kind":"skeleton","x":24,"y":5},
+    {"kind":"skeleton","x":20,"y":6},
     {"kind":"skeleton","x":21,"y":15},
     {"kind":"skeleton","x":24,"y":17},
     {"kind":"zombie","x":23,"y":11},
-    {"kind":"mummy","x":22,"y":13},
+    {"kind":"raider","x":22,"y":13},
     {"kind":"skeleton","x":10,"y":16},
     {"kind":"zombie","x":16,"y":17},
-    {"kind":"raider","x":12,"y":9},
-    {"kind":"skeleton","x":15,"y":7},
+    {"kind":"mummy","x":12,"y":9},
+    {"kind":"zombie","x":15,"y":7},
     {"kind":"zombie","x":11,"y":10},
     {"kind":"mummy","x":13,"y":8},
     {"kind":"raider","x":23,"y":8},
     {"kind":"raider","x":2,"y":9},
-    {"kind":"skeleton","x":11,"y":13},
-    {"kind":"skeleton","x":14,"y":5},
-    {"kind":"zombie","x":18,"y":6}
+    {"kind":"raider","x":11,"y":13},
+    {"kind":"skeleton","x":23,"y":2},
+    {"kind":"skeleton","x":22,"y":3}
   ],
   "chests": [
-    {"x":24,"y":1,"note":"A"}
+    {"x":14,"y":1,"note":"A"}
   ],
   "furniture": [
     {"x":20,"y":1,"w":2,"kind":"fireplace"},
@@ -76,7 +76,7 @@
   "notes": {
     "A": {"text":"Sildra's chest holds 150 gold coins and the Twin Wand.","gold":150,"artifact":"twinwand"}
   },
-  "wanderer": "raider",
+  "wanderer": "brute",
   "win": {"defeat":["sildra"],"reach":true},
   "reward": {"gold":100}
 }

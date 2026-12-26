@@ -37,7 +37,7 @@
     {"kind":"raider","x":3,"y":17},
     {"kind":"scamp","x":23,"y":9},
     {"kind":"raider","x":24,"y":6},
-    {"kind":"brute","x":23,"y":16},
+    {"kind":"brute","x":18,"y":16},
     {"kind":"scamp","x":13,"y":16},
     {"kind":"raider","x":10,"y":11},
     {"kind":"brute","x":11,"y":7},
@@ -45,7 +45,9 @@
     {"kind":"scamp","x":11,"y":4},
     {"kind":"raider","x":20,"y":11}
   ],
-  "chests": [],
+  "chests": [
+    {"x":24,"y":17}
+  ],
   "furniture": [
     {"x":15,"y":1,"w":2,"kind":"rack","note":"A"},
     {"x":24,"y":4,"h":2,"kind":"cupboard","note":"B"},
@@ -55,11 +57,11 @@
     {"x":1,"y":16,"h":2,"kind":"fireplace"}
   ],
   "traps": [
-    {"x":12,"y":13,"type":"pit"}
+    {"x":24,"y":16,"type":"pit"}
   ],
   "notes": {
     "A": {"text":"An old wooden staff leans in the rack. It is still strong.","weapon":"staff"},
-    "B": {"text":"Grubb hid 24 gold coins and a Healing Draught in here.","gold":24,"potion":"healing"}
+    "B": {"text":"Grubb hid 24 gold coins and a Healing Draught in here.","gold":24,"heals":4}
   },
   "wanderer": "raider",
   "win": {"defeat":["grubb"],"reach":true},

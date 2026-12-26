@@ -388,7 +388,7 @@ function renderPanel(): void {
     else if (!s.turn.moveRoll && !s.turn.moved) help = s.turn.acted ? 'Tap the dice to roll and move, or end your turn.' : 'Tap the dice to roll and move, or do your action first.';
     else help = s.turn.acted ? 'End your turn.' : 'Do an action, or end your turn.';
     const left = goalsLeft(s);
-    help += left.length ? ` Goal: ${left.join(', ')}.` : s.quest.win?.exit ? ' Goal: leave by the exit door.' : s.quest.win?.reach !== false ? ' Goal: reach the stairs.' : '';
+    help += left.length ? ` Goal: ${left.join(', ')}.` : s.quest.win?.exit ? ' Goal: everyone leaves by the exit door (end your turn on it).' : s.quest.win?.reach !== false ? ' Goal: everyone gets back to the stairs (end your turn on them).' : '';
   }
   $('#turnHelp').textContent = help;
 
@@ -479,7 +479,7 @@ function renderPanel(): void {
     const card = document.createElement('div');
     card.className = `hero${i === s.turn.hero && s.result === 'playing' ? ' active' : ''}${hero.down ? ' down' : ''}`;
     const info = document.createElement('div');
-    const status = hero.down ? ' (fallen)' : hero.asleep ? ' (asleep)' : hero.skipTurn ? ' (dizzy)' : '';
+    const status = hero.escaped ? ' (out)' : hero.down ? ' (fallen)' : hero.asleep ? ' (asleep)' : hero.skipTurn ? ' (dizzy)' : hero.commanded ? ' (spellbound)' : hero.feared ? ' (afraid)' : '';
     const ranged = rangedDice(hero);
     info.innerHTML =
       `<div class="name">${def.name}${status}</div>` +

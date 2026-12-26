@@ -14,7 +14,7 @@
     "#####+####.........#####,#",
     "#####,##.+.........+.###,#",
     "#####,####.........#####,#",
-    "E,,,,,####.........+.###,#",
+    "E,,,,,##.+.........+.###,#",
     "##########.........#####,#",
     "########.+.........+.###,#",
     "##########.........#####,#",
@@ -50,6 +50,6 @@
   },
   "wanderer": "brute",
   "win": {"find": "the second map piece", "exit": true, "reach": false},
-  "doorGroups": [[{"x": 9, "y": 7}, {"x": 9, "y": 11}, {"x": 19, "y": 7}, {"x": 19, "y": 9}, {"x": 19, "y": 11}]],
-  "reinforce": {"x": 22, "y": 17, "at": {"x": 24, "y": 3}, "kinds": ["raider", "scamp", "brute", "darkknight"], "pool": 10, "text": "Boots and drums echo down the passage behind you. A war band is on your trail. Hurry!"}
+  "doorGroups": [[{"x": 9, "y": 7}, {"x": 9, "y": 9}, {"x": 9, "y": 11}, {"x": 19, "y": 7}, {"x": 19, "y": 9}, {"x": 19, "y": 11}]],
+  "reinforce": {"x": 22, "y": 17, "at": {"x": 24, "y": 3}, "kinds": ["raider", "scamp", "brute", "darkknight", "zombie", "mummy"], "pool": 25, "text": "Boots and drums echo down the passage behind you. A war band is on your trail. Hurry!"}
 }

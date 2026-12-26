@@ -25,22 +25,22 @@
     "##########################"
   ],
   "monsters": [
-    {"x":14,"y":11,"kind":"statue","dormant":true},
-    {"kind":"skeleton","x":10,"y":6},
-    {"kind":"skeleton","x":14,"y":4},
+    {"x":14,"y":11,"kind":"statue","dormant":true,"wakeDoor":{"x":18,"y":12}},
+    {"kind":"mummy","x":10,"y":6},
+    {"kind":"zombie","x":14,"y":4},
     {"kind":"skeleton","x":23,"y":6},
-    {"kind":"zombie","x":2,"y":13},
-    {"kind":"raider","x":9,"y":11},
+    {"kind":"raider","x":2,"y":13},
+    {"kind":"mummy","x":9,"y":11},
     {"kind":"mummy","x":22,"y":13},
-    {"kind":"mummy","x":24,"y":11},
-    {"kind":"mummy","x":20,"y":11},
+    {"kind":"raider","x":3,"y":12},
+    {"kind":"skeleton","x":22,"y":5},
     {"kind":"zombie","x":22,"y":11},
-    {"kind":"zombie","x":19,"y":13},
+    {"kind":"skeleton","x":21,"y":4},
     {"kind":"zombie","x":23,"y":12},
     {"kind":"skeleton","x":23,"y":11},
     {"kind":"skeleton","x":21,"y":11},
-    {"kind":"raider","x":24,"y":12},
-    {"kind":"raider","x":19,"y":15},
+    {"kind":"raider","x":4,"y":13},
+    {"kind":"zombie","x":19,"y":15},
     {"kind":"skeleton","x":17,"y":12}
   ],
   "chests": [
@@ -56,15 +56,15 @@
   "traps": [
     {"x":9,"y":2,"type":"pit"},
     {"x":16,"y":12,"type":"pit"},
-    {"x":13,"y":8,"type":"pit"},
-    {"x":7,"y":13,"type":"pit"},
+    {"x":9,"y":12,"type":"pit"},
+    {"x":23,"y":4,"type":"pit"},
     {"x":20,"y":1,"type":"spear"},
-    {"x":5,"y":15,"type":"spear"},
+    {"x":24,"y":5,"type":"spear"},
     {"x":16,"y":11,"type":"block"},
     {"x":24,"y":4,"type":"gas","damage":2}
   ],
   "notes": {
-    "A": {"text":"A bottle on the bench is still full: a Healing Draught.","potion":"healing"},
+    "A": {"text":"A bottle on the bench is still full: a Healing Draught.","heals":2},
     "B": {"text":"The Whisper Stone! It hums softly and makes your mind feel clear.","item":"the Whisper Stone","artifact":"mindstone"},
     "C": {"text":"The chest holds 144 gold coins.","gold":144},
     "E": {"text":"A little key lies on the throne. You touch it and it vanishes! The throne slides aside and shows a secret door.","opens":{"x":12,"y":5}}

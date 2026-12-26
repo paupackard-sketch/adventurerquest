@@ -75,5 +75,5 @@
   },
   "wanderer": "brute",
   "win": {"exit": true, "reach": false},
-  "locks": [{"x": 13, "y": 0, "lock": "mind"}]
+  "locks": [{"x": 13, "y": 0, "lock": "mind", "eachHero": true}]
 }

@@ -67,17 +67,17 @@
     {"x": 16, "y": 15, "w": 4, "kind": "fireplace"}
   ],
   "traps": [
-    {"x": 24, "y": 4, "type": "pit"},
-    {"x": 1, "y": 9, "type": "pit"},
-    {"x": 21, "y": 17, "type": "pit"},
-    {"x": 24, "y": 5, "type": "spear"},
-    {"x": 24, "y": 10, "type": "spear"},
-    {"x": 14, "y": 9, "type": "spear"},
-    {"x": 14, "y": 10, "type": "spear"},
-    {"x": 14, "y": 13, "type": "spear"},
-    {"x": 12, "y": 17, "type": "spear"},
-    {"x": 19, "y": 17, "type": "spear"},
-    {"x": 20, "y": 17, "type": "spear"}
+    {"x": 24, "y": 4, "type": "pit", "oneAtATime": true},
+    {"x": 1, "y": 9, "type": "pit", "oneAtATime": true},
+    {"x": 21, "y": 17, "type": "pit", "oneAtATime": true},
+    {"x": 24, "y": 5, "type": "spear", "oneAtATime": true},
+    {"x": 24, "y": 10, "type": "spear", "oneAtATime": true},
+    {"x": 14, "y": 9, "type": "spear", "oneAtATime": true},
+    {"x": 14, "y": 10, "type": "spear", "oneAtATime": true},
+    {"x": 14, "y": 13, "type": "spear", "oneAtATime": true},
+    {"x": 12, "y": 17, "type": "spear", "oneAtATime": true},
+    {"x": 19, "y": 17, "type": "spear", "oneAtATime": true},
+    {"x": 20, "y": 17, "type": "spear", "oneAtATime": true}
   ],
   "notes": {},
   "wanderer": "raider",

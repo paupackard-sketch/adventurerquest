@@ -90,8 +90,8 @@
   ],
   "traps": [],
   "notes": {
-    "B1": {"text": "A bottle of Healing Draught, packed in straw.", "potion": "healing"},
-    "B2": {"text": "Another Healing Draught!", "potion": "healing"},
+    "B1": {"text": "A bottle of Healing Draught, packed in straw.", "heals": 4},
+    "B2": {"text": "Another Healing Draught!", "heals": 4},
     "C": {"text": "The third piece of Nim's map! Wrapped up with it are a spell scroll and a Throwing Dagger.", "item": "the third map piece", "scrolls": 1, "artifacts": ["throwingdagger"]},
     "D": {"text": "An old hero rests in this tomb, still holding a sturdy crossbow. You borrow it with thanks.", "weapon": "crossbow"},
     "E": {"text": "Two spell scrolls lie on Skarn's table.", "scrolls": 2}

@@ -80,7 +80,7 @@
   ],
   "notes": {
     "A": {"text": "The chest is empty. Someone got here first."},
-    "C": {"text": "The chest beside the stone figure holds 200 gold coins.", "gold": 200}
+    "C": {"text": "The chest beside the stone figure holds 200 gold coins.", "gold": 200, "shared": true}
   },
   "wanderer": "raider",
   "win": {"exit": true, "reach": false},

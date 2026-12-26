@@ -209,6 +209,7 @@ describe('searching', () => {
     expect(s.found).toBe(true);
     h.x = 6; h.y = 2;
     s.turn = { ...freshTurn(0), moveRoll: [1, 1], stepsLeft: 2 };
+    s.heroes.forEach((h, i) => { if (i !== s.turn.hero) Object.assign(h, { down: true, escaped: true }); }); // the others are out already
     moveTo(s, 7, 2);
     expect(s.result).toBe('won');
   });

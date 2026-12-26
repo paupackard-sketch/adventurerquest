@@ -5,15 +5,15 @@
   "goal": "Defeat the Grey King.",
   "map": [
     "##########################",
-    "#....#..............#....#",
-    "#....#..............#....#",
-    "#....#..............#....#",
-    "#....+..............+....#",
-    "#....#..............#....#",
-    "#....#..............#....#",
-    "######..............######",
-    "#....#..............#....#",
-    "#....+..............+....#",
+    "#....#........#.....#....#",
+    "#....#........#.....#....#",
+    "#....#........#.....#....#",
+    "#....+........+.....+....#",
+    "#....#........#.....#....#",
+    "#....#........#.....#....#",
+    "######........#.....######",
+    "#....#........#.....#....#",
+    "#....+........#.....+....#",
     "#....########+#######....#",
     "#....#,,+........#,,#....#",
     "#....#,,#........#,,#....#",
@@ -25,20 +25,20 @@
     "##########################"
   ],
   "monsters": [
-    {"x":19,"y":2,"kind":"mummy","name":"The Grey King","tag":"greyking","sprite":"greyking","move":10,"attack":5,"defend":6,"body":4,"mind":6,"onlyHurtBy":"sunblade","spells":["summon","fear","darkbolt","tempest"]},
+    {"x":19,"y":2,"kind":"mummy","name":"The Grey King","tag":"greyking","sprite":"greyking","move":10,"attack":5,"defend":6,"body":4,"mind":6,"onlyHurtBy":"sunblade","spells":["summon","fear","fear","command","darkbolt","tempest"],"immune":"spells","summons":["skeleton","zombie","mummy"],"dropsArtifact":"echoring"},
     {"kind":"skeleton","x":13,"y":2},
-    {"kind":"skeleton","x":15,"y":7},
+    {"kind":"skeleton","x":8,"y":8},
     {"kind":"skeleton","x":7,"y":1},
     {"kind":"skeleton","x":10,"y":5},
     {"kind":"skeleton","x":7,"y":7},
-    {"kind":"skeleton","x":16,"y":1},
+    {"kind":"skeleton","x":12,"y":3},
     {"kind":"skeleton","x":11,"y":9},
-    {"kind":"skeleton","x":18,"y":6},
-    {"kind":"mummy","x":14,"y":4},
+    {"kind":"skeleton","x":12,"y":9},
+    {"kind":"mummy","x":17,"y":3},
     {"kind":"mummy","x":9,"y":3},
-    {"kind":"mummy","x":10,"y":1},
+    {"kind":"mummy","x":18,"y":2},
     {"kind":"zombie","x":12,"y":7},
-    {"kind":"zombie","x":16,"y":5},
+    {"kind":"zombie","x":18,"y":4},
     {"kind":"skeleton","x":24,"y":5},
     {"kind":"mummy","x":23,"y":2},
     {"kind":"skeleton","x":1,"y":8},
@@ -49,11 +49,9 @@
     {"kind":"skeleton","x":6,"y":15},
     {"kind":"zombie","x":19,"y":14}
   ],
-  "chests": [
-    {"x":24,"y":6,"note":"C"}
-  ],
+  "chests": [],
   "furniture": [
-    {"x":14,"y":1,"w":2,"kind":"tomb","note":"A"},
+    {"x":15,"y":1,"w":2,"kind":"tomb","note":"A"},
     {"x":19,"y":1,"kind":"throne"},
     {"x":1,"y":6,"w":2,"kind":"tomb"},
     {"x":23,"y":8,"w":2,"kind":"tomb"},
@@ -64,8 +62,7 @@
     {"x":18,"y":9,"type":"pit"}
   ],
   "notes": {
-    "A": {"text":"The great tomb is empty. Its owner is up and about!"},
-    "C": {"text":"You find the Echo Ring. It lets a spell come back.","artifact":"echoring"}
+    "A": {"text":"The great tomb is empty. Its owner is up and about!"}
   },
   "wanderer": "mummy",
   "win": {"defeat":["greyking"],"reach":false},

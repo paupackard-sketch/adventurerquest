@@ -25,7 +25,7 @@
     "##########################"
   ],
   "monsters": [
-    {"x":23,"y":8,"kind":"darkknight","name":"Captain Brack","tag":"brack"},
+    {"x":22,"y":14,"kind":"darkknight","name":"Captain Brack","tag":"brack"},
     {"kind":"raider","x":1,"y":1},
     {"kind":"scamp","x":3,"y":5},
     {"kind":"raider","x":2,"y":13},
@@ -38,12 +38,12 @@
     {"kind":"scamp","x":10,"y":16},
     {"kind":"raider","x":24,"y":1},
     {"kind":"raider","x":22,"y":4},
-    {"kind":"raider","x":20,"y":11},
-    {"kind":"scamp","x":21,"y":7},
+    {"kind":"raider","x":20,"y":14},
+    {"kind":"scamp","x":22,"y":16},
     {"kind":"raider","x":24,"y":15},
     {"kind":"brute","x":22,"y":17},
     {"kind":"raider","x":8,"y":16},
-    {"kind":"scamp","x":18,"y":15},
+    {"kind":"scamp","x":21,"y":15},
     {"kind":"raider","x":12,"y":9}
   ],
   "chests": [
@@ -62,7 +62,7 @@
     {"x":17,"y":12,"type":"pit"},
     {"x":12,"y":8,"type":"pit"},
     {"x":7,"y":14,"type":"spear"},
-    {"x":18,"y":5,"type":"spear"},
+    {"x":21,"y":9,"type":"spear"},
     {"x":15,"y":9,"type":"spear"},
     {"x":17,"y":3,"type":"spear"}
   ],

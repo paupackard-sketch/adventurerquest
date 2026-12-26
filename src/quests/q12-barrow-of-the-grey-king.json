@@ -7,10 +7,10 @@
     "##########################",
     "#........#.......#,,#....#",
     "#........=.......#,,#....#",
-    "#####+######+#####,,+....#",
+    "#####+######+####+,,+....#",
     "#,,,,,,,,,,,,,,,,,,,#....#",
     "#,,,,,,,,,,,,,,,,,,,#....#",
-    "#+####,,#+########,,###=##",
+    "#+####,,#+########,,+##=##",
     "#....#,,#........#,,#....#",
     "#....#,,#........#,,#....#",
     "#....#,,=........#,,#....#",
@@ -18,18 +18,18 @@
     "#....#,,########+#,,#+####",
     "#....#,,,,,,,,,,,,,,,,,,,#",
     "#....#,,,,,,,,,,,,,,,,,,,#",
-    "#....#,,######+######+####",
+    "#....#,,######+#+####+####",
     "#....#,,#.......#........#",
     "#SS>>#,,#.......=........#",
     "#SS>>+,,#.......#........#",
     "##########################"
   ],
   "monsters": [
-    {"x":23,"y":2,"kind":"mummy","name":"The Grey King","tag":"greyking","sprite":"greyking","move":1,"attack":2,"onlyHurtBy":"sunblade","spells":["summon","fear","darkbolt"]},
+    {"x":23,"y":2,"kind":"mummy","name":"The Grey King","tag":"greyking","sprite":"greyking","move":1,"attack":2,"onlyHurtBy":"sunblade","spells":["summon","fear","command","darkbolt"],"immune":"spells","summons":["skeleton","zombie","mummy"]},
     {"x":24,"y":16,"kind":"zombie","name":"Lantern Bearer","carries":"the Dawn Lantern"},
     {"kind":"skeleton","x":1,"y":2},
     {"kind":"skeleton","x":16,"y":2},
-    {"kind":"zombie","x":11,"y":1},
+    {"kind":"zombie","x":22,"y":3},
     {"kind":"mummy","x":14,"y":8},
     {"kind":"zombie","x":10,"y":10},
     {"kind":"statue","x":12,"y":9},
@@ -37,12 +37,12 @@
     {"kind":"zombie","x":15,"y":15},
     {"kind":"mummy","x":19,"y":17},
     {"kind":"skeleton","x":24,"y":9},
-    {"kind":"zombie","x":21,"y":7},
+    {"kind":"zombie","x":24,"y":3},
     {"kind":"skeleton","x":19,"y":3}
   ],
   "chests": [],
   "furniture": [
-    {"x":23,"y":1,"w":2,"kind":"tomb"},
+    {"x":23,"y":1,"w":2,"kind":"tomb","note":"W"},
     {"x":23,"y":10,"w":2,"kind":"bookcase","note":"E"},
     {"x":1,"y":1,"w":2,"kind":"tomb"},
     {"x":13,"y":7,"w":2,"kind":"tomb"},
@@ -58,8 +58,10 @@
     {"x":6,"y":17,"type":"closing"}
   ],
   "notes": {
+    "W": {"text":"The air turns icy and a dry voice whispers your names. Nothing you carry can hurt what sleeps here. Do not stay to fight: run!","onEnter":true},
     "E": {"text":"Between the old books you find the Spark Staff.","artifact":"sparkstaff"}
   },
+  "locks": [{"x":20,"y":6,"lock":"never"},{"x":16,"y":14,"lock":"never"},{"x":17,"y":3,"lock":"never"}],
   "wanderer": "skeleton",
   "win": {"find":"the Dawn Lantern","reach":true},
   "reward": {"gold":50}

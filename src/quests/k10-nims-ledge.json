@@ -76,7 +76,7 @@
     {"x": 9, "y": 2, "type": "blast", "damage": 3}
   ],
   "notes": {
-    "B": {"text": "The chest holds 250 gold coins.", "gold": 250}
+    "B": {"text": "The chest holds 250 gold coins.", "gold": 250, "shared": true}
   },
   "wanderer": "brute",
   "win": {"exit": true, "reach": false},

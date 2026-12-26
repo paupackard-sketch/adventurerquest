@@ -36,8 +36,8 @@
     {"kind":"darkknight","x":16,"y":2},
     {"kind":"raider","x":19,"y":7},
     {"kind":"scamp","x":19,"y":1},
-    {"kind":"darkknight","x":24,"y":3,"dropsArtifact":"raiderbane"},
-    {"kind":"raider","x":24,"y":14},
+    {"kind":"darkknight","x":24,"y":14,"dropsArtifact":"raiderbane"},
+    {"kind":"raider","x":24,"y":3},
     {"kind":"scamp","x":16,"y":14},
     {"kind":"brute","x":20,"y":14},
     {"kind":"darkknight","x":18,"y":13},
@@ -50,8 +50,7 @@
     {"kind":"scamp","x":18,"y":9}
   ],
   "chests": [
-    {"x":3,"y":5,"note":"B"},
-    {"x":24,"y":1,"note":"C"}
+    {"x":3,"y":5,"note":"B"}
   ],
   "furniture": [
     {"x":1,"y":3,"w":2,"kind":"rack","note":"A"},
@@ -68,8 +67,7 @@
   ],
   "notes": {
     "A": {"text":"An old shield with a big dent. It still works well.","armour":"shield"},
-    "B": {"text":"The chest beside the statue is full of old buttons. No treasure here."},
-    "C": {"text":"You find 20 gold coins in the chest.","gold":20}
+    "B": {"text":"The chest beside the statue is full of old buttons. No treasure here."}
   },
   "wanderer": "brute",
   "win": {"defeatAll":true,"reach":false},
