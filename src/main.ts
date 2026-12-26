@@ -292,7 +292,9 @@ function diceHtml(faces: Face[], counts: Face): string {
 function button(label: string, enabled: boolean, onClick: () => void, cls = ''): HTMLButtonElement {
   const b = document.createElement('button');
   b.textContent = label;
-  b.disabled = !enabled || animating;
+  // Buttons inside an open window (Close above all) never wait for a walk or dice roll to finish.
+  const inWindow = $('#overlay').classList.contains('show');
+  b.disabled = !enabled || (animating && !inWindow);
   if (cls) b.className = cls;
   b.onclick = onClick;
   return b;
@@ -352,6 +354,7 @@ function hideTip(): void {
 
 function openSpell(id: SpellId): void {
   hideTip();
+  if (animating) return;
   const s = state!;
   const h = activeHero(s);
   const box = windowBox();
@@ -810,6 +813,8 @@ function cellFromEvent(e: MouseEvent): Pos {
 
 async function walk(heroIndex: number, path: Pos[]): Promise<void> {
   animating = true;
+  hideTip();
+  renderPanel();
   for (const p of path) {
     anim = { heroIndex, at: p };
     drawBoard();
