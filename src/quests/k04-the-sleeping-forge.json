@@ -1,0 +1,81 @@
+{
+  "id": "k4",
+  "title": "The Sleeping Forge",
+  "pack": "The Siege of Hammerdeep",
+  "intro": "Orcs live in these halls now, but they have never found the dwarves' magic forge. Old Hesper has read that the first piece of Nim's stone map lies close by it. Find the forge, take the piece, and go on.",
+  "goal": "Find the first piece of the stone map, then leave by the wooden exit door.",
+  "map": [
+    "##########################",
+    "ISS,,,,,,,,,#######,,,,,,E",
+    "#SS#######+##########+##,#",
+    "########.....#....#.....##",
+    "#.#....#.....#....#.....##",
+    "#.=....#.....+....+.....##",
+    "#.#....#.....#....#.....##",
+    "###....#.....#....#.....##",
+    "###....##+#####+####+#####",
+    "#####+###,####,,,,,,,,,###",
+    "###,,,,,,,,,####,####+####",
+    "#####+####+#####+###....##",
+    "###....#.....#.....#....##",
+    "###....=.....#.....#....##",
+    "###....#.....+.....#....##",
+    "###....#.....#.....#######",
+    "########.....#.....#######",
+    "##########################",
+    "##########################"
+  ],
+  "monsters": [
+    {"x": 10, "y": 1, "kind": "raider", "opensDoor": {"x": 10, "y": 2}, "name": "Door Guard"},
+    {"x": 9, "y": 3, "kind": "scamp"},
+    {"x": 11, "y": 3, "kind": "scamp"},
+    {"x": 8, "y": 4, "kind": "raider"},
+    {"x": 10, "y": 4, "kind": "raider"},
+    {"x": 12, "y": 4, "kind": "raider"},
+    {"x": 9, "y": 5, "kind": "brute"},
+    {"x": 5, "y": 14, "kind": "brute"},
+    {"x": 8, "y": 12, "kind": "brute"},
+    {"x": 12, "y": 12, "kind": "brute"},
+    {"x": 9, "y": 13, "kind": "raider"},
+    {"x": 17, "y": 16, "kind": "brute", "name": "Rust Brute", "spells": ["rust", "rust", "rust"]},
+    {"x": 14, "y": 12, "kind": "scamp"},
+    {"x": 18, "y": 12, "kind": "raider"},
+    {"x": 17, "y": 13, "kind": "raider"},
+    {"x": 19, "y": 3, "kind": "scamp"},
+    {"x": 20, "y": 4, "kind": "scamp"},
+    {"x": 22, "y": 4, "kind": "scamp"},
+    {"x": 21, "y": 5, "kind": "scamp"},
+    {"x": 20, "y": 6, "kind": "scamp"},
+    {"x": 24, "y": 2, "kind": "brute"}
+  ],
+  "chests": [
+    {"x": 3, "y": 4, "note": "E"},
+    {"x": 1, "y": 6, "note": "F"},
+    {"x": 3, "y": 13, "note": "C"}
+  ],
+  "furniture": [
+    {"x": 3, "y": 6, "h": 2, "kind": "forge"},
+    {"x": 6, "y": 4, "h": 2, "kind": "table"},
+    {"x": 3, "y": 8, "w": 2, "kind": "rack"},
+    {"x": 15, "y": 13, "w": 2, "h": 2, "kind": "table", "note": "B"},
+    {"x": 9, "y": 14, "w": 2, "h": 3, "kind": "bench"},
+    {"x": 14, "y": 3, "w": 3, "kind": "bench"},
+    {"x": 14, "y": 7, "w": 3, "kind": "bench"},
+    {"x": 23, "y": 4, "h": 3, "kind": "fireplace"},
+    {"x": 21, "y": 14, "w": 3, "kind": "bookcase"}
+  ],
+  "traps": [
+    {"x": 3, "y": 4, "type": "needle", "damage": 2},
+    {"x": 21, "y": 9, "type": "pit"}
+  ],
+  "notes": {
+    "B": {"text": "Under the table lies a glowing fire opal, worth 100 gold coins.", "gold": 100},
+    "C": {"text": "In the chest is an Ember Ring. It can shoot fire, just once.", "artifact": "firering"},
+    "E": {"text": "Inside the chest lies a flat carved stone: the first piece of Nim's map!", "item": "the first map piece"},
+    "F": {"text": "A hidden dwarf hoard: 300 gold coins!", "gold": 300}
+  },
+  "wanderer": "brute",
+  "win": {"find": "the first map piece", "exit": true, "reach": false},
+  "locks": [{"x": 10, "y": 2, "lock": "never"}],
+  "hazards": [{"x": 5, "y": 6, "type": "forge"}]
+}

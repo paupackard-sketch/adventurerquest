@@ -54,7 +54,7 @@ describe('every quest', () => {
           expect(floor(x, y), `${f.kind} at ${x},${y}`).toBe(true);
         }
       }
-      for (const t of q.traps ?? []) if (t.type !== 'needle' && t.type !== 'gas') expect(floor(t.x, t.y), `trap at ${t.x},${t.y}`).toBe(true);
+      for (const t of q.traps ?? []) if (t.type !== 'needle' && t.type !== 'gas' && t.type !== 'blast') expect(floor(t.x, t.y), `trap at ${t.x},${t.y}`).toBe(true);
       for (const n of [...q.chests, ...(q.furniture ?? [])]) if (n.note) expect(q.notes[n.note], `note ${n.note}`).toBeTruthy();
       for (const tag of q.win?.defeat ?? []) expect(q.monsters.some((m) => m.tag === tag), `tag ${tag}`).toBe(true);
       if (q.win?.find) expect((Object.values(q.notes).some((n) => n.item) || q.monsters.some((m) => m.carries)), 'an item note').toBe(true);
@@ -72,7 +72,7 @@ describe('every quest', () => {
       });
       // a needle or gas trap sits on its chest by design
       (q.traps ?? []).forEach((t) => {
-        if (t.type === 'needle' || t.type === 'gas') expect(q.chests.some((c) => c.x === t.x && c.y === t.y), `chest trap at ${t.x},${t.y}`).toBe(true);
+        if (t.type === 'needle' || t.type === 'gas' || t.type === 'blast') expect(q.chests.some((c) => c.x === t.x && c.y === t.y), `chest trap at ${t.x},${t.y}`).toBe(true);
         else put(t.x, t.y, 'trap');
       });
     });
@@ -265,6 +265,15 @@ describe('whole games', () => {
         const wizardThing = a === 'starcloak' || a === 'sparkstaff';
         kits[wizardThing ? 3 : 0].artifacts.push(a);
       }
+    }
+    if (QUESTS[i]?.pack) { // by the second quest book a party has bought armour and better weapons with its gold
+      kits[0].weapon = 'broadsword';
+      kits[0].armour = ['helmet', 'shield', 'chainmail'];
+      kits[1].weapon = 'broadsword';
+      kits[1].armour = ['helmet', 'shield', 'toolkit'];
+      kits[2].weapon = 'longsword';
+      kits[2].armour = ['helmet', 'chainmail'];
+      kits[3].weapon = 'staff';
     }
     return kits;
   };

@@ -46,7 +46,7 @@ export const MONSTERS: Record<MonsterKind, MonsterDef> = {
   statue: { kind: 'statue', name: 'Stone Sentinel', move: 6, attack: 4, defend: 5, body: 3, mind: 4, sprite: 'statue', frameW: 12, frameH: 15 },
 };
 
-export type PotionKind = 'healing' | 'strength' | 'shielding' | 'frenzy' | 'stone';
+export type PotionKind = 'healing' | 'strength' | 'shielding' | 'frenzy' | 'stone' | 'restoration' | 'antidote' | 'dexterity' | 'battle';
 
 export const POTIONS: Record<PotionKind, { name: string; text: string }> = {
   healing: { name: 'Healing Draught', text: 'Heals 1 die of Body.' },
@@ -54,7 +54,17 @@ export const POTIONS: Record<PotionKind, { name: string; text: string }> = {
   shielding: { name: 'Ironbark Tea', text: '+2 defend dice the next time you defend.' },
   frenzy: { name: 'Frenzy Brew', text: 'Attack twice this turn.' },
   stone: { name: 'Purple Potion', text: 'An unlabelled purple potion. Who knows what it does?' },
+  // the dwarves' potions, sold between quests from the second quest book on
+  restoration: { name: 'Hearth Ale', text: 'Gives back 1 Body and 1 Mind.' },
+  antidote: { name: 'Venom Cure', text: 'Heals up to 2 Body lost to poison needles, darts and gas.' },
+  dexterity: { name: 'Quickstep Tonic', text: '+5 squares on your next move roll, and a sure jump over pits this turn.' },
+  battle: { name: 'Battle Brew', text: 'Your next attack rolls twice, and you keep the better roll.' },
 };
+
+/** Potions the heroes can buy between quests once they reach the second quest book (our own names, classic prices). */
+export const SHOP_POTIONS: { id: PotionKind; cost: number }[] = [
+  { id: 'dexterity', cost: 100 }, { id: 'battle', cost: 200 }, { id: 'antidote', cost: 300 }, { id: 'restoration', cost: 500 },
+];
 
 export type TreasureCard =
   | { type: 'wanderer' }
@@ -117,7 +127,7 @@ export const ARMOUR: Record<ArmourId, ArmourDef> = {
 };
 
 export type ArtifactId = 'sunblade' | 'wardplate' | 'sparkstaff' | 'starcloak' | 'mindstone' | 'lifeflask'
-  | 'twinwand' | 'homingring' | 'raiderbane' | 'echoring';
+  | 'twinwand' | 'homingring' | 'raiderbane' | 'echoring' | 'throwingdagger' | 'firering';
 export interface ArtifactDef { id: ArtifactId; name: string; text: string }
 export const ARTIFACTS: Record<ArtifactId, ArtifactDef> = {
   sunblade: { id: 'sunblade', name: 'Sunblade', text: '3 attack dice, 4 against the undead. Not for the wizard.' },
@@ -130,7 +140,13 @@ export const ARTIFACTS: Record<ArtifactId, ArtifactDef> = {
   homingring: { id: 'homingring', name: 'Homing Ring', text: 'Once per quest: every hero still standing is carried back to the start.' },
   raiderbane: { id: 'raiderbane', name: 'Raiderbane', text: 'A short blade (2 attack dice) that strikes twice each turn at scamps and raiders. Not for the wizard.' },
   echoring: { id: 'echoring', name: 'Echo Ring', text: 'Once per quest, a spell you cast comes back to be cast again.' },
+  // used up when used (classic rule); their effects are our own reading of the cards
+  throwingdagger: { id: 'throwingdagger', name: 'Throwing Dagger', text: 'Throw it at a monster you can see: 2 attack dice. Used up after one throw.' },
+  firering: { id: 'firering', name: 'Ember Ring', text: 'Shoots fire at a monster you can see: 2 Body, it rolls 2 dice and each 5 or 6 saves 1. Used up after one blast.' },
 };
+
+/** Artifacts that are used up (crossed off) after one use. A hero may carry several. */
+export const SINGLE_USE: ArtifactId[] = ['throwingdagger', 'firering'];
 
 // ---------- spells ----------
 
@@ -156,7 +172,7 @@ export const SPELL_GROUPS: SpellGroup[] = ['fire', 'air', 'water', 'earth'];
 export const GROUP_NAMES: Record<SpellGroup, string> = { fire: 'Fire', air: 'Air', water: 'Water', earth: 'Earth' };
 
 /** Spells that bosses can cast, once each per quest. */
-export type DarkSpellId = 'darkbolt' | 'summon' | 'dreamdust' | 'firestorm' | 'tempest' | 'fear' | 'escape';
+export type DarkSpellId = 'darkbolt' | 'summon' | 'dreamdust' | 'firestorm' | 'tempest' | 'fear' | 'escape' | 'rust';
 export const DARK_SPELLS: Record<DarkSpellId, { name: string; text: string }> = {
   darkbolt: { name: 'Dark Bolt', text: '2 Body to a hero, who rolls 2 dice: each 5 or 6 saves 1.' },
   summon: { name: 'Summon', text: 'Calls helpers next to the caster.' },
@@ -165,6 +181,7 @@ export const DARK_SPELLS: Record<DarkSpellId, { name: string; text: string }> = 
   tempest: { name: 'Tempest', text: 'A hero loses their next turn.' },
   fear: { name: 'Dread', text: 'A hero is so scared that their next attack rolls only 1 die.' },
   escape: { name: 'Vanish', text: 'The caster disappears and turns up somewhere else.' },
+  rust: { name: 'Rust', text: "A hero's weapon rusts: it rolls 1 attack die less for the rest of the quest." },
 };
 
 /** How a hero looks: indexes into the colour lists in src/ui/heroArt.ts, and their extra (beard, helmet, hood, hat). */

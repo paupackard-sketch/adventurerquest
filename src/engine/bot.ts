@@ -1,6 +1,6 @@
 // A plain bot that plays the heroes: used by tests and balance runs, and later by the bot panel.
 import {
-  activeHero, attack, attackTargets, canHurt, canSearch, canSearchTreasure, castSpell, cellAt, drinkPotion, endTurn, goalsLeft,
+  activeHero, attack, attackTargets, canHurt, forceDoor, forceTargets, itemTargets, useItem, canSearch, canSearchTreasure, castSpell, cellAt, drinkPotion, endTurn, goalsLeft,
   idx, inside, isActiveMonster, isRevealed, lineOfSight, moveTo, reachable, roomOf, rollMove, searchSecretDoors,
   searchTreasure, spellTargets, standable, type GameState, type Pos,
 } from './game';
@@ -25,23 +25,46 @@ function distances(s: GameState, p: Pos): Map<number, number> {
   return dist;
 }
 
-const searchedByAnyone = (s: GameState, room: number) => s.heroes.some((h) => h.searchedRooms.includes(room));
+const searchedByAnyone = (s: GameState, room: number) => s.heroes.some((h) => !h.down && h.searchedRooms.includes(room)); // a fallen searcher may have found nothing
 
 function goals(s: GameState): Pos[] {
-  const seen = s.monsters.filter((m) => isActiveMonster(s, m) && canHurt(m, activeHero(s)));
-  if (seen.length) return seen.flatMap((m) => DIRS.map((d) => ({ x: m.x + d.x, y: m.y + d.y })));
+  const done = !goalsLeft(s).length;
+  const wayOut = s.cells.some((row, y) => [...row].some((c, x) => (c === 'E' || c === '>') && isRevealed(s, x, y)));
+  const leaving = done && wayOut && (s.quest.win?.exit || s.quest.win?.reach !== false);
+  const here = distances(s, activeHero(s));
+  const seen = s.monsters.filter((m) => isActiveMonster(s, m) && canHurt(m, activeHero(s))
+    && DIRS.some((d) => here.has(idx(s, m.x + d.x, m.y + d.y)))); // only monsters it can get to
+  if (seen.length && !leaving) return seen.flatMap((m) => DIRS.map((d) => ({ x: m.x + d.x, y: m.y + d.y })));
   const list: Pos[] = [];
   const me = activeHero(s);
   if (!me.carrying && s.waiting?.length) return s.waiting.flatMap((w) => DIRS.map((d) => ({ x: w.x + d.x, y: w.y + d.y })));
+  const beside = (p: Pos) => DIRS.map((d) => ({ x: p.x + d.x, y: p.y + d.y }));
   if (goalsLeft(s).every((g) => g.startsWith('bring '))) { // done, or only the prisoner left to lead out
     s.cells.forEach((row, y) => [...row].forEach((c, x) => c === '>' && list.push({ x, y })));
     if (s.quest.win?.reach !== false && list.length) return list;
+    if (s.quest.win?.exit) {
+      const exits: Pos[] = [];
+      s.cells.forEach((row, y) => [...row].forEach((c, x) => c === 'E' && isRevealed(s, x, y) && exits.push({ x, y })));
+      if (exits.length) return exits.flatMap((e) => (s.locks?.some((l) => l.x === e.x && l.y === e.y) ? beside(e) : [e]));
+    }
   }
+  // a locked door that can be forced is worth walking up to
+  for (const l of s.locks ?? []) if (l.lock !== 'never' && isRevealed(s, l.x, l.y)) list.push(...beside(l));
   for (let y = 0; y < s.height; y++) for (let x = 0; x < s.width; x++) {
     if (!isRevealed(s, x, y) || !standable(s, x, y)) continue;
     const room = roomOf(s, x, y);
     if (room > 0 && !searchedByAnyone(s, room)) list.push({ x, y });
     else if (cellAt(s, x, y) === '+' || DIRS.some((d) => inside(s, x + d.x, y + d.y) && !isRevealed(s, x + d.x, y + d.y))) list.push({ x, y });
+  }
+  return list;
+}
+
+/** With nothing else to do: rooms whose walls nobody has searched yet (a secret door may be the only way on). */
+function wallGoals(s: GameState): Pos[] {
+  const list: Pos[] = [];
+  for (let y = 0; y < s.height; y++) for (let x = 0; x < s.width; x++) {
+    const room = roomOf(s, x, y);
+    if (room > 0 && isRevealed(s, x, y) && standable(s, x, y) && !(s.wallSearched ?? []).includes(room)) list.push({ x, y });
   }
   return list;
 }
@@ -54,7 +77,8 @@ function score(s: GameState, from: Pos, targets: Pos[]): number {
 }
 
 function bestMove(s: GameState): Pos | null {
-  const targets = goals(s);
+  let targets = goals(s);
+  if (score(s, activeHero(s), targets) >= 999) targets = wallGoals(s);
   if (!targets.length) return null;
   let best: Pos | null = null;
   let bestScore = score(s, activeHero(s), targets);
@@ -72,6 +96,13 @@ function bestMove(s: GameState): Pos | null {
 function useSpells(s: GameState): void {
   const h = activeHero(s);
   if (s.turn.acted) return;
+  for (const a of ['firering', 'throwingdagger'] as const) {
+    const t = itemTargets(s, a).filter((m) => canHurt(m, h) && (m.maxBody > 1 || m.attack >= 4));
+    if (t.length && !attackTargets(s).some((m) => canHurt(m, h))) {
+      useItem(s, a, t[0].id);
+      return;
+    }
+  }
   for (const id of ['mend', 'coolspring'] as const) {
     const hurt = spellTargets(s, id).heroes.find((x) => x.body <= x.maxBody / 2);
     if (hurt) {
@@ -102,9 +133,11 @@ export function playHeroTurn(s: GameState): void {
     }
   };
   tryAttack();
+  const lock = forceTargets(s).find((l) => s.locks?.find((x) => x.x === l.x && x.y === l.y)?.lock !== 'never');
+  if (lock) forceDoor(s, lock.x, lock.y);
   useSpells(s);
   if (s.result !== 'playing') return;
-  if (!s.turn.acted || !attackTargets(s).length) {
+  if (!s.turn.moved && (!s.turn.acted || !attackTargets(s).length)) {
     rollMove(s);
     // walk in short hops so newly seen squares can change the plan
     for (let hop = 0; hop < 4 && !s.turn.moved && s.result === 'playing'; hop++) {
@@ -118,7 +151,8 @@ export function playHeroTurn(s: GameState): void {
   useSpells(s);
   const room = roomOf(s, h.x, h.y);
   if (!s.turn.acted && canSearchTreasure(s) && !searchedByAnyone(s, room)) searchTreasure(s);
-  if (!s.turn.acted && canSearch(s) && score(s, h, goals(s)) >= 999) searchSecretDoors(s);
+  const stuck = score(s, h, goals(s)) >= 999;
+  if (!s.turn.acted && canSearch(s) && stuck && (room <= 0 || !(s.wallSearched ?? []).includes(room) || score(s, h, wallGoals(s)) >= 999)) searchSecretDoors(s);
   if (s.result === 'playing') endTurn(s);
 }
 

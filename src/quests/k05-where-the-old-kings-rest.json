@@ -1,0 +1,55 @@
+{
+  "id": "k5",
+  "title": "Where the Old Kings Rest",
+  "pack": "The Siege of Hammerdeep",
+  "intro": "King Durmond built the great citadel, and he and his children sleep in a hall close by. 'Tread softly,' says Old Hesper. 'The second piece of the stone map is somewhere near them.'",
+  "goal": "Find the second piece of the stone map, then leave by the wooden exit door.",
+  "map": [
+    "#######################I##",
+    "#######################SS#",
+    "###......#.....########SS#",
+    "###......+.....#########,#",
+    "###......#.....#########,#",
+    "###......###=###########,#",
+    "#####+####.........#####,#",
+    "#####,##.+.........+.###,#",
+    "#####,####.........#####,#",
+    "E,,,,,####.........+.###,#",
+    "##########.........#####,#",
+    "########.+.........+.###,#",
+    "##########.........#####,#",
+    "#############+##########,#",
+    "#############,##########,#",
+    "#############,##########,#",
+    "#############,##########,#",
+    "#############,,,,,,,,,,,,#",
+    "##########################"
+  ],
+  "monsters": [
+    {"x": 8, "y": 7, "kind": "zombie"},
+    {"x": 8, "y": 11, "kind": "skeleton", "name": "Skeleton King", "move": 6, "attack": 3, "defend": 4, "body": 2, "mind": 0, "waits": "kings"},
+    {"x": 20, "y": 7, "kind": "skeleton", "name": "Skeleton King", "move": 6, "attack": 3, "defend": 4, "body": 2, "mind": 0, "waits": "kings"},
+    {"x": 20, "y": 9, "kind": "skeleton", "name": "Skeleton King", "move": 6, "attack": 3, "defend": 4, "body": 2, "mind": 0, "waits": "kings"},
+    {"x": 20, "y": 11, "kind": "skeleton", "name": "Skeleton King", "move": 6, "attack": 3, "defend": 4, "body": 2, "mind": 0, "waits": "kings"},
+    {"x": 5, "y": 3, "kind": "scamp"},
+    {"x": 6, "y": 4, "kind": "scamp"},
+    {"x": 2, "y": 9, "kind": "scamp"}
+  ],
+  "chests": [
+    {"x": 3, "y": 2, "note": "C"}
+  ],
+  "furniture": [
+    {"x": 13, "y": 8, "w": 2, "h": 3, "kind": "tomb"},
+    {"x": 11, "y": 2, "w": 2, "kind": "table"},
+    {"x": 10, "y": 4, "w": 2, "kind": "bookcase"},
+    {"x": 8, "y": 2, "kind": "cupboard"}
+  ],
+  "traps": [],
+  "notes": {
+    "C": {"text": "At the bottom of the chest lies the second piece of Nim's map!", "item": "the second map piece"}
+  },
+  "wanderer": "brute",
+  "win": {"find": "the second map piece", "exit": true, "reach": false},
+  "doorGroups": [[{"x": 9, "y": 7}, {"x": 9, "y": 11}, {"x": 19, "y": 7}, {"x": 19, "y": 9}, {"x": 19, "y": 11}]],
+  "reinforce": {"x": 22, "y": 17, "at": {"x": 24, "y": 3}, "kinds": ["raider", "scamp", "brute", "darkknight"], "pool": 10, "text": "Boots and drums echo down the passage behind you. A war band is on your trail. Hurry!"}
+}

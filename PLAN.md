@@ -23,6 +23,11 @@ Make a family dungeon board game in the style of the 1989 classic, played on a s
 
 It uses the Shattered Pixel Dungeon art we already have: hero sprites, monsters, items and dungeon tiles.
 
+## Standing rule for quests (Pau, 2026-12-26)
+Every quest pack, the ones already built and every one added later, matches its original as closely as possible:
+the same goals, monster counts and types, traps, treasure, special rules, wanderers and rewards, checked against the
+quest book before it ships (`docs/quest-audit.md`). Maps and story text stay our own.
+
 ## Direction (Pau, 2026-12-24)
 
 **Start as faithful to HeroQuest's rules as possible, using Shattered Pixel Dungeon's UI and art wherever we can.
@@ -250,3 +255,18 @@ That is enough to test whether the turns and dice feel fun before building the r
 - Not built yet: quest 10's random doors, quest 5's sliding throne, trapped chests, quest 7's stone potion,
   quest 12's self-dropping block.
 - Next: the expansion packs, in release order (check what the offline wiki copy and the fan PDFs cover first).
+
+### 2026-12-26: the second quest book, The Siege of Hammerdeep
+- Ten quests (k1-k10) matched to the classic first expansion, from `docs/kellars-keep-match.md`: our own maps,
+  names and story (Queen Isaveth trapped in Hammerdeep, Nim's stone map and Nim's Ledge), the originals' goals,
+  twists and monster counts. They follow quest 14 in the same campaign, under their own heading.
+- New rules (tests in `tests/keep.test.ts`): entry and exit doors on the board edge, fake exits, locked doors
+  (forced with Body or Mind, or opened by a guard's defeat), doors that open together, secret doors the monsters
+  open, a rolling boulder, a war party that keeps coming, linked trap doors, the burning forge, the Cloud of Chaos,
+  skeleton kings that wait, a shape-changer, a mind attack, a harmless statue, a guardian that appears and resists
+  all spells, the Rust spell, Throwing Daggers and the Ember Ring (used up), spell scrolls any hero can read, and
+  four dwarf potions in the Armoury once the second book starts.
+- Our own readings where the cards aren't in our references: dagger 2 attack dice; Ember Ring like Fire Burst;
+  Rust costs 1 attack die for the quest; the Sunrise Gate's magic lock opens for everyone once one hero passes.
+- Art to do: Skarn uses the Ember Witch picture and Nazzik the Warden's; Captain Murg a raider's.
+- Next: Return of the Witch Lord, then the other packs in release order.

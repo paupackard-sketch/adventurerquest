@@ -14,6 +14,18 @@ import q11 from './q11-bounty-in-the-bastion.json';
 import q12 from './q12-barrow-of-the-grey-king.json';
 import q13 from './q13-the-sunblade.json';
 import q14 from './q14-morvanes-tower.json';
+import k1 from './k01-the-stone-doorway.json';
+import k2 from './k02-the-champions-walk.json';
+import k3 from './k03-the-winding-way.json';
+import k4 from './k04-the-sleeping-forge.json';
+import k5 from './k05-where-the-old-kings-rest.json';
+import k6 from './k06-skarns-citadel.json';
+import k7 from './k07-the-dawnward-road.json';
+import k8 from './k08-durmonds-diggings.json';
+import k9 from './k09-the-sunrise-gate.json';
+import k10 from './k10-nims-ledge.json';
 
 export const QUESTS: Quest[] = [q1 as Quest, q2 as Quest, q3 as Quest, q4 as Quest, q5 as Quest, q6 as Quest, q7 as Quest, 
-  q8 as Quest, q9 as Quest, q10 as Quest, q11 as Quest, q12 as Quest, q13 as Quest, q14 as Quest];
+  q8 as Quest, q9 as Quest, q10 as Quest, q11 as Quest, q12 as Quest, q13 as Quest, q14 as Quest,
+  k1 as Quest, k2 as Quest, k3 as Quest, k4 as Quest, k5 as Quest,
+  k6 as Quest, k7 as Quest, k8 as unknown as Quest, k9 as Quest, k10 as Quest];

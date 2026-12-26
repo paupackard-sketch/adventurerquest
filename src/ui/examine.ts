@@ -33,6 +33,7 @@ export const FURNITURE_INFO: Record<FurnitureKind, [string, string]> = {
   fireplace: ['Fireplace', 'A fireplace with a crackling fire.'],
   statue: ['Statue', 'A carved stone figure. This one does not move.'],
   well: ['Well', 'An old well. You hear water far below.'],
+  forge: ['Dwarven forge', 'A great forge where dwarves made the finest weapons. Burning embers fly out: a hero who ends a turn in this room may get burnt (not Tilda, who knows forges well).'],
 };
 
 export const TRAP_INFO: Record<TrapType, [string, string]> = {
@@ -43,6 +44,7 @@ export const TRAP_INFO: Record<TrapType, [string, string]> = {
   gas: ['Trapped chest', 'A puff of poison gas waits inside. Searching this room for treasure before the trap is disarmed hurts the searcher.'],
   closing: ['Loose ceiling block', 'A huge block hangs above. Once every hero has gone past, it falls and closes the way for good.'],
   block: ['Falling stones', 'Stones fall from the ceiling: the hero is pushed back and the square is blocked by rubble for good.'],
+  blast: ['Trapped chest', 'The lock is rigged to explode. Searching this room for treasure before the trap is disarmed hurts the searcher.'],
 };
 
 export const CELL_INFO: Record<string, [string, string]> = {
@@ -55,4 +57,7 @@ export const CELL_INFO: Record<string, [string, string]> = {
   '>': ['Stairs', 'The way out of the dungeon.'],
   'x': ['Rubble', 'Fallen stones block the way.'],
   '=': ['Wall', 'Solid rock and brick.'], // secret doors look like wall until found
+  'I': ['Iron door', 'The great iron door you came in by. It has shut behind you.'],
+  'E': ['Exit door', 'A wooden door in the outer wall: the way out of this part of the dungeon.'],
+  'F': ['Exit door', 'A wooden door in the outer wall. Is it really the way out?'],
 };

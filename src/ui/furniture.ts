@@ -75,6 +75,14 @@ export function drawFurniture(ctx: CanvasRenderingContext2D, tiles: HTMLImageEle
       px(ctx, '#e06010', X + 5, Y + H - 5, W - 10, 3);
       px(ctx, '#ffc030', X + 6, Y + H - 6, W - 12, 2);
       break;
+    case 'forge':
+      px(ctx, outline, X + 1, Y + 1, W - 2, H - 2);
+      px(ctx, '#4a4a52', X + 2, Y + 2, W - 4, H - 4);
+      px(ctx, '#2a1a10', X + 4, Y + 4, W - 8, H - 8);
+      px(ctx, '#e04010', X + 5, Y + 5, W - 10, H - 10);
+      px(ctx, '#ffb020', X + 6, Y + H / 2, W - 12, 2);
+      px(ctx, '#ffe080', X + W / 2 - 1, Y + 6, 2, 2);
+      break;
     default:
       px(ctx, '#555', X + 3, Y + 3, W - 6, H - 6);
   }

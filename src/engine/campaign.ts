@@ -1,5 +1,5 @@
 // The campaign: which quests are done, and what the party carries between quests.
-import { ARMOUR, WEAPONS, type ArmourId, type SpellGroup, type WeaponId } from './data';
+import { ARMOUR, SHOP_POTIONS, WEAPONS, type ArmourId, type PotionKind, type SpellGroup, type WeaponId } from './data';
 import { defaultSpells, kitsAfter, startingKits, type GameState, type Kit } from './game';
 
 export interface Campaign {
@@ -38,11 +38,13 @@ export function finishQuest(c: Campaign, game: GameState, questIndex: number, qu
   return notes;
 }
 
-export type ShopItem = { kind: 'weapon'; id: WeaponId } | { kind: 'armour'; id: ArmourId };
+export type ShopItem = { kind: 'weapon'; id: WeaponId } | { kind: 'armour'; id: ArmourId } | { kind: 'potion'; id: PotionKind };
+const potionCost = (id: PotionKind) => SHOP_POTIONS.find((p) => p.id === id)?.cost ?? 0;
 
 /** Why a hero can't buy an item, or null if they can. */
 export function whyNot(kit: Kit, item: ShopItem): string | null {
   const wizard = kit.id === 'ossian';
+  if (item.kind === 'potion') return kit.gold < potionCost(item.id) ? 'Not enough gold' : null;
   if (item.kind === 'weapon') {
     const w = WEAPONS[item.id];
     if (kit.weapon === item.id) return 'Already has it';
@@ -63,7 +65,10 @@ export function whyNot(kit: Kit, item: ShopItem): string | null {
 
 export function buy(kit: Kit, item: ShopItem): boolean {
   if (whyNot(kit, item)) return false;
-  if (item.kind === 'weapon') {
+  if (item.kind === 'potion') {
+    kit.gold -= potionCost(item.id);
+    kit.potions.push(item.id);
+  } else if (item.kind === 'weapon') {
     kit.gold -= WEAPONS[item.id].cost;
     kit.weapon = item.id;
   } else {

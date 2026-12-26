@@ -3,14 +3,14 @@
 import { QUESTS } from './quests';
 import { SAVE_PREFIX } from './config';
 import {
-  ARMOUR, ARTIFACTS, GROUP_NAMES, HEROES, POTIONS, SPELL_GROUPS, SPELL_HELP, SPELLS, SPRITE_FRAMES, WEAPONS,
-  type ArmourId, type Face, type SpellGroup, type SpellId, type WeaponId,
+  ARMOUR, ARTIFACTS, GROUP_NAMES, HEROES, POTIONS, SHOP_POTIONS, SPELL_GROUPS, SPELL_HELP, SPELLS, SPRITE_FRAMES, WEAPONS,
+  type ArmourId, type ArtifactId, type Face, type SpellGroup, type SpellId, type WeaponId,
 } from './engine/data';
 import {
   activeHero, allyAt, attack, attackTargets, canUseRing, furnitureAt, useHomingRing, attackDice, canSearch, canSearchTreasure, castSpell, cellAt, chestAt,
   defendDice, disarm, disarmTargets, drinkPotion, endTurn, goalsLeft, heroName, idx, isRevealed, loadText, moveTo,
   newGame, rangedDice, reachable, rollMove, saveText, searchSecretDoors, searchTraps, searchTreasure, spellDef,
-  spellTargets, type GameState, type Pos, type TrapType,
+  spellTargets, forceDoor, forceTargets, inCloud, itemTargets, lockAt, useItem, type GameState, type Pos, type TrapType,
 } from './engine/game';
 import { buy, finishQuest, newCampaign, whyNot, type Campaign, type ShopItem } from './engine/campaign';
 import { drawFurniture } from './ui/furniture';
@@ -25,7 +25,8 @@ const TILE = 16;
 const FONT = 'SpdPixel';
 const SAVE_GAME = `${SAVE_PREFIX}save`;
 const SAVE_CAMPAIGN = `${SAVE_PREFIX}campaign`;
-const TILESETS = ['sewers', 'sewers', 'sewers', 'sewers', 'prison', 'prison', 'prison', 'prison', 'caves', 'caves', 'caves', 'city', 'city', 'halls'];
+const TILESETS = ['sewers', 'sewers', 'sewers', 'sewers', 'prison', 'prison', 'prison', 'prison', 'caves', 'caves', 'caves', 'city', 'city', 'halls',
+  'city', 'city', 'caves', 'city', 'city', 'city', 'caves', 'caves', 'city', 'caves']; // second quest book: the dwarf halls and mines
 
 // positions in environment/tiles_*.png (SPD DungeonTileSheet)
 const T = {
@@ -60,7 +61,7 @@ let questIndex = 0;
 let state: GameState | null = null;
 let animating = false;
 let anim: { heroIndex: number; at: Pos } | null = null;
-type Mode = { type: 'spell'; id: SpellId } | { type: 'disarm' } | null;
+type Mode = { type: 'spell'; id: SpellId } | { type: 'disarm' } | { type: 'item'; a: ArtifactId } | { type: 'force' } | null;
 let mode: Mode = null;
 
 // ---------- saving ----------
@@ -148,6 +149,27 @@ function drawBoard(): void {
       if (c === '+') tile(T.door, x, y);
       if (c === '/') tile(T.doorOpen, x, y);
       if (c === 'x') tile(T.rubble, x, y);
+      if (c === 'I' || c === 'E' || c === 'F') {
+        tile(c === 'I' ? T.door : T.door, x, y);
+        ctx.fillStyle = c === 'I' ? 'rgba(90,100,120,0.65)' : 'rgba(60,140,60,0.35)'; // iron grey, or the green of a way out
+        ctx.fillRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
+      }
+      if (lockAt(s, x, y)) { // a padlock
+        ctx.fillStyle = '#ffd040';
+        ctx.fillRect(x * TILE + 6, y * TILE + 8, 5, 4);
+        ctx.strokeStyle = '#ffd040';
+        ctx.strokeRect(x * TILE + 7.5, y * TILE + 5.5, 2, 3);
+      }
+      if (inCloud(s, x, y)) {
+        ctx.fillStyle = 'rgba(150,60,200,0.45)';
+        ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
+      }
+      if (s.quest.trapDoors?.some((q) => q.x === x && q.y === y)) { // a wooden hatch
+        ctx.fillStyle = '#6b4423';
+        ctx.fillRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
+        ctx.fillStyle = '#3a220e';
+        for (let i = 4; i < 14; i += 3) ctx.fillRect(x * TILE + 2, y * TILE + i, TILE - 4, 1);
+      }
       if (chestAt(s, x, y)) ctx.drawImage(images.items, CHEST.x, CHEST.y, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
       const magic = s.quest.magicDoors?.[`${x},${y}`];
       if (magic !== undefined && (c === '+' || c === '/')) {
@@ -156,6 +178,19 @@ function drawBoard(): void {
         ctx.fillText(String(magic), x * TILE + 1, y * TILE + 7);
       }
     }
+  }
+  if (s.boulder?.on && !s.boulder.done && isRevealed(s, s.boulder.x, s.boulder.y)) {
+    const b = s.boulder;
+    ctx.fillStyle = '#1a120b';
+    ctx.beginPath();
+    ctx.arc(b.x * TILE + 8, b.y * TILE + 8, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8a8478';
+    ctx.beginPath();
+    ctx.arc(b.x * TILE + 8, b.y * TILE + 8, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#a8a294';
+    ctx.fillRect(b.x * TILE + 5, b.y * TILE + 4, 3, 2);
   }
   for (const f of s.furniture) if (isRevealed(s, f.x, f.y)) drawFurniture(ctx, tiles, f);
   for (const t of s.traps) {
@@ -229,6 +264,10 @@ function drawBoard(): void {
     t.monsters.forEach((m) => box(m, '#c070ff'));
   } else if (mode?.type === 'disarm') {
     disarmTargets(s).forEach((t) => box(t, '#ffe066'));
+  } else if (mode?.type === 'item') {
+    itemTargets(s, mode.a).forEach((m) => box(m, '#ff8040'));
+  } else if (mode?.type === 'force') {
+    forceTargets(s).forEach((p) => box(p, '#ffe066'));
   }
 }
 
@@ -342,12 +381,14 @@ function renderPanel(): void {
   if (s.result === 'playing') {
     if (mode?.type === 'spell') help = `Tap who to cast ${spellDef(mode.id).name} on.`;
     else if (mode?.type === 'disarm') help = 'Tap the trap to disarm.';
+    else if (mode?.type === 'item') help = `Tap a monster to use the ${ARTIFACTS[mode.a].name} on.`;
+    else if (mode?.type === 'force') help = 'Tap the locked door to try.';
     else if (s.turn.moveRoll && !s.turn.moved) help = `Tap a yellow square to walk there: ${s.turn.stepsLeft} square${s.turn.stepsLeft === 1 ? '' : 's'} left. You can stop on the way and look around.`;
     else if (attackTargets(s).length) help = 'Tap a monster with a red box to attack it.';
     else if (!s.turn.moveRoll && !s.turn.moved) help = s.turn.acted ? 'Tap the dice to roll and move, or end your turn.' : 'Tap the dice to roll and move, or do your action first.';
     else help = s.turn.acted ? 'End your turn.' : 'Do an action, or end your turn.';
     const left = goalsLeft(s);
-    help += left.length ? ` Goal: ${left.join(', ')}.` : s.quest.win?.reach !== false ? ' Goal: reach the stairs.' : '';
+    help += left.length ? ` Goal: ${left.join(', ')}.` : s.quest.win?.exit ? ' Goal: leave by the exit door.' : s.quest.win?.reach !== false ? ' Goal: reach the stairs.' : '';
   }
   $('#turnHelp').textContent = help;
 
@@ -389,6 +430,31 @@ function renderPanel(): void {
         }));
       }
       if (canUseRing(s)) row(button('Use the Homing Ring', true, () => act(() => useHomingRing(s))));
+      const locks = forceTargets(s);
+      if (locks.length) row(button('Try the locked door', true, () => {
+        if (locks.length === 1) act(() => forceDoor(s, locks[0].x, locks[0].y));
+        else { mode = { type: 'force' }; render(); }
+      }));
+      const usable = [...new Set(h.artifacts)].filter((a) => itemTargets(s, a).length);
+      if (usable.length) row(...usable.map((a) => {
+        const n = h.artifacts.filter((x) => x === a).length;
+        const b = button(`${a === 'throwingdagger' ? 'Throw' : 'Use'} ${ARTIFACTS[a].name}${n > 1 ? ` (${n})` : ''}`, true, () => {
+          const t = itemTargets(s, a);
+          if (t.length === 1) act(() => useItem(s, a, t[0].id));
+          else { mode = { type: 'item', a }; render(); }
+        });
+        b.title = ARTIFACTS[a].text;
+        return b;
+      }));
+      if (h.scrolls?.length) {
+        row(...h.scrolls.map((id) => {
+          const b = button(`Scroll: ${spellDef(id).name}`, true, () => openSpell(id), 'spell');
+          b.onmouseenter = () => showTip(id, b);
+          b.onmouseleave = hideTip;
+          if (s.turn.acted || h.asleep) b.classList.add('dim');
+          return b;
+        }));
+      }
       if (h.potions.length) {
         row(...h.potions.map((p, i) => {
           const b = button(`Drink ${POTIONS[p].name}`, true, () => act(() => drinkPotion(s, i)));
@@ -506,6 +572,7 @@ function showCampaign(): void {
   box.append(el('p', `Gold: ${gold}`));
   const list = el('div', '', 'questList');
   QUESTS.forEach((q, i) => {
+    if (q.pack && q.pack !== QUESTS[i - 1]?.pack) list.append(el('h2', esc(q.pack)));
     const done = c.completed.includes(q.id);
     const open = done || i <= c.current;
     const b = button(`${i + 1}. ${q.title}${done ? ' ✓' : ''}`, open, () => startQuest(i), i === c.current && !done ? 'main' : '');
@@ -529,7 +596,9 @@ function showArmoury(heroIndex: number): void {
   const head = el('div', '', 'row center');
   head.append(heroPic(kit, 4), el('div', `<b>${kit.name || def.name} the ${def.role}</b><br>Gold: ${kit.gold}<br>` +
     `Weapon: ${WEAPONS[kit.weapon].name}<br>Armour: ${kit.armour.map((a) => ARMOUR[a].name).join(', ') || 'none'}` +
-    `${kit.artifacts.length ? `<br>Treasures: ${kit.artifacts.map((a) => ARTIFACTS[a].name).join(', ')}` : ''}`));
+    `${kit.artifacts.length ? `<br>Treasures: ${kit.artifacts.map((a) => ARTIFACTS[a].name).join(', ')}` : ''}` +
+    `${kit.potions.length ? `<br>Potions: ${kit.potions.map((p) => POTIONS[p].name).join(', ')}` : ''}` +
+    `${kit.scrolls?.length ? `<br>Scrolls: ${kit.scrolls.map((id) => spellDef(id).name).join(', ')}` : ''}`));
   box.append(head);
   const table = el('div', '', 'shop');
   const item = (it: ShopItem, label: string, cost: number, text: string) => {
@@ -544,6 +613,9 @@ function showArmoury(heroIndex: number): void {
     item({ kind: 'weapon', id }, w.name, w.cost, `${w.dice} attack ${w.dice === 1 ? 'die' : 'dice'}${notes ? `; ${notes}` : ''}.`);
   });
   (Object.keys(ARMOUR) as ArmourId[]).forEach((id) => item({ kind: 'armour', id }, ARMOUR[id].name, ARMOUR[id].cost, ARMOUR[id].text));
+  if (QUESTS.findIndex((q) => q.pack) >= 0 && c.current >= QUESTS.findIndex((q) => q.pack)) { // the dwarves sell potions from the second book on
+    SHOP_POTIONS.forEach((p) => item({ kind: 'potion', id: p.id }, POTIONS[p.id].name, p.cost, POTIONS[p.id].text));
+  }
   box.append(table);
   box.append(button('Back to the campaign', true, showCampaign, 'main'));
 }
@@ -641,6 +713,17 @@ function examineAt(s: GameState, c: Pos): void {
       show(...TRAP_INFO[trap.type]);
     } else if (chestAt(s, c.x, c.y)) {
       show('Chest', 'A wooden chest. Search the room for treasure to open it.');
+    } else if (s.boulder?.on && !s.boulder.done && s.boulder.x === c.x && s.boulder.y === c.y) {
+      show('Giant boulder', 'A huge round stone rolling down the passage. Each monster turn it rolls 2 dice squares, and hurts anyone it rolls over. Get out of its way!');
+    } else if (lockAt(s, c.x, c.y)) {
+      const l = lockAt(s, c.x, c.y)!;
+      show('Locked door', l.lock === 'body' ? 'This door is stuck fast. A hero beside it can try to force it open: roll 2 dice, and it opens on less than their starting Body. A failed try ends the turn.'
+        : l.lock === 'mind' ? 'A magic lock seals this door. A hero beside it can try: roll 2 dice, and it opens on their Mind or less (Tilda, a dwarf, rolls only 1 die). A failed try ends the turn.'
+        : 'This door will not budge, however hard you push. Something else must open it.');
+    } else if (s.quest.trapDoors?.some((q) => q.x === c.x && q.y === c.y)) {
+      show('Trap door', 'A wooden hatch in the floor. Step on it to drop into a tunnel and come out at the other trap door. The tunnel is rough: it may cost 1 Body.');
+    } else if (inCloud(s, c.x, c.y)) {
+      show('Cloud of Chaos', 'A thick purple cloud fills this room. Monsters stay out. A hero who steps in gets lost and rolls a die: they may stumble back out, find a hidden door, or get bitten by the cloud.');
     } else {
       const magic = s.quest.magicDoors?.[`${c.x},${c.y}`];
       if (magic !== undefined && '+/'.includes(cellAt(s, c.x, c.y))) show(`Magic door ${magic}`, 'Walk into it and roll 2 dice: you step out of the door with that number. A 2 or a 12 sends you back to the start.');
@@ -756,6 +839,16 @@ function onBoardClick(e: MouseEvent): void {
   }
   if (mode?.type === 'disarm') {
     if (disarmTargets(s).some((t) => t.x === c.x && t.y === c.y)) act(() => disarm(s, c.x, c.y));
+    return;
+  }
+  if (mode?.type === 'item') {
+    const a = mode.a;
+    const m = itemTargets(s, a).find((x) => x.x === c.x && x.y === c.y);
+    if (m) act(() => useItem(s, a, m.id));
+    return;
+  }
+  if (mode?.type === 'force') {
+    if (forceTargets(s).some((p) => p.x === c.x && p.y === c.y)) act(() => forceDoor(s, c.x, c.y));
     return;
   }
   const target = attackTargets(s).find((m) => m.x === c.x && m.y === c.y);

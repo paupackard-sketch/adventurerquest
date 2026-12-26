@@ -1,0 +1,79 @@
+{
+  "id": "k9",
+  "title": "The Sunrise Gate",
+  "pack": "The Siege of Hammerdeep",
+  "intro": "You are closer to the queen than ever. Ahead stands the Sunrise Gate, locked with old dwarf magic and surely well guarded. 'Keep the four map pieces safe,' says Old Hesper. 'Beyond the gate you will need them.'",
+  "goal": "Open the Sunrise Gate and go through it.",
+  "map": [
+    "#############E############",
+    "############,,############",
+    "############,,############",
+    "###.....####,,####.....###",
+    "###.....####,,####.....###",
+    "###.....####,,####.....###",
+    "###.....####+#####.....###",
+    "###.....#........#.....###",
+    "#####+###........###+#####",
+    "#,,,,,,,+........+,,,,,,,#",
+    "#,##+####........#+##+##,#",
+    "#,#...#..#########..#..#,#",
+    "#,#...+..#....#..#..+..#,#",
+    "#,#...#..#....#..#..#..#,#",
+    "#,#...#..#....#..#..#..#,#",
+    "#SS#######....#..#######,#",
+    "ISS########+###+########,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "##########################"
+  ],
+  "monsters": [
+    {"x": 15, "y": 13, "kind": "brute", "name": "Shape-changer", "shapechanger": true},
+    {"x": 18, "y": 12, "kind": "darkknight", "name": "Nazzik", "tag": "nazzik", "sprite": "warden", "mindAttack": true},
+    {"x": 9, "y": 10, "kind": "brute"},
+    {"x": 11, "y": 10, "kind": "brute"},
+    {"x": 14, "y": 10, "kind": "brute"},
+    {"x": 16, "y": 10, "kind": "brute"},
+    {"x": 10, "y": 8, "kind": "darkknight"},
+    {"x": 15, "y": 8, "kind": "darkknight"},
+    {"x": 11, "y": 13, "kind": "darkknight"},
+    {"x": 11, "y": 15, "kind": "darkknight"},
+    {"x": 22, "y": 12, "kind": "darkknight"},
+    {"x": 21, "y": 13, "kind": "darkknight"},
+    {"x": 12, "y": 2, "kind": "scamp"},
+    {"x": 13, "y": 2, "kind": "scamp"},
+    {"x": 3, "y": 3, "kind": "scamp"},
+    {"x": 5, "y": 3, "kind": "scamp"},
+    {"x": 7, "y": 3, "kind": "raider"},
+    {"x": 6, "y": 4, "kind": "raider"},
+    {"x": 18, "y": 4, "kind": "scamp"},
+    {"x": 20, "y": 4, "kind": "scamp"},
+    {"x": 22, "y": 4, "kind": "raider"},
+    {"x": 3, "y": 11, "kind": "scamp"},
+    {"x": 5, "y": 11, "kind": "scamp"},
+    {"x": 5, "y": 9, "kind": "raider"},
+    {"x": 20, "y": 9, "kind": "raider"},
+    {"x": 24, "y": 9, "kind": "raider"},
+    {"x": 24, "y": 17, "kind": "raider"}
+  ],
+  "chests": [
+    {"x": 8, "y": 11, "note": "C"}
+  ],
+  "furniture": [
+    {"x": 4, "y": 4, "w": 2, "h": 3, "kind": "table"},
+    {"x": 18, "y": 3, "w": 4, "kind": "rack"},
+    {"x": 3, "y": 14, "w": 3, "kind": "bookcase"},
+    {"x": 10, "y": 12, "h": 4, "kind": "fireplace"},
+    {"x": 12, "y": 12, "w": 2, "h": 3, "kind": "bench"},
+    {"x": 19, "y": 13, "h": 2, "kind": "altar"}
+  ],
+  "traps": [
+    {"x": 7, "y": 11, "type": "spear"},
+    {"x": 7, "y": 13, "type": "spear"},
+    {"x": 7, "y": 12, "type": "pit"}
+  ],
+  "notes": {
+    "C": {"text": "The chest is empty."}
+  },
+  "wanderer": "brute",
+  "win": {"exit": true, "reach": false},
+  "locks": [{"x": 13, "y": 0, "lock": "mind"}]
+}
