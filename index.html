@@ -10,10 +10,12 @@
       #app { display: flex; height: 100%; }
       #app.wide { flex-direction: row; }
       #app.tall { flex-direction: column; }
+      #app.tall #boardWrap { align-items: flex-end; } /* free room goes to the top, where the dice are */
       #boardWrap { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
       canvas { image-rendering: pixelated; cursor: pointer; }
       #panel { background: #2a241c; border: 3px solid #6b5a40; box-sizing: border-box; padding: 10px; overflow-y: auto;
         display: flex; flex-direction: column; gap: 8px; }
+      #panel > * { flex-shrink: 0; } /* a full panel scrolls; its parts never slide over each other */
       #app.wide #panel { width: 380px; height: 100%; border-width: 0 0 0 3px; }
       #app.tall #panel { height: 46%; border-width: 3px 0 0 0; }
       #turn { font-size: 24px; color: #ffe066; text-align: center; }

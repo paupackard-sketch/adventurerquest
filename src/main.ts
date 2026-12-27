@@ -118,7 +118,7 @@ function drawBoard(): void {
   const dpr = window.devicePixelRatio || 1;
   // whole-number zoom keeps pixels even; below 3x that wastes too much room, so allow steps of a half
   const fit = Math.min((wrap.clientWidth * dpr) / w, (wrap.clientHeight * dpr) / h);
-  const zoom = fit >= 3 ? Math.floor(fit) : Math.max(1, Math.floor(fit * 2) / 2);
+  const zoom = fit >= 3 ? Math.floor(fit) : fit < 1 ? fit : Math.floor(fit * 2) / 2; // a small window shows the whole board, never cut off
   canvas.width = Math.round(w * zoom);
   canvas.height = Math.round(h * zoom);
   canvas.style.width = `${canvas.width / dpr}px`;
@@ -825,6 +825,18 @@ async function walk(heroIndex: number, path: Pos[]): Promise<void> {
   render();
 }
 
+/** Two heroes can share a square (both fell into the same pit): ask which one is meant. */
+function chooseHero(heroes: GameState['heroes'], then: (h: GameState['heroes'][number]) => void): void {
+  const box = windowBox();
+  box.append(el('p', 'They are on the same square. Who do you mean?'));
+  const row = el('div', '', 'row center');
+  row.append(
+    ...heroes.map((h) => button(`${heroName(h)} (Body ${h.body}/${h.maxBody})`, true, () => { closeWindow(); then(h); }, 'main')),
+    button('Close', true, closeWindow),
+  );
+  box.append(row);
+}
+
 function onBoardClick(e: MouseEvent): void {
   const s = state;
   if (s && examining) {
@@ -836,9 +848,10 @@ function onBoardClick(e: MouseEvent): void {
   if (mode?.type === 'spell') {
     const id = mode.id;
     const t = spellTargets(s, id);
-    const hi = t.heroes.findIndex((x) => x.x === c.x && x.y === c.y);
+    const here = t.heroes.filter((x) => x.x === c.x && x.y === c.y);
     const m = t.monsters.find((x) => x.x === c.x && x.y === c.y);
-    if (hi >= 0) act(() => castSpell(s, id, { hero: s.heroes.indexOf(t.heroes[hi]) }));
+    if (here.length > 1) chooseHero(here, (h) => act(() => castSpell(s, id, { hero: s.heroes.indexOf(h) })));
+    else if (here.length) act(() => castSpell(s, id, { hero: s.heroes.indexOf(here[0]) }));
     else if (m) act(() => castSpell(s, id, { monster: m.id }));
     return;
   }
