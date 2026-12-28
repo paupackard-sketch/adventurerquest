@@ -19,6 +19,13 @@ export const BOSS_INFO: Record<string, string> = {
   warden: 'The masked lord of the barrow, guarding its treasure. Very hard to bring down.',
   greyking: 'The pale ghost of an ancient king, bound to his barrow.',
   morvane: 'The grey sorcerer himself, Hesper\'s old rival. He casts dark spells and calls up help.',
+  mist: 'A cold, grey death mist that drifts along the passages. It hurts every hero it flows over. Weapons pass straight through it: only the Sunblade or a Gust spell can stop it.',
+  palerider: 'A skeleton captain of the Grey King\'s riders. Faster and much tougher than a plain skeleton.',
+  grimtusk: 'A great stone guardian. It waits until everyone is in its hall, and its grey breath clouds the mind.',
+  rattlejaw: 'The bony captain of the Lost Company. If his troops start to fall, he runs for the stairs.',
+  gloomwatch: 'One of the Grey King\'s own guards: fast, strong and hard to hurt.',
+  nettla: 'Nettla, the Hex Queen. Only fire magic can touch her, and she flees when badly hurt.',
+  warstatue: 'A stone statue of a raider, blocking the passage. Strike it and your weapon shatters!',
 };
 
 export const FURNITURE_INFO: Record<FurnitureKind, [string, string]> = {

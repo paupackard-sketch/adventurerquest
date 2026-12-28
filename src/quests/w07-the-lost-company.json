@@ -1,0 +1,395 @@
+{
+  "id": "w7",
+  "title": "The Lost Company",
+  "intro": "You have slipped out of the prison, but the Grey King will surely follow. These halls belong to Captain Rattlejaw and the Lost Company, the King's oldest soldiers. 'Safety lies through the exit door,' says Old Hesper.",
+  "goal": "Find the wooden exit door and leave through it.",
+  "pack": "The Grey King Rises",
+  "map": [
+    "##########################",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,#####,##########,#####,#",
+    "#,#...#,##########,#...#,#",
+    "#,+...=,##########,#...#,#",
+    "#,#...#,,,,,,,,,,,,=...+,#",
+    "#,#...#,##########,#...#,#",
+    "#,#####,#........#,#...#,#",
+    "#,#>..#,#........#,#####,#",
+    "#,#.SS+,+........+,#...#,E",
+    "#,#SS.#,#........#,#...#,#",
+    "#,#####,#........#,#...#,#",
+    "#,#...#,##########,#...+,#",
+    "#,=...#,,,,,,,,,,,,#...#,#",
+    "#,#...+,##########,#...#,#",
+    "#,#...#,##########,#...#,#",
+    "#,#####,##########,#####,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "##########################"
+  ],
+  "monsters": [
+    {
+      "x": 21,
+      "y": 11,
+      "kind": "zombie"
+    },
+    {
+      "x": 4,
+      "y": 13,
+      "kind": "zombie"
+    },
+    {
+      "x": 9,
+      "y": 7,
+      "kind": "darkknight",
+      "name": "Captain Rattlejaw",
+      "tag": "rattlejaw",
+      "move": 8,
+      "attack": 5,
+      "defend": 6,
+      "body": 3,
+      "mind": 4,
+      "flees": {
+        "x": 3,
+        "y": 8
+      },
+      "dropsArtifact": "hareboots",
+      "dropsScroll": "rockwalk",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 12,
+      "y": 8,
+      "kind": "skeleton",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 9,
+      "y": 11,
+      "kind": "skeleton",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 10,
+      "y": 8,
+      "kind": "skeleton",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 16,
+      "y": 10,
+      "kind": "skeleton",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 14,
+      "y": 10,
+      "kind": "skeleton",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 15,
+      "y": 7,
+      "kind": "skeleton",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 12,
+      "y": 10,
+      "kind": "skeleton",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 15,
+      "y": 11,
+      "kind": "skeleton",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 13,
+      "y": 7,
+      "kind": "skeleton",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 16,
+      "y": 8,
+      "kind": "skeleton",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 10,
+      "y": 10,
+      "kind": "skeleton",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 13,
+      "y": 11,
+      "kind": "skeleton",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 11,
+      "y": 7,
+      "kind": "zombie",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 14,
+      "y": 8,
+      "kind": "zombie",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 11,
+      "y": 11,
+      "kind": "zombie",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 13,
+      "y": 10,
+      "kind": "zombie",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 16,
+      "y": 11,
+      "kind": "mummy",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 14,
+      "y": 7,
+      "kind": "mummy",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 11,
+      "y": 10,
+      "kind": "mummy",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 14,
+      "y": 11,
+      "kind": "mummy",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 12,
+      "y": 7,
+      "kind": "darkknight",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 15,
+      "y": 8,
+      "kind": "darkknight",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    },
+    {
+      "x": 9,
+      "y": 10,
+      "kind": "darkknight",
+      "dormant": true,
+      "frozen": true,
+      "wakeDoor": {
+        "x": 17,
+        "y": 9
+      }
+    }
+  ],
+  "chests": [],
+  "furniture": [
+    {
+      "x": 3,
+      "y": 3,
+      "w": 2,
+      "kind": "rack"
+    },
+    {
+      "x": 21,
+      "y": 15,
+      "w": 2,
+      "kind": "tomb"
+    }
+  ],
+  "traps": [
+    {
+      "x": 1,
+      "y": 12,
+      "type": "pit"
+    },
+    {
+      "x": 13,
+      "y": 5,
+      "type": "pit"
+    },
+    {
+      "x": 24,
+      "y": 11,
+      "type": "pit"
+    },
+    {
+      "x": 12,
+      "y": 17,
+      "type": "pit"
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "type": "spear"
+    },
+    {
+      "x": 18,
+      "y": 3,
+      "type": "spear"
+    },
+    {
+      "x": 7,
+      "y": 15,
+      "type": "spear"
+    },
+    {
+      "x": 18,
+      "y": 15,
+      "type": "spear"
+    },
+    {
+      "x": 10,
+      "y": 13,
+      "type": "spear"
+    },
+    {
+      "x": 16,
+      "y": 1,
+      "type": "spear"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "type": "spear"
+    }
+  ],
+  "notes": {},
+  "wanderer": "darkknight",
+  "win": {
+    "exit": true,
+    "reach": false
+  }
+}

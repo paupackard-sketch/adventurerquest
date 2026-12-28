@@ -1,0 +1,296 @@
+{
+  "id": "w8",
+  "title": "The Crumbling Caves",
+  "intro": "No living soul has walked these caves before. The walking dead stir in the dark, and the roof groans as if it might fall at any moment. 'Do not linger,' says Old Hesper, 'for Morvane can wake more of them.'",
+  "goal": "Find the wooden exit door and leave through it.",
+  "pack": "The Grey King Rises",
+  "map": [
+    "##########################",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,######,########,######,#",
+    "#,#>...#,#......#,#....#,#",
+    "#,#.SS.#,#......+,#....#,#",
+    "#,#.SS.+,+......#,+....#,#",
+    "#,#....#,#......#,#....#,#",
+    "#,#....#,#......#,#....#,#",
+    "#,###+##,###+####,###+##,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,###+##,####+###,###+##,#",
+    "#,#....#,#......#,#....#,#",
+    "#,#....#,+......#,#....#,#",
+    "#,#....+,#......+,#....#,E",
+    "#,#....#,#......#,+....#,#",
+    "#,#....#,#......#,#....#,#",
+    "#,######,########,######,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "##########################"
+  ],
+  "monsters": [
+    {
+      "x": 12,
+      "y": 4,
+      "kind": "skeleton"
+    },
+    {
+      "x": 15,
+      "y": 5,
+      "kind": "skeleton"
+    },
+    {
+      "x": 10,
+      "y": 4,
+      "kind": "zombie"
+    },
+    {
+      "x": 13,
+      "y": 5,
+      "kind": "mummy"
+    },
+    {
+      "x": 19,
+      "y": 3,
+      "kind": "skeleton"
+    },
+    {
+      "x": 22,
+      "y": 4,
+      "kind": "skeleton"
+    },
+    {
+      "x": 19,
+      "y": 7,
+      "kind": "darkknight"
+    },
+    {
+      "x": 5,
+      "y": 13,
+      "kind": "skeleton"
+    },
+    {
+      "x": 3,
+      "y": 13,
+      "kind": "skeleton"
+    },
+    {
+      "x": 6,
+      "y": 14,
+      "kind": "zombie"
+    },
+    {
+      "x": 11,
+      "y": 15,
+      "kind": "skeleton"
+    },
+    {
+      "x": 12,
+      "y": 12,
+      "kind": "zombie"
+    },
+    {
+      "x": 13,
+      "y": 13,
+      "kind": "zombie"
+    },
+    {
+      "x": 11,
+      "y": 13,
+      "kind": "mummy"
+    },
+    {
+      "x": 21,
+      "y": 15,
+      "kind": "skeleton"
+    },
+    {
+      "x": 19,
+      "y": 11,
+      "kind": "skeleton"
+    },
+    {
+      "x": 22,
+      "y": 12,
+      "kind": "zombie"
+    },
+    {
+      "x": 19,
+      "y": 15,
+      "kind": "mummy"
+    },
+    {
+      "x": 20,
+      "y": 12,
+      "kind": "darkknight"
+    }
+  ],
+  "chests": [
+    {
+      "x": 22,
+      "y": 3,
+      "note": "A"
+    },
+    {
+      "x": 3,
+      "y": 15,
+      "note": "B"
+    },
+    {
+      "x": 22,
+      "y": 15,
+      "note": "D"
+    }
+  ],
+  "furniture": [
+    {
+      "x": 11,
+      "y": 14,
+      "w": 2,
+      "kind": "table",
+      "note": "C"
+    }
+  ],
+  "traps": [
+    {
+      "x": 12,
+      "y": 1,
+      "type": "block"
+    },
+    {
+      "x": 14,
+      "y": 9,
+      "type": "block"
+    },
+    {
+      "x": 17,
+      "y": 3,
+      "type": "block"
+    },
+    {
+      "x": 12,
+      "y": 5,
+      "type": "block"
+    },
+    {
+      "x": 12,
+      "y": 13,
+      "type": "block"
+    },
+    {
+      "x": 20,
+      "y": 13,
+      "type": "block"
+    },
+    {
+      "x": 1,
+      "y": 12,
+      "type": "block"
+    },
+    {
+      "x": 17,
+      "y": 12,
+      "type": "block"
+    },
+    {
+      "x": 8,
+      "y": 15,
+      "type": "block"
+    },
+    {
+      "x": 12,
+      "y": 17,
+      "type": "block"
+    },
+    {
+      "x": 24,
+      "y": 4,
+      "type": "block"
+    },
+    {
+      "x": 20,
+      "y": 1,
+      "type": "pit"
+    },
+    {
+      "x": 11,
+      "y": 9,
+      "type": "pit"
+    },
+    {
+      "x": 20,
+      "y": 17,
+      "type": "pit"
+    },
+    {
+      "x": 17,
+      "y": 7,
+      "type": "spear"
+    },
+    {
+      "x": 22,
+      "y": 15,
+      "type": "needle",
+      "damage": 3
+    }
+  ],
+  "notes": {
+    "A": {
+      "text": "The chest holds 360 gold coins and two Curing Quills.",
+      "gold": 360,
+      "shared": true,
+      "artifacts": [
+        "curingquill",
+        "curingquill"
+      ]
+    },
+    "B": {
+      "text": "The chest is empty. Only dust."
+    },
+    "C": {
+      "text": "On a sorcerer's table lie two spell scrolls.",
+      "scrollList": [
+        "mend",
+        "braveheart"
+      ]
+    },
+    "D": {
+      "text": "The chest is packed with blades: two short swords and two longswords.",
+      "weapons": [
+        "shortsword",
+        "shortsword",
+        "longsword",
+        "longsword"
+      ]
+    }
+  },
+  "wanderer": "darkknight",
+  "win": {
+    "exit": true,
+    "reach": false
+  },
+  "spawns": {
+    "at": [
+      {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 17
+      },
+      {
+        "x": 24,
+        "y": 17
+      },
+      {
+        "x": 24,
+        "y": 9
+      }
+    ],
+    "kinds": [
+      "skeleton",
+      "zombie",
+      "mummy"
+    ],
+    "each": 2,
+    "pool": 12
+  }
+}

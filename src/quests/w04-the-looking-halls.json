@@ -1,0 +1,64 @@
+{
+  "id": "w4",
+  "title": "The Looking Halls",
+  "intro": "King Oswin was a fair warrior who liked to dabble in magic, and he built a maze of rooms that play tricks on the eyes. 'Its secret lies in his golden keys,' says Old Hesper. 'Find them before Morvane does.'",
+  "goal": "Find Oswin's Keys, then leave by the wooden exit door.",
+  "pack": "The Grey King Rises",
+  "map": [
+    "##########################",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,######################,#",
+    "#,#.....#.....#.....#..#,#",
+    "#,#.....#.....#.....#..#,#",
+    "#,+.....+.....+.....#..+,#",
+    "#,#.....#.....#.....#..#,#",
+    "#,#.....#.....#.....#..#,#",
+    "#,###+###########+###..#,#",
+    "#,#.....#.....#.....#=##,E",
+    "#,#.....#.....#.....#..#,#",
+    "#,=.....#.....#.....#..#,#",
+    "#,#.....#.....+.....#..+,#",
+    "ISS.....#.....#.....#..#,#",
+    "#SS.....#.....#.....#..#,#",
+    "#,#.....#.....#.....#..#,#",
+    "#,###=##################,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "##########################"
+  ],
+  "monsters": [
+    {"x":5, "y":5, "kind":"mummy", "name":"Looking Guard", "opensDoor":{"x":8, "y":5}},
+    {"x":11, "y":5, "kind":"mummy", "name":"Looking Guard", "opensDoor":{"x":14, "y":5}},
+    {"x":17, "y":5, "kind":"mummy", "name":"Looking Guard", "opensDoor":{"x":17, "y":8}},
+    {"x":17, "y":12, "kind":"mummy", "name":"Looking Guard", "opensDoor":{"x":14, "y":12}},
+    {"x":6, "y":6, "kind":"skeleton"},
+    {"x":9, "y":3, "kind":"skeleton"},
+    {"x":12, "y":4, "kind":"zombie"},
+    {"x":18, "y":6, "kind":"skeleton"},
+    {"x":19, "y":3, "kind":"zombie"},
+    {"x":15, "y":9, "kind":"skeleton"},
+    {"x":11, "y":15, "kind":"skeleton"},
+    {"x":9, "y":11, "kind":"mummy"},
+    {"x":5, "y":13, "kind":"zombie"},
+    {"x":3, "y":9, "kind":"mummy"},
+    {"x":6, "y":10, "kind":"skeleton"},
+    {"x":21, "y":7, "kind":"skeleton"},
+    {"x":22, "y":4, "kind":"zombie"},
+    {"x":21, "y":11, "kind":"mummy"}
+  ],
+  "chests": [],
+  "furniture": [
+    {"x":10, "y":14, "w":3, "kind":"bench", "note":"B"},
+    {"x":3, "y":3, "w":2, "kind":"bookcase"},
+    {"x":3, "y":13, "w":2, "kind":"table"}
+  ],
+  "traps": [
+    {"x":24, "y":7, "type":"spear"}
+  ],
+  "notes": {
+    "B": {"text":"On the workbench lie two spell scrolls and four golden keys, each worth 200 gold: Oswin's Keys! The wrapped dead bow their heads to whoever carries them.", "scrollList":["spark", "fireburst"], "gold":800, "shared":true, "item":"Oswin's Keys"}
+  },
+  "wanderer": "mummy",
+  "win": {"find":"Oswin's Keys", "exit":true, "reach":false},
+  "locks": [{"x":8, "y":5, "lock":"never"},{"x":14, "y":5, "lock":"never"},{"x":17, "y":8, "lock":"never"},{"x":14, "y":12, "lock":"never"}],
+  "spare": {"kinds":["mummy"], "after":"Oswin's Keys"}
+}

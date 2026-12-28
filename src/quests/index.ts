@@ -24,8 +24,19 @@ import k7 from './k07-the-dawnward-road.json';
 import k8 from './k08-durmonds-diggings.json';
 import k9 from './k09-the-sunrise-gate.json';
 import k10 from './k10-nims-ledge.json';
+import w1 from './w01-the-black-gate.json';
+import w2 from './w02-the-frozen-halls.json';
+import w3 from './w03-the-hushed-passages.json';
+import w4 from './w04-the-looking-halls.json';
+import w5 from './w05-grimtusks-door.json';
+import w6 from './w06-the-prison-below.json';
+import w7 from './w07-the-lost-company.json';
+import w8 from './w08-the-crumbling-caves.json';
+import w9 from './w09-the-last-door.json';
+import w10 from './w10-the-grey-kings-court.json';
 
 export const QUESTS: Quest[] = [q1 as Quest, q2 as Quest, q3 as Quest, q4 as Quest, q5 as Quest, q6 as Quest, q7 as Quest, 
   q8 as Quest, q9 as Quest, q10 as Quest, q11 as Quest, q12 as Quest, q13 as Quest, q14 as Quest,
   k1 as Quest, k2 as Quest, k3 as Quest, k4 as Quest, k5 as Quest,
-  k6 as Quest, k7 as Quest, k8 as unknown as Quest, k9 as Quest, k10 as Quest];
+  k6 as Quest, k7 as Quest, k8 as unknown as Quest, k9 as Quest, k10 as Quest,
+  w1 as unknown as Quest, w2 as unknown as Quest, w3 as unknown as Quest, w4 as unknown as Quest, w5 as unknown as Quest, w6 as unknown as Quest, w7 as unknown as Quest, w8 as unknown as Quest, w9 as unknown as Quest, w10 as unknown as Quest];

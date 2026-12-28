@@ -282,3 +282,19 @@ That is enough to test whether the turns and dice feel fun before building the r
   go to a caster; quests with no wandering monster; quest 10 also ends when the heroes leave by the start room.
 - Fixed: the exploding chest lock never fired; quest 7's stone knights lacked their 5 defend dice.
 - The bot now uses magic doors. Quest 10 is the hardest to play well; worth a human playtest.
+
+### 2026-12-28: the third quest book, The Grey King Rises
+- Ten quests (w1-w10) matched to the classic "Return of the Witch Lord", from `docs/witch-lord-match.md` (checked
+  against the quest book: monster counts, traps, secret doors, wanderers and notes match; no end-of-quest gold, as in
+  the book). The Grey King returns: a frozen company, a death mist, a guardian who captures the heroes, a prison
+  break, a hex queen who flees, and the King's own court.
+- New rules (tests in `tests/greyking.test.ts`): Throwing Daggers now always take 1 Body (the card's rule; this also
+  changes the second book); new artifacts Hare Boots, Mending Bracer, Slipaway Dust, Curing Quill and Dawn Water;
+  named spell scrolls; a revolving room; the moving death mist (only a Gust or the Sunblade stops it); a cursed tomb;
+  monsters that spare key holders; a room that seals behind the heroes; a guardian that waits for everyone and
+  breathes on their Mind; a capture quest that always moves the story on; captured heroes freed later; lost gold;
+  undead rising every turn; bosses that flee and leave the board; statues that break weapons; "only hurt by" lists
+  and fire-only immunity.
+- The bot leaves a frozen army's room alone and no longer heads for stairs in exit-door quests.
+- Simplifications are listed in `docs/witch-lord-match.md` ("Built"). No Cloud of Chaos spell yet.
+- **Pause (Pau, 2026-12-28):** no more quest packs until the game is polished more.

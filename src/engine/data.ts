@@ -129,7 +129,8 @@ export const ARMOUR: Record<ArmourId, ArmourDef> = {
 };
 
 export type ArtifactId = 'sunblade' | 'wardplate' | 'sparkstaff' | 'starcloak' | 'mindstone' | 'lifeflask'
-  | 'twinwand' | 'homingring' | 'raiderbane' | 'echoring' | 'throwingdagger' | 'firering';
+  | 'twinwand' | 'homingring' | 'raiderbane' | 'echoring' | 'throwingdagger' | 'firering'
+  | 'hareboots' | 'mendingbracer' | 'slipawaydust' | 'curingquill' | 'dawnwater';
 export interface ArtifactDef { id: ArtifactId; name: string; text: string }
 export const ARTIFACTS: Record<ArtifactId, ArtifactDef> = {
   sunblade: { id: 'sunblade', name: 'Sunblade', text: '3 attack dice, 4 against the undead. Not for the wizard.' },
@@ -143,12 +144,18 @@ export const ARTIFACTS: Record<ArtifactId, ArtifactDef> = {
   raiderbane: { id: 'raiderbane', name: 'Raiderbane', text: 'A short blade (2 attack dice) that strikes twice each turn at scamps and raiders. Not for the wizard.' },
   echoring: { id: 'echoring', name: 'Echo Ring', text: 'Once per quest, a spell you cast comes back to be cast again.' },
   // used up when used (classic rule); their effects are our own reading of the cards
-  throwingdagger: { id: 'throwingdagger', name: 'Throwing Dagger', text: 'Throw it at a monster you can see: 2 attack dice. Used up after one throw.' },
+  throwingdagger: { id: 'throwingdagger', name: 'Throwing Dagger', text: 'Throw it at a monster you can see: it always takes 1 Body, and can\'t defend. Used up after one throw.' },
   firering: { id: 'firering', name: 'Ember Ring', text: 'Shoots fire at a monster you can see: 2 Body, it rolls 2 dice and each 5 or 6 saves 1. Used up after one blast.' },
+  // ---- third quest book ----
+  hareboots: { id: 'hareboots', name: 'Hare Boots', text: 'Jump over a pit you know about: you only fall in on a black shield.' },
+  mendingbracer: { id: 'mendingbracer', name: 'Mending Bracer', text: 'Once per quest, when you fall, it gives you back 2 Body at once.' },
+  slipawaydust: { id: 'slipawaydust', name: 'Slipaway Dust', text: 'Throw it over yourself: this turn you can walk past monsters. Used up after one use.' },
+  curingquill: { id: 'curingquill', name: 'Curing Quill', text: 'The next time poison hurts you, the quill draws it out and you lose no Body. Used up after one use.' },
+  dawnwater: { id: 'dawnwater', name: 'Dawn Water', text: 'Throw it at a plain skeleton, ghoul or wrapped dead you can see: it crumbles away. Used up after one throw.' },
 };
 
 /** Artifacts that are used up (crossed off) after one use. A hero may carry several. */
-export const SINGLE_USE: ArtifactId[] = ['throwingdagger', 'firering'];
+export const SINGLE_USE: ArtifactId[] = ['throwingdagger', 'firering', 'slipawaydust', 'curingquill', 'dawnwater'];
 
 // ---------- spells ----------
 

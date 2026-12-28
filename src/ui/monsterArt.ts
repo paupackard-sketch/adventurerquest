@@ -256,6 +256,24 @@ export const MONSTER_ART: Record<string, string[]> = {
     '..HHHHHHHHHHH...',
     '................',
   ],
+  mist: [
+    '................',
+    '.....mmmm.......',
+    '...mmxxxxmm.....',
+    '..mxxmmmmxxm....',
+    '.mxmmhhhhmmxm...',
+    '.mxmhhMMhhmxmm..',
+    'mxmhMMMMMhmxxm..',
+    'mxmhMooMMhmmxmm.',
+    'mxmhMMMMhhmmmxm.',
+    '.mxmhhhhhmmhmxm.',
+    '.mmxmmmmmmhhmxm.',
+    '..mmxxmmmhhmxm..',
+    '...mmmxxxxxxm...',
+    '.....mmmmmmm....',
+    '................',
+    '................',
+  ],
 };
 
 /** Old Pixel Dungeon sprite names that saved games may still hold. */

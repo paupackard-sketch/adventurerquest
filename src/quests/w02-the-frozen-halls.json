@@ -1,0 +1,72 @@
+{
+  "id": "w2",
+  "title": "The Frozen Halls",
+  "intro": "Beyond the gate the walls glitter with ice. 'Here the captains of the King's bony horsemen sleep,' warns Old Hesper, 'waiting for his call.' Morvane would love to wake them.",
+  "goal": "Find the spiral stairs that lead deeper in.",
+  "pack": "The Grey King Rises",
+  "map": [
+    "##########################",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,######,########,######,#",
+    "#,#....=,=......#,=....#,#",
+    "#,#....#,#......#,#....#,#",
+    "#,######,###+####,######,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,######,###+####,###=##,#",
+    "#,#....#,#......#,#....#,#",
+    "#,#....+,+......+,+..>.#,#",
+    "#,#....#,#......#,#....#,#",
+    "#,######,####+###,######,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,######,####+###,######,#",
+    "#,#....=,#......#,=....#,#",
+    "#,#....#,#......=,#....#,#",
+    "#SS#####,########,######,#",
+    "ISS,,,,,,,,,,,,,,,,,,,,,,#",
+    "##########################"
+  ],
+  "monsters": [
+    {"x":5, "y":4, "kind":"skeleton", "name":"Pale Rider", "tag":"palerider", "move":8, "attack":4, "defend":4, "body":3, "mind":3},
+    {"x":20, "y":4, "kind":"skeleton", "name":"Pale Rider", "tag":"palerider", "move":8, "attack":4, "defend":4, "body":3, "mind":3},
+    {"x":5, "y":14, "kind":"skeleton", "name":"Pale Rider", "tag":"palerider", "move":8, "attack":4, "defend":4, "body":3, "mind":3},
+    {"x":20, "y":14, "kind":"skeleton", "name":"Pale Rider", "tag":"palerider", "move":8, "attack":4, "defend":4, "body":3, "mind":3},
+    {"x":10, "y":8, "kind":"mummy"},
+    {"x":13, "y":9, "kind":"mummy"},
+    {"x":11, "y":9, "kind":"zombie"},
+    {"x":14, "y":10, "kind":"zombie"},
+    {"x":10, "y":4, "kind":"zombie"},
+    {"x":15, "y":3, "kind":"zombie"},
+    {"x":13, "y":3, "kind":"mummy"},
+    {"x":14, "y":14, "kind":"mummy"},
+    {"x":12, "y":14, "kind":"mummy"},
+    {"x":10, "y":14, "kind":"darkknight"},
+    {"x":3, "y":9, "kind":"zombie"},
+    {"x":6, "y":10, "kind":"mummy"},
+    {"x":4, "y":10, "kind":"darkknight"},
+    {"x":22, "y":8, "kind":"zombie"},
+    {"x":20, "y":8, "kind":"darkknight"}
+  ],
+  "chests": [
+    {"x":3, "y":8, "note":"C"}
+  ],
+  "furniture": [
+    {"x":14, "y":3, "kind":"cupboard", "note":"B"},
+    {"x":10, "y":15, "w":2, "kind":"tomb", "note":"D"},
+    {"x":3, "y":3, "w":2, "kind":"tomb"},
+    {"x":21, "y":3, "w":2, "kind":"tomb"},
+    {"x":3, "y":15, "w":2, "kind":"tomb"},
+    {"x":21, "y":15, "w":2, "kind":"tomb"}
+  ],
+  "traps": [
+    {"x":17, "y":9, "type":"spear"},
+    {"x":3, "y":8, "type":"needle", "damage":3}
+  ],
+  "notes": {
+    "B": {"text":"Behind an old book in the cupboard hides a little bottle of Dawn Water.", "artifact":"dawnwater"},
+    "C": {"text":"The chest holds 300 gold coins.", "gold":300, "shared":true},
+    "D": {"text":"You push open the great warrior's tomb. There is no treasure inside, only a glittering mist that fills the room...", "destroys":["wardplate", "raiderbane"]}
+  },
+  "wanderer": "zombie",
+  "win": {"reach":true},
+  "spin": {"x":12, "y":9, "exits":[{"rolls":[1,2], "door":{"x":12, "y":7}, "to":{"x":12, "y":6}},{"rolls":[3], "door":{"x":16, "y":9}, "to":{"x":17, "y":9}},{"rolls":[4,5], "door":{"x":13, "y":11}, "to":{"x":13, "y":12}},{"rolls":[6], "door":{"x":9, "y":9}, "to":{"x":8, "y":9}}]}
+}

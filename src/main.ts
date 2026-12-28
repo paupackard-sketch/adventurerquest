@@ -7,7 +7,7 @@ import {
   type ArmourId, type ArtifactId, type Face, type SpellGroup, type SpellId, type WeaponId,
 } from './engine/data';
 import {
-  activeHero, allyAt, attack, attackTargets, canUseRing, furnitureAt, useHomingRing, attackDice, canSearch, canSearchTreasure, castSpell, cellAt, chestAt,
+  activeHero, allyAt, attack, attackTargets, canUseDust, useDust, inSpin, canUseRing, furnitureAt, useHomingRing, attackDice, canSearch, canSearchTreasure, castSpell, cellAt, chestAt,
   defendDice, disarm, disarmTargets, drinkPotion, endTurn, goalsLeft, heroName, idx, isRevealed, loadText, moveTo,
   newGame, rangedDice, reachable, rollMove, saveText, searchSecretDoors, searchTraps, searchTreasure, spellDef,
   spellTargets, forceDoor, forceTargets, inCloud, itemTargets, lockAt, useItem, type GameState, type Pos, type TrapType,
@@ -433,6 +433,7 @@ function renderPanel(): void {
         }));
       }
       if (canUseRing(s)) row(button('Use the Homing Ring', true, () => act(() => useHomingRing(s))));
+      if (canUseDust(s)) row(button(`Use ${ARTIFACTS.slipawaydust.name}`, true, () => act(() => useDust(s))));
       const locks = forceTargets(s);
       if (locks.length) row(button('Try the locked door', true, () => {
         if (locks.length === 1) act(() => forceDoor(s, locks[0].x, locks[0].y));
@@ -482,7 +483,7 @@ function renderPanel(): void {
     const card = document.createElement('div');
     card.className = `hero${i === s.turn.hero && s.result === 'playing' ? ' active' : ''}${hero.down ? ' down' : ''}`;
     const info = document.createElement('div');
-    const status = hero.escaped ? ' (out)' : hero.down ? ' (fallen)' : hero.asleep ? ' (asleep)' : hero.skipTurn ? ' (dizzy)' : hero.commanded ? ' (spellbound)' : hero.feared ? ' (afraid)' : '';
+    const status = hero.held ? ' (captured)' : hero.escaped ? ' (out)' : hero.down ? ' (fallen)' : hero.asleep ? ' (asleep)' : hero.skipTurn ? ' (dizzy)' : hero.commanded ? ' (spellbound)' : hero.feared ? ' (afraid)' : '';
     const ranged = rangedDice(hero);
     info.innerHTML =
       `<div class="name">${def.name}${status}</div>` +
@@ -648,7 +649,9 @@ function showEnd(): void {
   saveAll();
   state = s; // keep the board on screen behind the window
   const box = windowBox();
-  if (s.result === 'won') {
+  if (s.result === 'won' && q.win?.capture) {
+    box.append(el('h1', 'Captured!'), el('p', `There was no way to win this one: the heroes have been taken prisoner. The story goes on in the next quest. The party carries ${gold} gold, for now...`));
+  } else if (s.result === 'won') {
     box.append(el('h1', 'Quest complete!'), el('p', `${esc(q.reward?.text ?? 'Old Hesper is proud of you.')} The party carries ${gold} gold.`));
     notes.forEach((n) => box.append(el('p', esc(n))));
     if (campaign.completed.length === QUESTS.length && questIndex === QUESTS.length - 1) {
@@ -725,6 +728,8 @@ function examineAt(s: GameState, c: Pos): void {
         : 'This door will not budge, however hard you push. Something else must open it.');
     } else if (s.quest.trapDoors?.some((q) => q.x === c.x && q.y === c.y)) {
       show('Trap door', 'A wooden hatch in the floor. Step on it to drop into a tunnel and come out at the other trap door. The tunnel is rough: it may cost 1 Body.');
+    } else if (inSpin(s, c)) {
+      show('Revolving room', 'The whole room can turn like a wheel. A hero who steps out of it rolls 1 die, and the room turns them to one of its doors.');
     } else if (inCloud(s, c.x, c.y)) {
       show('Cloud of Chaos', 'A thick purple cloud fills this room. Monsters stay out. A hero who steps in gets lost and rolls a die: they may stumble back out, find a hidden door, or get bitten by the cloud.');
     } else {

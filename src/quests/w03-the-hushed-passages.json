@@ -1,0 +1,82 @@
+{
+  "id": "w3",
+  "title": "The Hushed Passages",
+  "intro": "A thousand years ago King Oswin's people ran from these halls to defend their city, and no voice has been heard here since. 'Old magic still waits in the quiet,' says Old Hesper. 'Walk softly, and keep your eyes open.'",
+  "goal": "Find the wooden exit door and leave through it.",
+  "pack": "The Grey King Rises",
+  "map": [
+    "######################E###",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,##########,###########,#",
+    "#,#........#,#....#....#,#",
+    "#,#........#,#....#....#,#",
+    "#,#........+,#....=....#,#",
+    "#,#........#,#....#....#,#",
+    "#,#........#,#....#....#,#",
+    "#,####+#####,###+###+###,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,##+####+##,#####+#####,#",
+    "#,#....#...#,#.........#,#",
+    "#,#....#...#,#.........#,#",
+    "#,#....=...#,+.........#,#",
+    "#,#....#...#,#.........#,#",
+    "#,#....#...#,#.........#,#",
+    "#,########SS,###########,#",
+    "#,,,,,,,,,SS,,,,,,,,,,,,,#",
+    "##########I###############"
+  ],
+  "monsters": [
+    {"x":1, "y":7, "kind":"skeleton", "name":"Death Mist", "sprite":"mist", "tag":"mist", "mist":[[1,1,1,17],[1,1,24,1]], "body":1, "defend":0, "attack":0},
+    {"x":9, "y":3, "kind":"skeleton"},
+    {"x":3, "y":5, "kind":"skeleton"},
+    {"x":6, "y":6, "kind":"skeleton"},
+    {"x":9, "y":7, "kind":"zombie"},
+    {"x":7, "y":3, "kind":"mummy"},
+    {"x":5, "y":13, "kind":"skeleton"},
+    {"x":3, "y":13, "kind":"zombie"},
+    {"x":6, "y":14, "kind":"mummy"},
+    {"x":8, "y":14, "kind":"skeleton"},
+    {"x":10, "y":12, "kind":"mummy"},
+    {"x":15, "y":5, "kind":"skeleton"},
+    {"x":16, "y":6, "kind":"skeleton"},
+    {"x":14, "y":6, "kind":"zombie"},
+    {"x":17, "y":7, "kind":"mummy"},
+    {"x":21, "y":7, "kind":"skeleton"},
+    {"x":19, "y":3, "kind":"skeleton"},
+    {"x":22, "y":4, "kind":"zombie"},
+    {"x":19, "y":7, "kind":"mummy"},
+    {"x":21, "y":11, "kind":"skeleton"},
+    {"x":15, "y":13, "kind":"skeleton"},
+    {"x":18, "y":14, "kind":"skeleton"},
+    {"x":21, "y":15, "kind":"zombie"},
+    {"x":19, "y":11, "kind":"zombie"},
+    {"x":22, "y":12, "kind":"mummy"}
+  ],
+  "chests": [
+    {"x":3, "y":15, "note":"B"},
+    {"x":22, "y":3, "note":"C"}
+  ],
+  "furniture": [
+    {"x":15, "y":15, "w":3, "kind":"tomb", "note":"D"},
+    {"x":3, "y":3, "w":2, "kind":"bookcase"},
+    {"x":9, "y":15, "w":2, "kind":"table"},
+    {"x":16, "y":3, "w":2, "kind":"altar"}
+  ],
+  "traps": [
+    {"x":6, "y":9, "type":"pit"},
+    {"x":24, "y":13, "type":"pit"},
+    {"x":12, "y":6, "type":"spear"},
+    {"x":17, "y":9, "type":"spear"},
+    {"x":5, "y":17, "type":"spear"},
+    {"x":18, "y":17, "type":"spear"},
+    {"x":24, "y":6, "type":"spear"},
+    {"x":3, "y":15, "type":"needle", "damage":1}
+  ],
+  "notes": {
+    "B": {"text":"Inside lie two Throwing Daggers.", "artifacts":["throwingdagger", "throwingdagger"]},
+    "C": {"text":"The chest holds 100 gold coins and a healing potion.", "gold":100, "shared":true, "heals":4},
+    "D": {"text":"In the old tomb lies the place where the Sunblade rests when nobody carries it.", "artifact":"sunblade", "unlessOwned":true}
+  },
+  "wanderer": "skeleton",
+  "win": {"exit":true, "reach":false}
+}

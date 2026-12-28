@@ -16,7 +16,7 @@ function distances(s: GameState, p: Pos): Map<number, number> {
     for (const d of DIRS) {
       const nx = c.x + d.x, ny = c.y + d.y;
       const k = idx(s, nx, ny);
-      if (!inside(s, nx, ny) || dist.has(k) || !standable(s, nx, ny)) continue;
+      if (!inside(s, nx, ny) || dist.has(k) || !standable(s, nx, ny) || isWakeDoor(s, { x: nx, y: ny })) continue;
       if (s.monsters.some((m) => m.x === nx && m.y === ny && isRevealed(s, m.x, m.y))) continue; // unseen monsters aren't known yet
       dist.set(k, dist.get(idx(s, c.x, c.y))! + 1);
       queue.push({ x: nx, y: ny });
@@ -25,11 +25,16 @@ function distances(s: GameState, p: Pos): Map<number, number> {
   return dist;
 }
 
+/** Doors that would wake a frozen or sleeping army: a sensible player leaves them shut. */
+const wakeDoors = (s: GameState) => s.monsters.filter((m) => m.dormant && m.frozen && m.wakeDoor && isRevealed(s, m.x, m.y)).map((m) => m.wakeDoor!);
+const isWakeDoor = (s: GameState, p: Pos) => wakeDoors(s).some((d) => d.x === p.x && d.y === p.y);
+
 const searchedByAnyone = (s: GameState, room: number) => s.heroes.some((h) => !h.down && h.searchedRooms.includes(room)); // a fallen searcher may have found nothing
 
 function goals(s: GameState): Pos[] {
   const done = !goalsLeft(s).length;
-  const wayOut = s.cells.some((row, y) => [...row].some((c, x) => (c === 'E' || c === '>') && isRevealed(s, x, y)));
+  const out = s.quest.win?.exit ? 'E' : '>';
+  const wayOut = s.cells.some((row, y) => [...row].some((c, x) => c === out && isRevealed(s, x, y)));
   const leaving = done && wayOut && (s.quest.win?.exit || s.quest.win?.reach !== false);
   const here = distances(s, activeHero(s));
   const seen = s.monsters.filter((m) => isActiveMonster(s, m) && canHurt(m, activeHero(s))
@@ -40,8 +45,10 @@ function goals(s: GameState): Pos[] {
   if (!me.carrying && s.waiting?.length) return s.waiting.flatMap((w) => DIRS.map((d) => ({ x: w.x + d.x, y: w.y + d.y })));
   const beside = (p: Pos) => DIRS.map((d) => ({ x: p.x + d.x, y: p.y + d.y }));
   if (goalsLeft(s).every((g) => g.startsWith('bring '))) { // done, or only the prisoner left to lead out
-    s.cells.forEach((row, y) => [...row].forEach((c, x) => c === '>' && list.push({ x, y })));
-    if (s.quest.win?.reach !== false && list.length) return list;
+    if (s.quest.win?.reach !== false) { // stairs are the way out only when the quest says so
+      s.cells.forEach((row, y) => [...row].forEach((c, x) => c === '>' && list.push({ x, y })));
+      if (list.length) return list;
+    }
     if (s.quest.win?.exit) {
       const exits: Pos[] = [];
       s.cells.forEach((row, y) => [...row].forEach((c, x) => c === 'E' && isRevealed(s, x, y) && exits.push({ x, y })));
@@ -53,6 +60,7 @@ function goals(s: GameState): Pos[] {
   for (let y = 0; y < s.height; y++) for (let x = 0; x < s.width; x++) {
     if (!isRevealed(s, x, y) || !standable(s, x, y) || (x === me.x && y === me.y)) continue; // not where it already stands
     const room = roomOf(s, x, y);
+    if (room > 0 && s.monsters.some((m) => m.dormant && m.frozen && m.wakeDoor && roomOf(s, m.x, m.y) === room)) continue; // leave a frozen army be
     if (room > 0 && !searchedByAnyone(s, room)) list.push({ x, y });
     else if (cellAt(s, x, y) === '+' || DIRS.some((d) => inside(s, x + d.x, y + d.y) && !isRevealed(s, x + d.x, y + d.y))) list.push({ x, y });
   }
@@ -97,6 +105,7 @@ function bestMove(s: GameState): Pos | null {
   let best: Pos | null = null;
   let bestScore = score(s, activeHero(s), targets);
   for (const path of reachable(s).values()) {
+    if (path.some((p) => isWakeDoor(s, p))) continue;
     const end = path[path.length - 1];
     const sc = score(s, end, targets);
     if (sc < bestScore) {
@@ -110,7 +119,7 @@ function bestMove(s: GameState): Pos | null {
 function useSpells(s: GameState): void {
   const h = activeHero(s);
   if (s.turn.acted) return;
-  for (const a of ['firering', 'throwingdagger'] as const) {
+  for (const a of ['firering', 'throwingdagger', 'dawnwater'] as const) {
     const t = itemTargets(s, a).filter((m) => canHurt(m, h) && (m.maxBody > 1 || m.attack >= 4));
     if (t.length && !attackTargets(s).some((m) => canHurt(m, h))) {
       useItem(s, a, t[0].id);
