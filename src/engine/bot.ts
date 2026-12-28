@@ -123,10 +123,10 @@ function fightSkills(s: GameState): void {
   const targets = attackTargets(s).filter((m) => canHurt(m, h));
   if (!targets.length || s.turn.acted) return;
   const can = (id: Parameters<typeof useSkill>[1]) => !skillWhyNot(s, id);
+  const around = s.monsters.filter((m) => canHurt(m, h) && Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y)) === 1);
   const adjacentFoes = targets.filter((m) => Math.abs(m.x - h.x) + Math.abs(m.y - h.y) === 1);
-  for (const id of ['whirlwind', 'whirlsteel'] as const) if (adjacentFoes.length >= 2 && can(id)) { useSkill(s, id); return; }
-  if (can('bear')) useSkill(s, 'bear');
-  if (can('demon')) useSkill(s, 'demon');
+  if (around.length >= 2 && can('whirlwind')) { useSkill(s, 'whirlwind'); return; }
+  if (adjacentFoes.length >= 2 && can('whirlsteel')) { useSkill(s, 'whirlsteel'); return; }
   const big = targets.some((m) => m.maxBody >= 2);
   if (big && can('mountain')) useSkill(s, 'mountain');
   if (big && h.body >= 5 && can('bloodrage')) useSkill(s, 'bloodrage');
@@ -136,16 +136,29 @@ function useSkills(s: GameState): void {
   const h = activeHero(s);
   if (s.turn.acted || s.result !== 'playing') return;
   const can = (id: Parameters<typeof useSkill>[1]) => !skillWhyNot(s, id);
-  if (can('rousingtale')) {
-    const friend = (skillTargets(s, 'rousingtale') as Hero[]).find((x) => x.bonusAttack === 0 && s.monsters.some((m) => Math.abs(m.x - x.x) + Math.abs(m.y - x.y) === 1));
-    if (friend) useSkill(s, 'rousingtale', s.heroes.indexOf(friend));
-  }
+  const canAttack = attackTargets(s).some((m) => canHurt(m, h));
   if (can('mendingsong') && s.heroes.filter((x) => !x.down && x.body <= x.maxBody - 2).length >= 2) { useSkill(s, 'mendingsong'); return; }
-  if (can('bloom')) {
-    const hurt = (skillTargets(s, 'bloom') as Hero[]).find((x) => x.body <= x.maxBody / 2);
-    if (hurt) { useSkill(s, 'bloom', s.heroes.indexOf(hurt)); return; }
+  for (const id of ['bloom', 'wispheal'] as const) {
+    if (!can(id)) continue;
+    const hurt = (skillTargets(s, id) as Hero[]).find((x) => x.body <= x.maxBody / 2);
+    if (hurt) { useSkill(s, id, s.heroes.indexOf(hurt)); return; }
   }
-  for (const id of ['innerflame', 'lullaby', 'dreadgaze'] as const) {
+  // a shape is cast before the fight starts, when a monster is in sight but out of reach
+  const seen = s.monsters.some((m) => canHurt(m, h) && isActiveMonster(s, m) && lineOfSight(s, h, m));
+  for (const id of ['bear', 'demon'] as const) if (seen && !canAttack && can(id)) { useSkill(s, id); return; }
+  if (can('rousingtale') && !canAttack) {
+    const friend = (skillTargets(s, 'rousingtale') as Hero[]).find((x) => x.bonusAttack === 0 && s.monsters.some((m) => Math.abs(m.x - x.x) + Math.abs(m.y - x.y) === 1));
+    if (friend) { useSkill(s, 'rousingtale', s.heroes.indexOf(friend)); return; }
+  }
+  if (can('innerflame')) {
+    const t = skillTargets(s, 'innerflame') as Monster[];
+    if (t.length >= 2 || t.some((m) => m.maxBody >= 2)) { useSkill(s, 'innerflame', t.sort((a, b) => b.maxBody - a.maxBody)[0].id); return; }
+  }
+  if (can('hellfire')) {
+    const m = (skillTargets(s, 'hellfire') as Monster[]).find((x) => x.maxBody >= 3);
+    if (m) { useSkill(s, 'hellfire', m.id); return; }
+  }
+  for (const id of ['lullaby', 'dreadgaze'] as const) {
     if (!can(id)) continue;
     const m = (skillTargets(s, id) as Monster[]).filter((x) => canHurt(x, h) && (x.maxBody >= 2 || x.attack >= 4)).sort((a, b) => b.attack - a.attack)[0];
     if (m) { useSkill(s, id, m.id); return; }
@@ -213,7 +226,7 @@ export function playHeroTurn(s: GameState): void {
   const room = roomOf(s, h.x, h.y);
   if (!s.turn.acted && canSearchTreasure(s) && !searchedByAnyone(s, room)) searchTreasure(s);
   const stuck = score(s, h, goals(s)) >= 999;
-  if (!s.turn.acted && stuck && !skillWhyNot(s, 'wisp') && !(s.wallSearched ?? []).includes(room)) useSkill(s, 'wisp');
+  for (const id of ['wisp', 'stonesense'] as const) if (!s.turn.acted && stuck && !skillWhyNot(s, id) && !(s.wallSearched ?? []).includes(room)) useSkill(s, id);
   if (!s.turn.acted && canSearch(s) && stuck && (room <= 0 || !(s.wallSearched ?? []).includes(room) || score(s, h, wallGoals(s)) >= 999)) searchSecretDoors(s);
   if (s.result === 'playing') endTurn(s);
 }

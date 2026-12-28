@@ -33,22 +33,22 @@ export const HEROES: HeroDef[] = [
     weapons: ['dagger', 'staff'], armour: ['toolkit'],
     text: 'Knows three groups of spells, but is weak in a fight and wears no armour.' },
   // ---- the later heroes (Avalon Hill's quest books and hero packs); our own versions, names and numbers ----
-  { id: 'knight', name: 'Corwin', role: 'Knight', attack: 2, defend: 2, body: 7, mind: 3, weapon: 'short sword', sprite: 'knight',
-    from: 'the Guardian Knights', text: 'Starts with a shield, and heavy armour never slows them down. Guards a friend from one blow, and stands up once more after falling.' },
+  { id: 'knight', name: 'Corwin', role: 'Knight', attack: 2, defend: 3, body: 7, mind: 2, weapon: 'short sword', sprite: 'knight',
+    from: 'the Guardian Knights', text: 'A well-trained fighter in armour that never slows them down. Starts with a shield, takes a blow for a friend, and won\'t fall easily.' },
   { id: 'rogue', name: 'Sable', role: 'Rogue', attack: 1, defend: 2, body: 5, mind: 4, weapon: 'dagger', sprite: 'rogue',
     weapons: ['dagger', 'shortsword', 'crossbow'], armour: ['toolkit'],
-    from: 'the Heir of the Elven Wood', text: 'Strikes twice with small blades, hits harder next to a friend, slips past monsters, and disarms traps with a tool belt. No metal armour.' },
-  { id: 'monk', name: 'Tamsin', role: 'Monk', attack: 2, defend: 2, body: 6, mind: 4, weapon: 'bare hands', sprite: 'monk',
+    from: 'the Heir of the Elven Wood', text: 'Strikes twice with small blades, hits harder next to a friend and slips past monsters. A tool kit works as her tool belt. No metal armour.' },
+  { id: 'monk', name: 'Tamsin', role: 'Monk', attack: 2, defend: 3, body: 6, mind: 4, weapon: 'bare hands', sprite: 'monk',
     weapons: ['fists', 'staff'], armour: ['toolkit'],
-    from: 'the Wandering Monk', text: 'Fights with bare hands and knows four styles: wind, stone, water and fire. They come back when no monster is in sight.' },
+    from: 'the Wandering Monk', text: 'Fights with bare hands and knows four styles, wind, stone, water and fire, each with two techniques. They come back when no monster is in sight.' },
   { id: 'warlock', name: 'Morrow', role: 'Warlock', attack: 2, defend: 2, body: 4, mind: 5, weapon: 'wand', sprite: 'warlock',
     weapons: ['wand', 'dagger', 'staff'], armour: ['toolkit'],
-    from: 'the Prophecy book', text: 'A wand that strikes up close or from afar. Takes a demon shape, fills a monster with dread, and slips away from one blow.' },
-  { id: 'bard', name: 'Pip', role: 'Bard', attack: 2, defend: 2, body: 5, mind: 5, weapon: 'rapier', sprite: 'bard',
-    from: 'the Spirit Queen book', text: 'Sings a monster to sleep, a song that heals everyone, and tales that make a friend hit harder. Light on their feet: +1 defend die without metal armour or a shield.' },
-  { id: 'druid', name: 'Fern', role: 'Druid', attack: 2, defend: 2, body: 6, mind: 4, weapon: 'staff', sprite: 'druid',
+    from: 'the Prophecy book', text: 'A wand that strikes any monster in sight. Three dark spells: a demon shape, fear, and wings of shadow.' },
+  { id: 'bard', name: 'Pip', role: 'Bard', attack: 2, defend: 2, body: 5, mind: 4, weapon: 'rapier', sprite: 'bard',
+    from: 'the Spirit Queen book', text: 'Three songs: a lullaby, a healing song, and a tale that makes a friend hit harder. Light on their feet: +1 defend die without metal armour or a shield.' },
+  { id: 'druid', name: 'Fern', role: 'Druid', attack: 1, defend: 2, body: 6, mind: 4, weapon: 'dagger', sprite: 'druid',
     weapons: ['dagger', 'staff'], armour: ['toolkit'],
-    from: 'the Ogre book', text: 'Turns into a bear, sends a wisp to find traps and hidden doors, and makes a friend bloom back to health.' },
+    from: 'the Ogre book', text: 'A strong fighter in bear shape, but weak when her magic is spent. Three nature spells: bear shape, a pixie and life force. No metal armour.' },
   { id: 'berserker', name: 'Hrolf', role: 'Berserker', attack: 3, defend: 2, body: 7, mind: 2, weapon: 'broadsword', sprite: 'berserker',
     weapons: ['dagger', 'staff', 'shortsword', 'broadsword', 'longsword', 'battleaxe', 'rapier'],
     from: 'the Jungle book', text: 'Trades Body for a mighty blow, and grows wilder when hurt: strikes back, and swings at every monster around. No crossbow.' },
@@ -262,34 +262,43 @@ export const SPELL_HELP: Record<SpellId, string> = {
 
 // ---------- the later heroes' skills (our own) ----------
 
-export type SkillId = 'laststand' | 'guard' | 'heavyarmour' | 'secondblade' | 'flank' | 'slip'
-  | 'whirlwind' | 'mountain' | 'river' | 'innerflame' | 'demon' | 'dreadgaze' | 'shadowwings'
-  | 'lullaby' | 'mendingsong' | 'rousingtale' | 'lightfoot' | 'bear' | 'wisp' | 'bloom'
-  | 'bloodrage' | 'strikeback' | 'whirlsteel' | 'trapsense' | 'treasurehunter' | 'dangersense';
-/** passive: always on. auto: happens by itself when it can (once, until it comes back). free: a button, no action.
- *  action: a button that is the hero's action for the turn. */
-export interface SkillDef { id: SkillId; hero: HeroId; name: string; use: 'passive' | 'auto' | 'free' | 'action'; target?: 'monster' | 'hero'; text: string }
+export type SkillId = 'heavyarmour' | 'challenge' | 'guard' | 'laststand' | 'secondblade' | 'flank' | 'slip'
+  | 'whirlwind' | 'flyingdragon' | 'stonesense' | 'mountain' | 'river' | 'tide' | 'innerflame' | 'hellfire'
+  | 'demon' | 'dreadgaze' | 'shadowwings' | 'lightfoot' | 'rousingtale' | 'lullaby' | 'mendingsong'
+  | 'bear' | 'wisp' | 'wispheal' | 'bloom' | 'bloodrage' | 'strikeback' | 'whirlsteel' | 'trapsense' | 'treasurehunter' | 'dangersense';
+/** passive: always on. auto: happens by itself when it can. free: a button, no action. action: a button that is the
+ *  hero's action (casting a spell is an action). style: the monk's elemental style the technique belongs to. */
+export interface SkillDef {
+  id: SkillId; hero: HeroId; name: string; use: 'passive' | 'auto' | 'free' | 'action'; target?: 'monster' | 'hero'; text: string;
+  spell?: boolean; style?: 'air' | 'earth' | 'water' | 'fire'; shares?: SkillId;
+}
 export const SKILLS: SkillDef[] = [
-  { id: 'heavyarmour', hero: 'knight', name: 'Trained in Armour', use: 'passive', text: 'Plate armour never slows the knight: they always move with 2 dice.' },
-  { id: 'guard', hero: 'knight', name: 'Guard', use: 'auto', text: 'Once per quest, when a monster would hurt a friend next to the knight, they take the blow on their shield: no harm done.' },
-  { id: 'laststand', hero: 'knight', name: 'Last Stand', use: 'auto', text: 'Once per quest, when the knight falls, they get back up with 1 Body.' },
-  { id: 'secondblade', hero: 'rogue', name: 'Second Blade', use: 'passive', text: 'After an attack with a dagger or short sword, the rogue may attack once more that turn with a spare dagger (1 die, +1 from the side).' },
-  { id: 'flank', hero: 'rogue', name: 'Strike from the Side', use: 'passive', text: '+1 attack die against a monster that stands next to another hero.' },
+  { id: 'heavyarmour', hero: 'knight', name: 'Trained in Armour', use: 'passive', text: 'No armour slows the knight: they always move with 2 dice.' },
+  { id: 'challenge', hero: 'knight', name: 'Knight\'s Challenge', use: 'auto', text: 'Once per quest, when a wandering monster appears in the knight\'s room, the knight calls it out: it appears next to the knight and attacks them instead.' },
+  { id: 'guard', hero: 'knight', name: 'Shield Block', use: 'auto', text: 'Needs the shield. Once per quest, when a monster hurts a hero next to the knight, the knight blocks it: no harm done.' },
+  { id: 'laststand', hero: 'knight', name: 'Tenacity', use: 'auto', text: 'Needs the shield. Once per quest, when the knight would drop to 0 Body, they stay up with 1 Body.' },
+  { id: 'secondblade', hero: 'rogue', name: 'Two Blades', use: 'passive', text: 'Once a turn, after attacking with a dagger or short sword, the rogue may attack once more with a dagger (1 die).' },
+  { id: 'flank', hero: 'rogue', name: 'Opportunist', use: 'passive', text: 'Once a turn, +1 attack die against a monster that stands next to another hero.' },
   { id: 'slip', hero: 'rogue', name: 'Slip Past', use: 'passive', text: 'The rogue can walk through squares with monsters in them (but not stop there).' },
-  { id: 'mountain', hero: 'monk', name: 'Stone Fist', use: 'free', text: 'Stone style: +2 attack dice on the next attack.' },
-  { id: 'whirlwind', hero: 'monk', name: 'Whirlwind Kick', use: 'action', text: 'Wind style: attacks every monster next to the monk, one after another.' },
-  { id: 'river', hero: 'monk', name: 'Flowing Water', use: 'auto', text: 'Water style: the next time a monster would hurt the monk, the blow slides off: no harm done.' },
-  { id: 'innerflame', hero: 'monk', name: 'Inner Fire', use: 'action', target: 'monster', text: 'Fire style, only once the other three are used: a burst of fire takes 2 Body from a monster in sight.' },
-  { id: 'demon', hero: 'warlock', name: 'Demon Shape', use: 'free', text: '+1 attack die, and traps can\'t hurt them, until they next lose Body. Comes back each time they defeat a monster.' },
-  { id: 'dreadgaze', hero: 'warlock', name: 'Dread Gaze', use: 'action', target: 'monster', text: 'Once per quest: a monster in sight attacks with only 1 die, until it rolls a 6 (one die per Mind point).' },
-  { id: 'shadowwings', hero: 'warlock', name: 'Shadow Wings', use: 'auto', text: 'Once per quest, when a monster would hurt the warlock, they melt into shadow: no harm done.' },
-  { id: 'lightfoot', hero: 'bard', name: 'Light on Their Feet', use: 'passive', text: '+1 defend die while wearing no chain mail, plate, helmet or shield.' },
-  { id: 'lullaby', hero: 'bard', name: 'Lullaby', use: 'action', target: 'monster', text: 'Once per quest: a monster in sight falls asleep until it rolls a 6. The undead don\'t listen.' },
-  { id: 'mendingsong', hero: 'bard', name: 'Mending Song', use: 'action', text: 'Once per quest: every hero the bard can see (the bard too) gets back up to 2 Body.' },
-  { id: 'rousingtale', hero: 'bard', name: 'Rousing Tale', use: 'free', target: 'hero', text: 'Another hero in sight gets +1 attack die on their next attack. Comes back whenever the bard blocks 2 or more hits at once.' },
-  { id: 'bear', hero: 'druid', name: 'Bear Shape', use: 'free', text: '+1 attack and +1 defend die, until the druid next loses Body. Only at full Body.' },
-  { id: 'wisp', hero: 'druid', name: 'Wisp', use: 'action', text: 'Once per quest: a little light searches the room for traps and secret doors at once, even with monsters in sight.' },
-  { id: 'bloom', hero: 'druid', name: 'Bloom', use: 'action', target: 'hero', text: 'Once per quest: a hero in sight (the druid too) gets back up to 4 Body.' },
+  { id: 'whirlwind', hero: 'monk', style: 'air', name: 'Eye of the Storm', use: 'action', text: 'Wind: a barehanded attack on every monster next to the monk, diagonals too.' },
+  { id: 'flyingdragon', hero: 'monk', style: 'air', name: 'Flying Dragon', use: 'free', text: 'Wind: this turn, jumping over a pit always works.' },
+  { id: 'stonesense', hero: 'monk', style: 'earth', name: 'Speak with Stone', use: 'action', text: 'Stone: search for traps and secret doors with one action, even with monsters in sight.' },
+  { id: 'mountain', hero: 'monk', style: 'earth', name: 'Mountain Strength', use: 'free', text: 'Stone: +2 attack dice on the next barehanded attack.' },
+  { id: 'river', hero: 'monk', style: 'water', name: 'Spinning Torrent', use: 'auto', text: 'Water: when the monk is hurt, even on a monster\'s turn, the damage is cancelled (if the water style is ready).' },
+  { id: 'tide', hero: 'monk', style: 'water', name: 'Swell', use: 'free', text: 'Water: this turn the monk can walk part of the move, take the action, then walk the rest.' },
+  { id: 'innerflame', hero: 'monk', style: 'fire', name: 'Burning Spirit', use: 'action', target: 'monster', text: 'Fire: a beam straight or diagonally until a wall or closed door; every monster it passes takes 2 Body.' },
+  { id: 'hellfire', hero: 'monk', style: 'fire', name: 'Endless Fire Touch', use: 'action', target: 'monster', text: 'Fire: 1 Body to a monster next to the monk, and 2 more at the end of its next turn.' },
+  { id: 'demon', hero: 'warlock', spell: true, name: 'Demon Shape', use: 'action', text: 'Spell: pit traps can\'t catch the warlock, and every attack gets +1 die, until the warlock loses Body. Comes back when the warlock defeats a monster.' },
+  { id: 'dreadgaze', hero: 'warlock', spell: true, name: 'Fear', use: 'action', target: 'monster', text: 'Spell: a monster attacks with only 1 die, until it rolls a 6 (one die per Mind point).' },
+  { id: 'shadowwings', hero: 'warlock', spell: true, name: 'Wings of Shadow', use: 'auto', text: 'Spell, once per quest: when a monster hurts the warlock, the damage is cancelled and the warlock flies to a free square in sight.' },
+  { id: 'lightfoot', hero: 'bard', name: 'Light on Their Feet', use: 'passive', text: '+1 defend die while wearing no metal armour (chain mail, plate or helmet) and no shield.' },
+  { id: 'rousingtale', hero: 'bard', spell: true, name: 'Rousing Tale', use: 'action', target: 'hero', text: 'Song: another hero in sight gets +1 attack die on their next attack. Comes back when any other hero the bard can see blocks 2 hits at once.' },
+  { id: 'lullaby', hero: 'bard', spell: true, name: 'Lullaby', use: 'action', target: 'monster', text: 'Song: a monster in sight falls asleep until it rolls a 6 (one die per Mind point). Mummies, zombies and skeletons don\'t listen.' },
+  { id: 'mendingsong', hero: 'bard', spell: true, name: 'Mending Song', use: 'action', text: 'Song: the bard and every hero they can see get back up to 2 Body.' },
+  { id: 'bear', hero: 'druid', spell: true, name: 'Bear Shape', use: 'action', text: 'Spell: +1 defend die, and +1 attack die against a monster next to the druid, until the druid loses Body. Comes back when the druid is at full Body again.' },
+  { id: 'wisp', hero: 'druid', spell: true, name: 'Pixie: Seek', use: 'action', text: 'Spell, shared with Pixie: Mend: the pixie shows every trap and secret door where the druid is, even with monsters in sight.' },
+  { id: 'wispheal', hero: 'druid', spell: true, shares: 'wisp', name: 'Pixie: Mend', use: 'action', target: 'hero', text: 'Spell, shared with Pixie: Seek: a hero in sight (the druid too) gets back up to 2 Body.' },
+  { id: 'bloom', hero: 'druid', spell: true, name: 'Life Force', use: 'action', target: 'hero', text: 'Spell: a hero in sight (the druid too) gets back up to 4 Body.' },
   { id: 'bloodrage', hero: 'berserker', name: 'Blood Rage', use: 'free', text: 'Once per quest: lose up to 2 Body, and add that many attack dice to the next attack.' },
   { id: 'strikeback', hero: 'berserker', name: 'Strike Back', use: 'auto', text: 'Once per quest, at 5 Body or less: when a monster next to the berserker hurts them, they hit back at once.' },
   { id: 'whirlsteel', hero: 'berserker', name: 'Whirl of Steel', use: 'action', text: 'Once per quest, at 5 Body or less: attacks every monster next to the berserker, one after another.' },

@@ -302,19 +302,24 @@ That is enough to test whether the turns and dice feel fun before building the r
 ### 2026-12-28 (later): the later heroes, chosen at the start
 - "New campaign" now opens "Choose your heroes": any four of twelve heroes, in any order. The four first-box heroes
   are still the default ("First box four"). Quests that capture or hold a first-box hero use the hero in that place.
-- Eight new heroes, our own versions of the heroes in Avalon Hill's later quest books and hero packs (no card text is
-  online, so numbers and skills are our own, from the research in `reference/heroquest/text/new-heroes-research.md`):
+- Eight new heroes, our own versions of the heroes in Avalon Hill's later quest books and hero packs. Six follow their
+  real cards (Spanish fan translations found later on heroquester.eu; numbers and rules match, the wording is ours);
+  the Berserker and the Explorer still come from reviews (`reference/heroquest/text/new-heroes-research.md`):
   Corwin the Knight, Sable the Rogue, Tamsin the Monk, Morrow the Warlock, Pip the Bard, Fern the Druid, Hrolf the
-  Berserker and Marlo the Explorer. Each has three skills (`SKILLS` in `src/engine/data.ts`): passive ones, ones
-  that happen by themselves once per quest, free buttons and action buttons. Monk styles come back when no monster is
-  in sight; the warlock's demon shape comes back after each kill; the bard's tale after blocking 2 hits.
+  Berserker and Marlo the Explorer. Their skills are in `SKILLS` (`src/engine/data.ts`): passive ones, ones that
+  happen by themselves, free buttons and action buttons. The warlock's, bard's and druid's powers are spell cards, so
+  casting one is the turn's action. The monk has four styles with two techniques each (one technique a turn; fire only
+  after the other three; all come back when no monster is in sight). The demon shape comes back after a kill, the
+  bear shape at full Body, the bard's tale when a friend in sight blocks 2 hits.
+- No new spell cards for the heroes beyond those three heroes' own; the later packs add Dread spells for monsters
+  (Frozen Horror, Ogre Horde, Delthrak), to build with those quest packs.
 - New weapons: Rapier (2 dice, diagonal), Shadow Wand (warlock only; also shoots), Bare Hands (monk). Heroes can have
   weapon and armour lists (`weapons`, `armour` on the hero), and the shop and artifacts follow them.
 - Other figures: a woman Barbarian, a man Elf, and both for the Rogue, Monk, Druid, Berserker and Explorer
   (Heroes window).
 - The bot uses all the skills. Balance (14 base quests x 12 seeds, the new hero in the Barbarian's or the Wizard's
-  place; the first-box party wins 64% either way), after tuning (monk 2 defend, druid starts with a staff, the
-  rogue's spare dagger also gets the side bonus):
-  knight 63/68, rogue 57/67, monk 64/77, warlock 53/65, bard 58/68, druid 57/63, berserker 63/68, explorer 54/64.
+  place; the first-box party wins 64% either way), with the card numbers (2026-12-29):
+  knight 70/77, rogue 54/63, monk 64/80, warlock 55/66, bard 58/67, druid 53/68, berserker 63/68, explorer 54/64.
+  The knight (4 defend with the shield) and the monk are the strongest, as on the cards; no house tuning.
   The bot doesn't value gold or the explorer's and rogue's utility, so those two look a little weaker than they play.
 - Not built yet: the druid's wolf companion, and Danger Sense for hazard cards outside treasure searches.

@@ -162,9 +162,9 @@ export interface Kit {
 
 export const STARTING_WEAPON: Record<HeroId, WeaponId> = {
   bram: 'broadsword', tilda: 'shortsword', wren: 'shortsword', ossian: 'dagger',
-  knight: 'shortsword', rogue: 'dagger', monk: 'fists', warlock: 'wand', bard: 'rapier', druid: 'staff', berserker: 'broadsword', explorer: 'shortsword',
+  knight: 'shortsword', rogue: 'dagger', monk: 'fists', warlock: 'wand', bard: 'rapier', druid: 'dagger', berserker: 'broadsword', explorer: 'shortsword',
 };
-export const STARTING_ARMOUR: Partial<Record<HeroId, ArmourId[]>> = { knight: ['shield'], rogue: ['toolkit'] };
+export const STARTING_ARMOUR: Partial<Record<HeroId, ArmourId[]>> = { knight: ['shield'] };
 export const STARTING_SPELLS: Partial<Record<HeroId, SpellId[]>> = {};
 
 export function startingKits(wrenGroup: SpellId[] = [], ossianGroups: SpellId[] = [], party: HeroId[] = CLASSIC_PARTY): Kit[] {
@@ -226,7 +226,7 @@ export interface Hero extends Pos {
   battle?: boolean; // the next attack is rolled twice, the better one kept
   held?: boolean; // captured (quest.captives): off the board until set free
   bracerUsed?: boolean;
-  used?: SkillId[]; // the later heroes' skills spent this quest (some come back)
+  used?: string[]; // the later heroes' skills (and the monk's styles) spent this quest; some come back
   shape?: 'bear' | 'demon'; // the druid's and the warlock's other shapes, until they next lose Body
 }
 
@@ -266,7 +266,8 @@ export interface Monster extends Pos {
   wakeAllIn?: boolean;
   dropsScroll?: SpellId;
   frozen?: boolean;
-  feared?: boolean; // the warlock's Dread Gaze: attacks with 1 die until it rolls a 6
+  feared?: boolean; // the warlock's Fear: attacks with 1 die until it rolls a 6
+  burning?: boolean; // the monk's fire touch: 2 more Body at the end of its next turn
 }
 
 export interface CombatRoll {
@@ -290,6 +291,10 @@ export interface TurnState {
   spellsCast?: number;
   baneUsed?: boolean;
   secondBlade?: boolean; // the rogue has made her first blade attack this turn
+  bladeDone?: boolean;
+  flanked?: boolean;
+  technique?: boolean; // the monk has used a technique this turn
+  tide?: boolean; // the monk splits the move around the action
   sensed?: boolean; // the explorer has spotted a trap this turn
   dangerSensed?: boolean;
 }
@@ -298,7 +303,7 @@ export const freshTurn = (hero: number): TurnState => ({ hero, moveRoll: null, s
 
 /** Starting an action after walking part of the roll ends the move (move then act, or act then move). */
 function startAction(s: GameState): void {
-  if (s.turn.stepsTaken > 0) finishMove(s);
+  if (s.turn.stepsTaken > 0 && !s.turn.tide) finishMove(s);
 }
 
 function finishMove(s: GameState): void {
@@ -552,7 +557,7 @@ const isUndead = (m: Monster) => m.mind === 0;
 export function attackDice(h: Hero, target?: Monster): number {
   if (h.stripped) return 1; // bare hands
   let dice = WEAPONS[h.weapon].ranged ? 1 : WEAPONS[h.weapon].dice; // a crossbow fights hand to hand with 1 die
-  if (h.shape) dice++;
+  if (h.shape) dice++; // demon: every attack; bear: next to the monster (all hand-to-hand attacks are)
   if (h.artifacts.includes('sunblade') && artifactOk(h.id, 'sunblade')) dice = Math.max(dice, target && isUndead(target) ? 4 : 3);
   if (h.artifacts.includes('sparkstaff')) dice = Math.max(dice, 2);
   if (h.artifacts.includes('raiderbane') && artifactOk(h.id, 'raiderbane')) dice = Math.max(dice, 2);
@@ -563,7 +568,7 @@ export function attackDice(h: Hero, target?: Monster): number {
 export function rangedDice(h: Hero): number {
   if (h.stripped) return 0;
   const w = WEAPONS[h.weapon];
-  return w.ranged || w.shoots ? w.dice + (h.shape ? 1 : 0) : 0;
+  return w.ranged || w.shoots ? w.dice + (h.shape === 'demon' ? 1 : 0) : 0;
 }
 
 export function reachesDiagonally(h: Hero): boolean {
@@ -858,7 +863,7 @@ export function moveTo(s: GameState, x: number, y: number): Pos[] | null {
     }
     if (trap && trap.found && trap.type === 'pit' && !last) {
       // jumping a known pit: a sword face means a fall
-      const face = h.sureJump ? 'heroShield' : faceOf(d6(s));
+      const face = h.sureJump || h.shape === 'demon' ? 'heroShield' : faceOf(d6(s));
       if (h.artifacts.includes('hareboots') ? face === 'monsterShield' : face === 'hit') {
         say(s, `${heroName(h)} tries to jump the pit, but falls in!`);
         hurtHero(s, h, 1);
@@ -1104,10 +1109,9 @@ function wakeStatues(s: GameState, near: Pos): void {
 }
 
 function springTrap(s: GameState, h: Hero, trap: GameState['traps'][number], prev: Pos): void {
-  if (h.shape === 'demon') {
-    if (trap.type === 'pit') trap.found = true;
-    else s.traps = s.traps.filter((t) => t !== trap);
-    say(s, `A trap snaps at ${heroName(h)}, but the demon shape takes no harm.`);
+  if (h.shape === 'demon' && trap.type === 'pit') {
+    trap.found = true;
+    say(s, `${heroName(h)} hovers over a hidden pit in demon shape.`);
     return;
   }
   if (trap.type === 'pit') {
@@ -1365,7 +1369,8 @@ export function attack(s: GameState, monsterId: number): boolean {
     return true;
   }
   const second = h.id === 'rogue' && s.turn.secondBlade; // the spare dagger: 1 die
-  const flank = h.id === 'rogue' && !ranged && s.heroes.some((x) => x !== h && !x.down && adjacent(x, m)) ? 1 : 0;
+  const flank = h.id === 'rogue' && !ranged && !s.turn.flanked && s.heroes.some((x) => x !== h && !x.down && adjacent(x, m)) ? 1 : 0;
+  if (flank) s.turn.flanked = true;
   const base = (second ? 1 : ranged ? rangedDice(h) : attackDice(h, m)) + flank;
   const dice = h.feared ? 1 : Math.max(1, base + h.bonusAttack - (inPit(s, h) ? 1 : 0));
   let r = combat(s, heroName(h), dice, m.name, m.asleep ? 0 : m.defend, false);
@@ -1380,8 +1385,9 @@ export function attack(s: GameState, monsterId: number): boolean {
   say(s, `${heroName(h)} ${ranged ? 'shoots at' : 'attacks'} the ${m.name}: ${r.hits} hit${r.hits === 1 ? '' : 's'}, ${r.blocks} blocked.`);
   damageMonster(s, m, r.damage, '');
   if (h.extraAttack) h.extraAttack = false;
-  else if (h.id === 'rogue' && !second && !ranged && (h.weapon === 'dagger' || h.weapon === 'shortsword') && !h.stripped) {
+  else if (h.id === 'rogue' && !second && !s.turn.bladeDone && !ranged && (h.weapon === 'dagger' || h.weapon === 'shortsword') && !h.stripped) {
     s.turn.secondBlade = true;
+    s.turn.bladeDone = true;
     say(s, `${heroName(h)} has a spare dagger ready: one more attack this turn.`);
   } else if (h.artifacts.includes('raiderbane') && artifactOk(h.id, 'raiderbane') && !s.turn.baneUsed && (m.kind === 'scamp' || m.kind === 'raider')) {
     s.turn.baneUsed = true;
@@ -1424,9 +1430,10 @@ function monsterAttacks(s: GameState, m: Monster, h: Hero): void {
   const r = combat(s, m.name, m.feared ? 1 : m.attack, heroName(h), cantFight(s, h) ? 0 : defendDice(h), true);
   h.bonusDefend = 0;
   say(s, `The ${m.name} attacks ${heroName(h)}: ${r.hits} hit${r.hits === 1 ? '' : 's'}, ${r.blocks} blocked.`);
-  if (h.id === 'bard' && r.blocks >= 2 && h.used?.includes('rousingtale')) {
-    h.used = h.used.filter((k) => k !== 'rousingtale');
-    say(s, `${heroName(h)} thinks of a new tale to tell.`);
+  const bard = r.blocks >= 2 && s.heroes.find((x) => x.id === 'bard' && x !== h && !x.down && spent(x, 'rousingtale') && lineOfSight(s, x, h));
+  if (bard) {
+    bard.used = bard.used!.filter((k) => k !== 'rousingtale');
+    say(s, `${heroName(bard)} sees ${heroName(h)} hold firm, and thinks of a new tale to tell.`);
   }
   if (r.damage > 0 && h.body > 0 && blockBlow(s, m, h)) return;
   hurtHero(s, h, r.damage);
@@ -1440,17 +1447,18 @@ function monsterAttacks(s: GameState, m: Monster, h: Hero): void {
 
 /** The skills that stop a blow: the monk's Flowing Water, the warlock's Shadow Wings, a knight's Guard. */
 function blockBlow(s: GameState, m: Monster, h: Hero): boolean {
-  if (h.id === 'monk' && !spent(h, 'river')) {
-    spend(h, 'river');
-    say(s, `${heroName(h)} flows aside like water: the ${m.name}'s blow does no harm.`);
+  if (h.id === 'monk' && !spent(h, 'water')) {
+    spend(h, 'water');
+    say(s, `${heroName(h)} spins like a torrent: the ${m.name}'s blow does no harm.`);
     return true;
   }
   if (h.id === 'warlock' && !spent(h, 'shadowwings')) {
     spend(h, 'shadowwings');
     say(s, `${heroName(h)} melts into shadow: the ${m.name}'s blow passes through.`);
+    shadowFlight(s, h);
     return true;
   }
-  const knight = s.heroes.find((x) => x !== h && x.id === 'knight' && !x.down && !x.stoneTurns && adjacent(x, h) && !spent(x, 'guard'));
+  const knight = s.heroes.find((x) => x !== h && x.id === 'knight' && !x.down && !x.stoneTurns && adjacent(x, h) && !spent(x, 'guard') && x.armour.includes('shield'));
   if (knight) {
     spend(knight, 'guard');
     say(s, `${heroName(knight)} steps in and takes the ${m.name}'s blow on their shield!`);
@@ -1460,10 +1468,10 @@ function blockBlow(s: GameState, m: Monster, h: Hero): boolean {
 }
 
 function heroDown(s: GameState, h: Hero): void {
-  if (h.id === 'knight' && !spent(h, 'laststand') && h.mind > 0) {
+  if (h.id === 'knight' && !spent(h, 'laststand') && h.armour.includes('shield')) {
     spend(h, 'laststand');
     h.body = 1;
-    say(s, `${heroName(h)} falls... and gets back up with 1 Body. Not yet!`);
+    say(s, `${heroName(h)} staggers but stands firm behind the shield, with 1 Body. Not yet!`);
     return;
   }
   if (h.artifacts.includes('mendingbracer') && !h.bracerUsed && h.mind > 0) {
@@ -1796,6 +1804,13 @@ function wanderer(s: GameState, h: Hero): void {
     say(s, s.quest.wandererText ?? 'Something laughs in the dark, then all is still.');
     return;
   }
+  const room = roomOf(s, h.x, h.y);
+  const knight = s.heroes.find((x) => x !== h && x.id === 'knight' && !x.down && !x.stoneTurns && room > 0 && roomOf(s, x.x, x.y) === room && !spent(x, 'challenge'));
+  if (knight) {
+    spend(knight, 'challenge');
+    say(s, `${heroName(knight)} steps forward: "Face me instead!"`);
+    h = knight;
+  }
   const spot = DIRS.map((d) => ({ x: h.x + d.x, y: h.y + d.y }))
     .find((p) => standable(s, p.x, p.y) && !heroAt(s, p.x, p.y) && !monsterAt(s, p.x, p.y));
   if (!spot) {
@@ -2028,15 +2043,33 @@ export function castSpell(s: GameState, id: SpellId, target: { hero?: number; mo
 
 // ---------- the later heroes' skills ----------
 
-const spent = (h: Hero, id: SkillId) => Boolean(h.used?.includes(id));
-const spend = (h: Hero, id: SkillId) => { h.used = [...(h.used ?? []), id]; };
-const STYLES: SkillId[] = ['mountain', 'whirlwind', 'river'];
+const spent = (h: Hero, id: string) => Boolean(h.used?.includes(id));
+const spend = (h: Hero, id: string) => { h.used = [...(h.used ?? []), id]; };
+const usedKey = (id: SkillId): string => skillDef(id).style ?? skillDef(id).shares ?? id;
 
 /** The skills of the hero that have a button (free or action), in card order. */
 export const skillButtons = (h: Hero) => SKILLS.filter((k) => k.hero === h.id && (k.use === 'free' || k.use === 'action'));
 /** Every skill of a hero, for their card. */
 export const heroSkills = (id: HeroId) => SKILLS.filter((k) => k.hero === id);
-export const skillSpent = spent;
+export const skillSpent = (h: Hero, id: SkillId) => spent(h, usedKey(id));
+
+const DIRS8: Pos[] = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }, { x: 1, y: 1 }, { x: 1, y: -1 }, { x: -1, y: 1 }, { x: -1, y: -1 }];
+const near8 = (a: Pos, b: Pos) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) === 1;
+const adjacentFoes = (s: GameState, h: Hero, diag = false) =>
+  s.monsters.filter((m) => isActiveMonster(s, m) && !m.harmless && !m.mist && (adjacent(h, m) || (diag && near8(h, m))) && canHurt(m, h));
+
+/** The monsters a fire beam from the hero would pass, in one of the eight directions, up to a wall or closed door. */
+function beamFrom(s: GameState, h: Pos, d: Pos): Monster[] {
+  const hit: Monster[] = [];
+  for (let x = h.x + d.x, y = h.y + d.y; inside(s, x, y); x += d.x, y += d.y) {
+    const c = cellAt(s, x, y);
+    if (c === '#' || c === '=' || c === '+' || c === 'x' || c === 'L') break;
+    if (d.x && d.y && !standable(s, x - d.x, y) && !standable(s, x, y - d.y)) break; // no slipping through a corner
+    const m = monsterAt(s, x, y);
+    if (m && isActiveMonster(s, m) && !m.harmless && !m.mist) hit.push(m);
+  }
+  return hit;
+}
 
 /** Why the active hero can't use the skill now, or '' if they can. */
 export function skillWhyNot(s: GameState, id: SkillId): string {
@@ -2044,32 +2077,53 @@ export function skillWhyNot(s: GameState, id: SkillId): string {
   const k = skillDef(id);
   if (s.result !== 'playing' || k.hero !== h.id || h.asleep || h.down) return 'Not now';
   if (k.use === 'action' && s.turn.acted) return 'Already acted';
-  if (id === 'bear') return h.shape ? 'Already a bear' : h.body < h.maxBody ? 'Needs full Body' : '';
-  if (spent(h, id)) return 'Used';
+  if (k.style && s.turn.technique) return 'One technique a turn';
+  if (id === 'bear' && h.shape) return 'Already a bear';
   if (id === 'demon' && h.shape) return 'Already a demon';
-  if (id === 'innerflame' && !STYLES.every((x) => spent(h, x))) return 'Other styles first';
-  if ((id === 'whirlsteel') && h.body > 5) return 'At 5 Body or less';
+  if (spent(h, usedKey(id))) return 'Used';
+  if (k.style === 'fire' && !['air', 'earth', 'water'].every((x) => spent(h, x))) return 'Other styles first';
+  if (id === 'mountain' && h.weapon !== 'fists') return 'Bare hands only';
+  if (id === 'tide' && s.turn.moved) return 'Already moved';
+  if (id === 'whirlsteel' && h.body > 5) return 'At 5 Body or less';
   if (id === 'bloodrage' && h.body <= 1) return 'Too hurt';
-  if ((id === 'whirlwind' || id === 'whirlsteel') && !adjacentFoes(s, h).length) return 'No monster next to them';
-  if (id === 'wisp' && roomOf(s, h.x, h.y) <= 0 && !corridorInSight(s, h).length) return 'Nothing to search';
-  if (k.target && !skillTargets(s, id).length) return id === 'bloom' ? 'No one hurt' : 'No one in sight';
+  if (id === 'whirlwind' && !adjacentFoes(s, h, true).length) return 'No monster next to them';
+  if (id === 'whirlsteel' && !adjacentFoes(s, h).length) return 'No monster next to them';
+  if (k.target && !skillTargets(s, id).length) return id === 'bloom' || id === 'wispheal' ? 'No one hurt' : 'No one in sight';
   return '';
 }
 
-const adjacentFoes = (s: GameState, h: Hero) => s.monsters.filter((m) => isActiveMonster(s, m) && adjacent(h, m) && canHurt(m, h));
-
-/** Who a skill can be aimed at: monsters (by id) or heroes in sight. */
+/** Who a skill can be aimed at: monsters or heroes. */
 export function skillTargets(s: GameState, id: SkillId): (Monster | Hero)[] {
   const h = activeHero(s);
   const k = skillDef(id);
+  if (id === 'innerflame') return [...new Set(DIRS8.flatMap((d) => beamFrom(s, h, d)))];
+  if (id === 'hellfire') return adjacentFoes(s, h, true).filter((m) => !m.onlyHurtBy);
   if (k.target === 'monster') {
     return s.monsters.filter((m) => isActiveMonster(s, m) && !m.harmless && !m.mist && !m.dormant && (adjacent(h, m) || lineOfSight(s, h, m, true)));
   }
   if (k.target === 'hero') {
     return s.heroes.filter((x) => !x.down && (id !== 'rousingtale' || x !== h) && (x === h || lineOfSight(s, h, x))
-      && (id !== 'bloom' || x.body < x.maxBody));
+      && ((id !== 'bloom' && id !== 'wispheal') || x.body < x.maxBody));
   }
   return [];
+}
+
+/** Wings of Shadow: after the blow, the warlock flies to the free square in sight farthest from the monsters. */
+function shadowFlight(s: GameState, h: Hero): void {
+  const foes = s.monsters.filter((m) => isActiveMonster(s, m) && !m.harmless);
+  let best: Pos | null = null;
+  let bestScore = -1;
+  for (let y = 0; y < s.height; y++) for (let x = 0; x < s.width; x++) {
+    if (!standable(s, x, y) || !isRevealed(s, x, y) || heroAt(s, x, y) || monsterAt(s, x, y) || allyAt(s, x, y) || trapAt(s, x, y)) continue;
+    if (!lineOfSight(s, h, { x, y })) continue;
+    const score = Math.min(99, ...foes.map((m) => Math.abs(m.x - x) + Math.abs(m.y - y)));
+    if (score > bestScore) { bestScore = score; best = { x, y }; }
+  }
+  if (best && (best.x !== h.x || best.y !== h.y)) {
+    h.x = best.x;
+    h.y = best.y;
+    say(s, `${heroName(h)} flies off on wings of shadow.`);
+  }
 }
 
 /** Uses one of the later heroes' skills. target: a monster's id or a hero's index. */
@@ -2085,11 +2139,26 @@ export function useSkill(s: GameState, id: SkillId, target?: number): boolean {
     startAction(s);
     s.turn.acted = true;
   }
-  if (id !== 'bear') spend(h, id);
-  say(s, `${heroName(h)} uses ${k.name}${tm ? ` on the ${tm.name}` : th ? ` on ${th === h ? 'themself' : heroName(th)}` : ''}.`);
+  if (k.style) s.turn.technique = true;
+  spend(h, usedKey(id));
+  say(s, `${heroName(h)} ${k.spell ? 'casts' : 'uses'} ${k.name}${tm ? ` on the ${tm.name}` : th ? ` on ${th === h ? 'themself' : heroName(th)}` : ''}.`);
   switch (id) {
     case 'mountain':
       h.bonusAttack += 2;
+      break;
+    case 'flyingdragon':
+      h.sureJump = true;
+      say(s, `${heroName(h)} is light as the wind: jumping a pit can't fail this turn.`);
+      break;
+    case 'tide':
+      s.turn.tide = true;
+      say(s, `${heroName(h)} can walk part of the way, act, then walk on.`);
+      break;
+    case 'stonesense':
+    case 'wisp':
+      findTraps(s, h);
+      findSecretDoors(s, h);
+      updateSight(s);
       break;
     case 'bloodrage': {
       const cost = Math.min(2, h.body - 1);
@@ -2101,30 +2170,40 @@ export function useSkill(s: GameState, id: SkillId, target?: number): boolean {
     }
     case 'demon':
       h.shape = 'demon';
-      say(s, `${heroName(h)} takes a demon shape: +1 attack die, and traps can't hurt them.`);
+      say(s, `${heroName(h)} takes a demon shape: +1 attack die, and pits can't catch them.`);
       break;
     case 'bear':
       h.shape = 'bear';
-      say(s, `${heroName(h)} becomes a great bear: +1 attack and +1 defend die.`);
+      say(s, `${heroName(h)} becomes a great bear: +1 defend die, and +1 attack die up close.`);
       break;
     case 'whirlwind':
     case 'whirlsteel':
-      for (const m of adjacentFoes(s, h)) {
+      for (const m of adjacentFoes(s, h, id === 'whirlwind')) {
         if (s.result !== 'playing') break;
-        const r = combat(s, heroName(h), Math.max(1, attackDice(h, m) + h.bonusAttack), m.name, m.asleep ? 0 : m.defend, false);
+        const dice = id === 'whirlwind' ? WEAPONS.fists.dice + (h.shape ? 1 : 0) : attackDice(h, m);
+        const r = combat(s, heroName(h), Math.max(1, dice + h.bonusAttack), m.name, m.asleep ? 0 : m.defend, false);
         say(s, `${heroName(h)} strikes the ${m.name}: ${r.hits} hit${r.hits === 1 ? '' : 's'}, ${r.blocks} blocked.`);
         damageMonster(s, m, r.damage, '', h);
       }
       h.bonusAttack = 0;
       break;
-    case 'innerflame':
-      damageMonster(s, tm!, 2, heroName(h), h, true);
+    case 'innerflame': {
+      const d = DIRS8.find((q) => beamFrom(s, h, q).includes(tm!))!;
+      for (const m of beamFrom(s, h, d)) {
+        if (s.result !== 'playing') break;
+        damageMonster(s, m, 2, heroName(h), h, true);
+      }
+      break;
+    }
+    case 'hellfire':
+      damageMonster(s, tm!, 1, heroName(h), h, true);
+      if (s.monsters.includes(tm!)) tm!.burning = true;
       break;
     case 'dreadgaze':
-      if (tm!.onlyHurtBy || tm!.immune === 'spells') say(s, `The ${tm!.name} feels no dread.`);
+      if (tm!.onlyHurtBy || tm!.immune === 'spells') say(s, `The ${tm!.name} feels no fear.`);
       else {
         tm!.feared = true;
-        say(s, `The ${tm!.name} trembles: it attacks with only 1 die until it shakes off its dread.`);
+        say(s, `The ${tm!.name} trembles: it attacks with only 1 die until it shakes off its fear.`);
       }
       break;
     case 'lullaby':
@@ -2145,13 +2224,9 @@ export function useSkill(s: GameState, id: SkillId, target?: number): boolean {
       say(s, `${heroName(th!)} feels brave: +1 attack die on the next attack.`);
       break;
     case 'bloom':
-      th!.body = Math.min(th!.maxBody, th!.body + 4);
+    case 'wispheal':
+      th!.body = Math.min(th!.maxBody, th!.body + (id === 'bloom' ? 4 : 2));
       say(s, `${heroName(th!)} now has ${th!.body} Body.`);
-      break;
-    case 'wisp':
-      findTraps(s, h);
-      findSecretDoors(s, h);
-      updateSight(s);
       break;
   }
   checkWin(s);
@@ -2171,6 +2246,10 @@ export function endTurn(s: GameState): void {
   const ending = activeHero(s);
   ending.extraAttack = false;
   ending.sureJump = false;
+  if (ending.id === 'druid' && spent(ending, 'bear') && !ending.shape && ending.body >= ending.maxBody) {
+    ending.used = ending.used!.filter((k) => k !== 'bear');
+    say(s, `${heroName(ending)} feels the bear's strength return.`);
+  }
   const forge = (s.quest.hazards ?? []).find((z) => z.type === 'forge' && roomOf(s, z.x, z.y) > 0 && roomOf(s, z.x, z.y) === roomOf(s, ending.x, ending.y));
   if (forge && !ending.down && ending.id !== 'tilda') {
     say(s, `Burning embers blast out of the forge at ${heroName(ending)}!`);
@@ -2511,6 +2590,7 @@ function mindAttack(s: GameState, m: Monster): boolean {
 export function monsterTurn(s: GameState): void {
   boardEvents(s);
   spawnMonsters(s);
+  const burning = s.monsters.filter((m) => m.burning);
   const spared = s.quest.spare && (s.foundItems ?? []).includes(s.quest.spare.after) ? s.quest.spare.kinds : [];
   for (const m of [...s.monsters]) {
     if (s.result !== 'playing') return;
@@ -2582,6 +2662,12 @@ export function monsterTurn(s: GameState): void {
       monsterAttacks(s, m, target);
       if (m.breath && s.result === 'playing') breathe(s, m);
     }
+  }
+  for (const m of burning) {
+    if (s.result !== 'playing' || !s.monsters.includes(m)) continue;
+    m.burning = false;
+    say(s, `The fire inside the ${m.name} flares up!`);
+    damageMonster(s, m, 2, '', undefined, true);
   }
 }
 

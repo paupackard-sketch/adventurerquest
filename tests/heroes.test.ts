@@ -39,7 +39,7 @@ describe('choosing the party', () => {
     const s = newGame(base({}), 1, c.kits);
     expect(s.heroes.map((h) => h.id)).toEqual(['knight', 'tilda', 'bard', 'ossian']);
     expect(s.heroes[0].maxBody).toBe(7);
-    expect(defendDice(s.heroes[0])).toBe(3); // 2 + the shield
+    expect(defendDice(s.heroes[0])).toBe(4); // 3 on the card + the shield
   });
 
   it('a quest that names a first-box hero as a captive means the hero in that place', () => {
@@ -97,6 +97,43 @@ describe('the knight', () => {
   });
 });
 
+describe('the knight\'s cards', () => {
+  it('a wandering monster from a friend\'s search comes for the knight instead; without a shield, no block and no second chance', () => {
+    const s = game(base({}), ['knight', 'bram', 'wren', 'ossian']);
+    at(s, 5, 2, 0);
+    at(s, 2, 1, 1);
+    s.deck = [{ type: 'wanderer' }];
+    searchTreasure(s);
+    const m = s.monsters[0];
+    expect(Math.abs(m.x - 5) + Math.abs(m.y - 2)).toBe(1);
+    expect(s.heroes[0].used).toContain('challenge');
+    const k = s.heroes[0];
+    k.armour = [];
+    k.body = 1;
+    s.monsters = [];
+    s.heroes[1].x = 4; s.heroes[1].y = 2;
+    s.monsters.push({ ...m, x: 5, y: 1, attack: 20 });
+    s.turn = freshTurn(3);
+    endTurn(s);
+    expect(k.down).toBe(true);
+  });
+});
+
+describe('the warlock\'s wings', () => {
+  it('Wings of Shadow cancels a blow and flies the warlock away from the monsters', () => {
+    const s = game(base({ monsters: [{ kind: 'raider', x: 3, y: 1 }] }), ['warlock', 'bram', 'wren', 'ossian']);
+    at(s, 2, 1, 0);
+    s.heroes.slice(1).forEach((h, i) => Object.assign(h, { x: 8 + i, y: 3 }));
+    s.monsters[0].attack = 20;
+    s.turn = freshTurn(3);
+    endTurn(s);
+    const w = s.heroes[0];
+    expect(w.body).toBe(4);
+    expect(w.used).toContain('shadowwings');
+    expect(Math.abs(w.x - 3) + Math.abs(w.y - 1)).toBeGreaterThan(1);
+  });
+});
+
 describe('the rogue', () => {
   it('strikes again with a spare dagger, +1 die next to a friend, and walks through monsters', () => {
     const s = game(base({ monsters: [{ kind: 'raider', x: 5, y: 2 }, { kind: 'scamp', x: 3, y: 1 }] }), ['rogue', 'bram', 'wren', 'ossian']);
@@ -116,19 +153,20 @@ describe('the rogue', () => {
 });
 
 describe('the monk', () => {
-  it('Stone Fist adds 2 dice; Flowing Water stops a blow; fire only after the others; styles come back out of sight', () => {
-    const s = game(base({ monsters: [{ kind: 'raider', x: 4, y: 1 }] }), ['monk', 'bram', 'wren', 'ossian']);
+  it('one technique a turn; Mountain Strength adds 2 dice; water stops a blow; fire only after the others; styles come back', () => {
+    const s = game(base({ monsters: [{ kind: 'raider', x: 4, y: 1 }, { kind: 'scamp', x: 9, y: 1 }] }), ['monk', 'bram', 'wren', 'ossian']);
     const m = s.heroes[0];
     at(s, 3, 1, 0);
-    expect(attackDice(m)).toBe(2);
+    expect(attackDice(m)).toBe(2); // 1 on the card, +1 barehanded
+    expect(defendDice(m)).toBe(3);
     expect(skillWhyNot(s, 'innerflame')).toBe('Other styles first');
     useSkill(s, 'mountain');
     expect(m.bonusAttack).toBe(2);
+    expect(skillWhyNot(s, 'whirlwind')).toBe('One technique a turn');
+    s.turn = freshTurn(0);
+    expect(skillWhyNot(s, 'stonesense')).toBe('Used'); // the earth style is spent
     useSkill(s, 'whirlwind');
     expect(s.turn.acted).toBe(true);
-    m.used = [...(m.used ?? []), 'river'];
-    s.turn = freshTurn(0);
-    expect(skillWhyNot(s, 'innerflame')).toBe(s.monsters.length ? '' : 'No one in sight');
     // with no monster in sight at the start of the monk's turn, the styles come back
     s.monsters = [];
     s.turn = freshTurn(3);
@@ -136,10 +174,39 @@ describe('the monk', () => {
     expect(s.turn.hero).toBe(0);
     expect(m.used).toEqual([]);
   });
+
+  it('the fire beam runs along a line and hurts every monster in it, up to the wall', () => {
+    const s = game(base({ monsters: [{ kind: 'raider', x: 5, y: 1 }, { kind: 'brute', x: 8, y: 1 }, { kind: 'scamp', x: 5, y: 3 }] }), ['monk', 'bram', 'wren', 'ossian']);
+    at(s, 3, 1, 0);
+    s.heroes[0].used = ['air', 'earth', 'water'];
+    s.monsters.forEach((x) => (x.body = x.maxBody = 5));
+    useSkill(s, 'innerflame', s.monsters[1].id);
+    expect(s.monsters.map((x) => x.body)).toEqual([3, 3, 5]);
+  });
+
+  it('Swell lets the monk walk, act and walk on; the fire touch burns again after the monster\'s turn', () => {
+    const s = game(base({ monsters: [{ kind: 'brute', x: 6, y: 2 }] }), ['monk', 'bram', 'wren', 'ossian']);
+    at(s, 2, 1, 0);
+    useSkill(s, 'tide');
+    s.turn.moveRoll = [3, 3];
+    s.turn.stepsLeft = 6;
+    moveTo(s, 5, 2);
+    expect(s.turn.moved).toBe(false);
+    s.heroes[0].used = ['air', 'earth', 'water'];
+    s.turn.technique = false;
+    const brute = s.monsters[0];
+    brute.body = brute.maxBody = 6;
+    expect(useSkill(s, 'hellfire', brute.id)).toBe(true);
+    expect(brute.body).toBe(5);
+    expect(s.turn.stepsLeft).toBe(2); // still walking after the action
+    expect(reachable(s).size).toBeGreaterThan(0);
+    for (let i = 0; i < 4; i++) endTurn(s); // through the monsters' turn
+    expect(brute.body).toBe(3);
+  });
 });
 
 describe('the warlock', () => {
-  it('the wand shoots; demon shape adds a die and ends when hurt; Dread Gaze makes a monster weak', () => {
+  it('the wand shoots; casting a spell is the action; demon shape adds a die and ends when hurt; Fear', () => {
     const s = game(base({ monsters: [{ kind: 'brute', x: 9, y: 1 }] }), ['warlock', 'bram', 'wren', 'ossian']);
     const w = s.heroes[0];
     at(s, 2, 1, 0);
@@ -147,6 +214,8 @@ describe('the warlock', () => {
     useSkill(s, 'demon');
     expect(w.shape).toBe('demon');
     expect(attackDice(w)).toBe(3);
+    expect(skillWhyNot(s, 'dreadgaze')).toBe('Already acted');
+    s.turn = freshTurn(0);
     useSkill(s, 'dreadgaze', s.monsters[0].id);
     expect(s.monsters[0].feared).toBe(true);
     s.turn = freshTurn(0);
@@ -155,7 +224,7 @@ describe('the warlock', () => {
 });
 
 describe('the bard', () => {
-  it('light on their feet; Lullaby; Mending Song heals everyone in sight; Rousing Tale', () => {
+  it('light on their feet; Lullaby; Mending Song heals everyone in sight; Rousing Tale comes back when a friend blocks 2', () => {
     const s = game(base({ monsters: [{ kind: 'raider', x: 9, y: 2 }, { kind: 'skeleton', x: 9, y: 3 }] }), ['bard', 'bram', 'wren', 'ossian']);
     const b = s.heroes[0];
     expect(defendDice(b)).toBe(3);
@@ -167,36 +236,42 @@ describe('the bard', () => {
     useSkill(s, 'lullaby', s.monsters[0].id);
     expect(s.monsters[0].asleep).toBe(true);
     s.turn = freshTurn(0);
-    useSkill(s, 'lullaby', s.monsters[1].id);
-    expect(s.monsters[1].asleep).toBe(false); // used, and the undead wouldn't listen anyway
     useSkill(s, 'mendingsong');
     expect(s.heroes.every((h) => h.body === 3)).toBe(true);
     s.turn = freshTurn(0);
     useSkill(s, 'rousingtale', 1);
     expect(s.heroes[1].bonusAttack).toBe(1);
+    s.turn = freshTurn(0);
     expect(skillWhyNot(s, 'rousingtale')).toBe('Used');
   });
 });
 
 describe('the druid', () => {
-  it('bear shape only at full Body; Bloom heals 4; the wisp searches with monsters about', () => {
+  it('bear shape comes back at full Body; Life Force heals 4; the pixie seeks or mends, not both', () => {
     const q = base({ monsters: [{ kind: 'raider', x: 9, y: 2 }], traps: [{ type: 'pit', x: 6, y: 3 }] });
     const s = game(q, ['druid', 'bram', 'wren', 'ossian']);
     const d = s.heroes[0];
     at(s, 2, 2, 0);
+    expect(attackDice(d)).toBe(1);
     useSkill(s, 'bear');
     expect(d.shape).toBe('bear');
     expect(defendDice(d)).toBe(3);
     s.heroes[1].body = 2;
+    s.turn = freshTurn(0);
     useSkill(s, 'bloom', 1);
     expect(s.heroes[1].body).toBe(6);
     s.turn = freshTurn(0);
     useSkill(s, 'wisp');
     expect(s.traps[0].found).toBe(true);
-    d.body = 3;
-    d.shape = undefined;
     s.turn = freshTurn(0);
-    expect(skillWhyNot(s, 'bear')).toBe('Needs full Body');
+    expect(skillWhyNot(s, 'wispheal')).not.toBe('');
+    // hurt out of shape, the bear comes back once healed to full
+    d.shape = undefined;
+    d.body = 3;
+    expect(skillWhyNot(s, 'bear')).toBe('Used');
+    d.body = d.maxBody;
+    endTurn(s);
+    expect(d.used).not.toContain('bear');
   });
 });
 
