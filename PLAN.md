@@ -298,3 +298,23 @@ That is enough to test whether the turns and dice feel fun before building the r
 - The bot leaves a frozen army's room alone and no longer heads for stairs in exit-door quests.
 - Simplifications are listed in `docs/witch-lord-match.md` ("Built"). No Cloud of Chaos spell yet.
 - **Pause (Pau, 2026-12-28):** no more quest packs until the game is polished more.
+
+### 2026-12-28 (later): the later heroes, chosen at the start
+- "New campaign" now opens "Choose your heroes": any four of twelve heroes, in any order. The four first-box heroes
+  are still the default ("First box four"). Quests that capture or hold a first-box hero use the hero in that place.
+- Eight new heroes, our own versions of the heroes in Avalon Hill's later quest books and hero packs (no card text is
+  online, so numbers and skills are our own, from the research in `reference/heroquest/text/new-heroes-research.md`):
+  Corwin the Knight, Sable the Rogue, Tamsin the Monk, Morrow the Warlock, Pip the Bard, Fern the Druid, Hrolf the
+  Berserker and Marlo the Explorer. Each has three skills (`SKILLS` in `src/engine/data.ts`): passive ones, ones
+  that happen by themselves once per quest, free buttons and action buttons. Monk styles come back when no monster is
+  in sight; the warlock's demon shape comes back after each kill; the bard's tale after blocking 2 hits.
+- New weapons: Rapier (2 dice, diagonal), Shadow Wand (warlock only; also shoots), Bare Hands (monk). Heroes can have
+  weapon and armour lists (`weapons`, `armour` on the hero), and the shop and artifacts follow them.
+- Other figures: a woman Barbarian, a man Elf, and both for the Rogue, Monk, Druid, Berserker and Explorer
+  (Heroes window).
+- The bot uses all the skills. Balance (14 base quests x 12 seeds, the new hero in the Barbarian's or the Wizard's
+  place; the first-box party wins 64% either way), after tuning (monk 2 defend, druid starts with a staff, the
+  rogue's spare dagger also gets the side bonus):
+  knight 63/68, rogue 57/67, monk 64/77, warlock 53/65, bard 58/68, druid 57/63, berserker 63/68, explorer 54/64.
+  The bot doesn't value gold or the explorer's and rogue's utility, so those two look a little weaker than they play.
+- Not built yet: the druid's wolf companion, and Danger Sense for hazard cards outside treasure searches.

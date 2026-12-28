@@ -1,4 +1,4 @@
-// The four heroes, drawn for AdventurerQuest in Pixel Dungeon's style (16x16, dark outline).
+// The heroes, drawn for AdventurerQuest in Pixel Dungeon's style (16x16, dark outline).
 // Each hero is built from layers: body (with the player's colours and extra), armour, shield and the weapon
 // they actually carry, then an outline around it all.
 import type { ArmourId, ArtifactId, HeroId, Look, WeaponId } from '../engine/data';
@@ -79,6 +79,150 @@ const BODIES: Record<HeroId, string[]> = {
     '..obbcccccbbo...',
     '..oooooooooo....',
   ],
+  knight: [
+    '.....oo.........',
+    '....occo........',
+    '...ommmmmo......',
+    '..ommMMMmmo.....',
+    '..omMoooMmo.....',
+    '..ommmmmmmo.....',
+    '..oMmmmmmMo.....',
+    '.ommmccmmmmo....',
+    '.osmcclccmmso...',
+    '.ozmcllllcmzso..',
+    '.ozmcclccmzsso..',
+    '..omwwgwwmoo....',
+    '..occcCccco.....',
+    '..ocCo.oCco.....',
+    '..obbo.obbo.....',
+    '..oooo.oooo.....',
+  ],
+  rogue: [
+    '................',
+    '....oooooo......',
+    '...occcccco.....',
+    '..occcccccco....',
+    '..ocssssssco....',
+    '..ocseesesco....',
+    '..oCCCCCCCCo....',
+    '..ocCCCCCCco....',
+    '.occcwccccco....',
+    '.ozccCwcccczs...',
+    '.ozzccCwcczs....',
+    '..occcccwcco....',
+    '..occcCcccco....',
+    '...ocCo.oCco....',
+    '...obbo.obbo....',
+    '...oooo.oooo....',
+  ],
+  monk: [
+    '................',
+    '....oooooo......',
+    '...ossssssso....',
+    '..osssssssso....',
+    '..ozsssssszo....',
+    '..osesssesso....',
+    '..oozsssszo.....',
+    '..oocczcccoo....',
+    '.occclllcccco...',
+    '.ozscllcccszo...',
+    '.ozzcgggggczs...',
+    '..occcccccco....',
+    '..occcCcccco....',
+    '..occCo.oCco....',
+    '...obbo.obbo....',
+    '...oooo.oooo....',
+  ],
+  warlock: [
+    '...o......o.....',
+    '..oCo....oCo....',
+    '..oCCoooooCo....',
+    '..occcccccco....',
+    '..occcccccco....',
+    '..ocyysssyyco...',
+    '..ocsssssssco...',
+    '..ocCszzsCco....',
+    '.occcCCCCccco...',
+    '.ozcccgycccczo..',
+    '.ozcccCyCcczs...',
+    '..ocCcccccCo....',
+    '..occCcccCcco...',
+    '..occcCcCccco...',
+    '..obbcccccbbo...',
+    '..oooooooooo....',
+  ],
+  bard: [
+    '.......olo......',
+    '.....oolo.......',
+    '...occcccco.....',
+    '..occcccccco....',
+    '.oCCCCCCCCCo....',
+    '..ohssssssho....',
+    '..ohsesssesho...',
+    '..oohzssszho....',
+    '..occlcllclco...',
+    '.ozcclcllclczs..',
+    '.ozzcwwgwwczs...',
+    '..occCcccCcco...',
+    '..occcCcccco....',
+    '...ocCo.oCco....',
+    '...obbo.obbo....',
+    '...oooo.oooo....',
+  ],
+  druid: [
+    '..ow......wo....',
+    '..owo.oo.owo....',
+    '...owwohhowwo...',
+    '..ohhhhhhhhho...',
+    '..ohsssssssho...',
+    '..ohsesssesho...',
+    '..ohzssssszho...',
+    '..ohhzsssszhho..',
+    '.occchhhhhccco..',
+    '.ozccgchhcgczs..',
+    '.ozcccwwwwcczs..',
+    '..occcccccccco..',
+    '..occcCcccCcco..',
+    '..occcCcccCcco..',
+    '..obbcccccbbo...',
+    '..oooooooooo....',
+  ],
+  berserker: [
+    '................',
+    '..o.o.o.o.o.....',
+    '..ohohohoho.....',
+    '..ohhhhhhhho....',
+    '.ohsssssssho....',
+    '.ohcesssecho....',
+    '..ohzssszho.....',
+    '..oszzzzzso.....',
+    '.osssssssssso...',
+    '.ozscssscszsso..',
+    '.ozzsszsszzsso..',
+    '..owwgwwwwoo....',
+    '..occcCccco.....',
+    '..ocCo.oCco.....',
+    '..obbo.obbo.....',
+    '..oooo.oooo.....',
+  ],
+  explorer: [
+    '................',
+    '....oooooo......',
+    '...owwwwwwo.....',
+    '...owWWWWwo.....',
+    '.oowwwwwwwwoo...',
+    '..ohssssssho....',
+    '..ohsesssesho...',
+    '..oozsssszho....',
+    '..occlcccccco...',
+    '.ozclwcccccczs..',
+    '.ozzcwwWwwczs...',
+    '..occcccwcco....',
+    '..occcCcccco....',
+    '...ocCo.oCco....',
+    '...obbo.obbo....',
+    '...oooo.oooo....',
+  ],
 };
 
 /** Where each hero holds a weapon (right hand), where a shield goes (left arm), and which rows are the body. */
@@ -87,6 +231,14 @@ const FRAME: Record<HeroId, { hand: [number, number]; shield: [number, number]; 
   tilda: { hand: [13, 9], shield: [0, 8], torso: [8, 10], head: [2, 4] },
   wren: { hand: [13, 10], shield: [0, 8], torso: [7, 10], head: [2, 3] },
   ossian: { hand: [13, 9], shield: [0, 9], torso: [9, 13], head: [6, 6] },
+  knight: { hand: [13, 10], shield: [0, 8], torso: [7, 11], head: [2, 6] },
+  rogue: { hand: [12, 10], shield: [0, 8], torso: [8, 12], head: [2, 4] },
+  monk: { hand: [13, 10], shield: [0, 8], torso: [7, 12], head: [2, 3] },
+  warlock: { hand: [13, 10], shield: [0, 9], torso: [8, 14], head: [2, 4] },
+  bard: { hand: [13, 10], shield: [0, 8], torso: [8, 12], head: [2, 4] },
+  druid: { hand: [13, 10], shield: [0, 9], torso: [8, 14], head: [3, 3] },
+  berserker: { hand: [13, 10], shield: [0, 8], torso: [11, 12], head: [2, 3] },
+  explorer: { hand: [13, 10], shield: [0, 8], torso: [8, 12], head: [5, 5] },
 };
 
 /** The extra each hero can switch: rows that replace the plain ones. `on` says whether BODIES shows it. */
@@ -114,6 +266,26 @@ export const EXTRAS: Record<HeroId, { name: string; on: boolean; rows: Record<nu
     4: '...ohhhhhho.....',
     5: '..ohhhhhhhho....',
   } },
+  knight: { name: 'Plume', on: true, rows: { 0: '................', 1: '................' } },
+  rogue: { name: 'Mask', on: true, rows: { 6: '..ocssssssco....', 7: '..ocCzzzzCco....' } },
+  monk: { name: 'Headband', on: false, rows: { 3: '..oggggggggo....' } },
+  warlock: { name: 'Horns', on: true, rows: { 0: '................', 1: '....oooooo......', 2: '...occcccco.....' } },
+  bard: { name: 'Feather', on: true, rows: { 0: '................', 1: '................' } },
+  druid: { name: 'Antlers', on: true, rows: { 0: '................', 1: '....oooooo......', 2: '...ohhhhhhho....' } },
+  berserker: { name: 'Horned helmet', on: false, rows: { 1: '.oo.oooooo.oo...', 2: '.oMommmmmmoMo...', 3: '..ommMMMMmmo....' } },
+  explorer: { name: 'Hat', on: true, rows: { 1: '................', 2: '....oooooo......', 3: '...ohhhhhho.....', 4: '..ohhhhhhhho....' } },
+};
+
+/** The other figure some heroes come with (the woman barbarian, the man elf, and both for most new heroes):
+ *  rows that replace the plain ones, before the extra. `noExtra`: the extra can't be worn with it. */
+export const ALTS: Partial<Record<HeroId, { name: string; rows: Record<number, string>; noExtra?: boolean }>> = {
+  bram: { name: 'Woman', noExtra: true, rows: { 2: '..ohhhhhhhho....', 6: '.ohhssssshho....', 7: '.ohfffsfffho....' } },
+  wren: { name: 'Man', rows: { 4: '.ooosssssso.....', 7: '..ococzzcocco...' } },
+  rogue: { name: 'Woman', rows: { 7: '..ocCCCCCCcoh...', 8: '.occcwcccccoh...', 9: '.ozccCwcccczh...' } },
+  monk: { name: 'Woman', rows: { 0: '.....oooo.......', 1: '....ohhhho......', 2: '...ohhhhhhho....', 3: '..ohssssssho....' } },
+  druid: { name: 'Woman', rows: { 8: '.occclllllccco..', 9: '.ozccgclllgczs..' } },
+  berserker: { name: 'Woman', rows: { 6: '.ohhzssszhho....', 7: '.ohhszzzshho....', 8: '.oscccccccsso...', 9: '.ozscccccczsso..' } },
+  explorer: { name: 'Woman', rows: { 5: '..ohsssssshho...', 7: '..oozsssszhho...' } },
 };
 
 /** Weapons drawn upright; X is the grip, placed in the hero's hand. */
@@ -127,6 +299,9 @@ const WEAPON_ART: Record<WeaponId | 'sunblade' | 'sparkstaff', string[]> = {
   crossbow: ['MmmmM', '.MwM.', '..w..', '..w..', '..X..'],
   sunblade: ['.y.', '.ym', '.ym', '.ym', '.ym', '.ym', 'GgG', '.X.'],
   sparkstaff: ['y', 'g', 'w', 'w', 'w', 'w', 'w', 'X', 'w', 'w', 'w'],
+  rapier: ['.m.', '.m.', '.m.', '.m.', '.m.', '.M.', 'gGg', '.X.'],
+  wand: ['y', 'W', 'W', 'X'],
+  fists: [],
 };
 
 const SHIELD_ART = ['.MM.', 'MccM', 'McgM', 'MccM', '.MM.'];
@@ -140,6 +315,14 @@ export const DEFAULT_LOOKS: Record<HeroId, Look> = {
   tilda: { skin: 0, hair: 2, cloth: 1, extra: true },
   wren: { skin: 0, hair: 0, cloth: 2, extra: false },
   ossian: { skin: 1, hair: 4, cloth: 1, extra: true },
+  knight: { skin: 1, hair: 2, cloth: 0, extra: true },
+  rogue: { skin: 0, hair: 3, cloth: 5, extra: true },
+  monk: { skin: 2, hair: 3, cloth: 4, extra: false },
+  warlock: { skin: 0, hair: 3, cloth: 3, extra: true },
+  bard: { skin: 1, hair: 1, cloth: 6, extra: true },
+  druid: { skin: 1, hair: 2, cloth: 2, extra: true },
+  berserker: { skin: 1, hair: 1, cloth: 0, extra: false },
+  explorer: { skin: 2, hair: 3, cloth: 7, extra: true },
 };
 
 export interface Gear { weapon: WeaponId; armour: ArmourId[]; artifacts: ArtifactId[] }
@@ -163,10 +346,11 @@ export function heroGrid(id: HeroId, look: Look, gear?: Gear): string[][] {
   const f = FRAME[id];
   const has = (a: ArmourId) => Boolean(gear?.armour.includes(a));
   // a real helmet replaces the cosmetic headgear
-  let showExtra = look.extra;
+  const alt = look.alt ? ALTS[id] : undefined;
+  let showExtra = alt?.noExtra ? extra.on : look.extra;
   if (has('helmet') && (id === 'tilda' || id === 'wren')) showExtra = id === 'tilda';
   const useRows = showExtra !== extra.on;
-  const g = BODIES[id].map((r, i) => [...((useRows && extra.rows[i]) || r)]);
+  const g = BODIES[id].map((r, i) => [...((useRows && extra.rows[i]) || alt?.rows[i] || r)]);
 
   if (has('helmet') && id !== 'tilda') {
     for (let y = f.head[0]; y <= f.head[1]; y++) for (let x = 0; x < 16; x++) {
@@ -196,8 +380,7 @@ export function heroGrid(id: HeroId, look: Look, gear?: Gear): string[][] {
       : gear.artifacts.includes('sparkstaff') && (wizard || gear.weapon === 'dagger') ? 'sparkstaff' : gear.weapon;
     const art = WEAPON_ART[key];
     const gy = art.findIndex((r) => r.includes('X'));
-    const gx = art[gy].indexOf('X');
-    put(art, f.hand[0] - gx, f.hand[1] - gy);
+    if (gy >= 0) put(art, f.hand[0] - art[gy].indexOf('X'), f.hand[1] - gy);
   }
   // outline: any empty square touching a coloured one
   const out = g.map((r) => [...r]);
@@ -216,7 +399,7 @@ const cache = new Map<string, HTMLCanvasElement>();
 
 /** The hero drawn with their look and gear, as a 16x16 canvas (cached). */
 export function heroSprite(id: HeroId, look: Look = DEFAULT_LOOKS[id], gear?: Gear): HTMLCanvasElement {
-  const key = `${id}:${look.skin}:${look.hair}:${look.cloth}:${look.extra}:${gear ? `${gear.weapon}:${[...gear.armour].sort()}:${[...gear.artifacts].sort()}` : ''}`;
+  const key = `${id}:${look.skin}:${look.hair}:${look.cloth}:${look.extra}:${look.alt ? 1 : 0}:${gear ? `${gear.weapon}:${[...gear.armour].sort()}:${[...gear.artifacts].sort()}` : ''}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const skin = rgb(SKINS[look.skin] ?? SKINS[0]);

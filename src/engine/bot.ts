@@ -2,8 +2,9 @@
 import {
   activeHero, attack, attackTargets, canHurt, forceDoor, forceTargets, itemTargets, useItem, canSearch, canSearchTreasure, castSpell, cellAt, drinkPotion, endTurn, goalsLeft,
   idx, inside, isActiveMonster, isRevealed, lineOfSight, moveTo, reachable, roomOf, rollMove, searchSecretDoors,
-  searchTreasure, spellTargets, standable, type GameState, type Pos,
+  searchTreasure, spellTargets, standable, skillTargets, skillWhyNot, useSkill, type GameState, type Pos,
 } from './game';
+import type { Hero, Monster } from './game';
 
 const DIRS: Pos[] = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
 
@@ -116,8 +117,44 @@ function bestMove(s: GameState): Pos | null {
   return best;
 }
 
+/** The later heroes' skills: buffs before a fight, a sweep when crowded. */
+function fightSkills(s: GameState): void {
+  const h = activeHero(s);
+  const targets = attackTargets(s).filter((m) => canHurt(m, h));
+  if (!targets.length || s.turn.acted) return;
+  const can = (id: Parameters<typeof useSkill>[1]) => !skillWhyNot(s, id);
+  const adjacentFoes = targets.filter((m) => Math.abs(m.x - h.x) + Math.abs(m.y - h.y) === 1);
+  for (const id of ['whirlwind', 'whirlsteel'] as const) if (adjacentFoes.length >= 2 && can(id)) { useSkill(s, id); return; }
+  if (can('bear')) useSkill(s, 'bear');
+  if (can('demon')) useSkill(s, 'demon');
+  const big = targets.some((m) => m.maxBody >= 2);
+  if (big && can('mountain')) useSkill(s, 'mountain');
+  if (big && h.body >= 5 && can('bloodrage')) useSkill(s, 'bloodrage');
+}
+
+function useSkills(s: GameState): void {
+  const h = activeHero(s);
+  if (s.turn.acted || s.result !== 'playing') return;
+  const can = (id: Parameters<typeof useSkill>[1]) => !skillWhyNot(s, id);
+  if (can('rousingtale')) {
+    const friend = (skillTargets(s, 'rousingtale') as Hero[]).find((x) => x.bonusAttack === 0 && s.monsters.some((m) => Math.abs(m.x - x.x) + Math.abs(m.y - x.y) === 1));
+    if (friend) useSkill(s, 'rousingtale', s.heroes.indexOf(friend));
+  }
+  if (can('mendingsong') && s.heroes.filter((x) => !x.down && x.body <= x.maxBody - 2).length >= 2) { useSkill(s, 'mendingsong'); return; }
+  if (can('bloom')) {
+    const hurt = (skillTargets(s, 'bloom') as Hero[]).find((x) => x.body <= x.maxBody / 2);
+    if (hurt) { useSkill(s, 'bloom', s.heroes.indexOf(hurt)); return; }
+  }
+  for (const id of ['innerflame', 'lullaby', 'dreadgaze'] as const) {
+    if (!can(id)) continue;
+    const m = (skillTargets(s, id) as Monster[]).filter((x) => canHurt(x, h) && (x.maxBody >= 2 || x.attack >= 4)).sort((a, b) => b.attack - a.attack)[0];
+    if (m) { useSkill(s, id, m.id); return; }
+  }
+}
+
 function useSpells(s: GameState): void {
   const h = activeHero(s);
+  useSkills(s);
   if (s.turn.acted) return;
   for (const a of ['firering', 'throwingdagger', 'dawnwater'] as const) {
     const t = itemTargets(s, a).filter((m) => canHurt(m, h) && (m.maxBody > 1 || m.attack >= 4));
@@ -149,6 +186,7 @@ export function playHeroTurn(s: GameState): void {
   const heal = h.potions.indexOf('healing');
   if (h.body <= 2 && heal >= 0) drinkPotion(s, heal);
   const tryAttack = () => {
+    fightSkills(s);
     let t = attackTargets(s).filter((m) => canHurt(m, activeHero(s)));
     while (t.length) {
       attack(s, t.sort((a, b) => a.body - b.body)[0].id);
@@ -175,6 +213,7 @@ export function playHeroTurn(s: GameState): void {
   const room = roomOf(s, h.x, h.y);
   if (!s.turn.acted && canSearchTreasure(s) && !searchedByAnyone(s, room)) searchTreasure(s);
   const stuck = score(s, h, goals(s)) >= 999;
+  if (!s.turn.acted && stuck && !skillWhyNot(s, 'wisp') && !(s.wallSearched ?? []).includes(room)) useSkill(s, 'wisp');
   if (!s.turn.acted && canSearch(s) && stuck && (room <= 0 || !(s.wallSearched ?? []).includes(room) || score(s, h, wallGoals(s)) >= 999)) searchSecretDoors(s);
   if (s.result === 'playing') endTurn(s);
 }

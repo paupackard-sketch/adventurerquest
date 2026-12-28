@@ -1,10 +1,11 @@
 // The campaign: which quests are done, and what the party carries between quests.
-import { ARMOUR, SHOP_POTIONS, WEAPONS, type ArmourId, type PotionKind, type SpellGroup, type WeaponId } from './data';
+import { ARMOUR, CLASSIC_PARTY, heroDef, SHOP_POTIONS, WEAPONS, type ArmourId, type HeroId, type PotionKind, type SpellGroup, type WeaponId } from './data';
 import { defaultSpells, kitsAfter, startingKits, type GameState, type Kit } from './game';
 
 export interface Campaign {
   version: 1;
   wrenGroup: SpellGroup;
+  party?: HeroId[]; // the four heroes chosen at the start (older saves: the first box's four)
   kits: Kit[];
   completed: string[]; // quest ids
   current: number; // index of the next quest to play
@@ -12,9 +13,9 @@ export interface Campaign {
 
 export const CHAMPION_BONUS = 100; // gold each, after every third quest won (our own number)
 
-export function newCampaign(wrenGroup: SpellGroup = 'earth'): Campaign {
+export function newCampaign(wrenGroup: SpellGroup = 'earth', party: HeroId[] = CLASSIC_PARTY): Campaign {
   const sp = defaultSpells(wrenGroup);
-  return { version: 1, wrenGroup, kits: startingKits(sp.wren, sp.ossian), completed: [], current: 0 };
+  return { version: 1, wrenGroup, party: [...party], kits: startingKits(sp.wren, sp.ossian, party), completed: [], current: 0 };
 }
 
 /** Applies a finished quest. A lost quest changes nothing: the party tries again with what it had. */
@@ -44,11 +45,13 @@ const potionCost = (id: PotionKind) => SHOP_POTIONS.find((p) => p.id === id)?.co
 /** Why a hero can't buy an item, or null if they can. */
 export function whyNot(kit: Kit, item: ShopItem): string | null {
   const wizard = kit.id === 'ossian';
+  const def = heroDef(kit.id);
   if (item.kind === 'potion') return kit.gold < potionCost(item.id) ? 'Not enough gold' : null;
   if (item.kind === 'weapon') {
     const w = WEAPONS[item.id];
     if (kit.weapon === item.id) return 'Already has it';
     if (wizard && !w.casterOk) return 'Too heavy for a wizard';
+    if ((def.weapons && !def.weapons.includes(item.id)) || (w.only && !w.only.includes(kit.id))) return `Not for the ${def.role.toLowerCase()}`;
     if (w.twoHanded && kit.armour.includes('shield')) return 'Needs both hands (has a shield)';
     if (kit.gold < w.cost) return 'Not enough gold';
     return null;
@@ -56,6 +59,7 @@ export function whyNot(kit: Kit, item: ShopItem): string | null {
   const a = ARMOUR[item.id];
   if (kit.armour.includes(item.id)) return 'Already has it';
   if (wizard && item.id !== 'toolkit') return 'Wizards wear no armour';
+  if (def.armour && !def.armour.includes(item.id)) return `Not for the ${def.role.toLowerCase()}`;
   if (item.id === 'shield' && WEAPONS[kit.weapon].twoHanded) return 'Weapon needs both hands';
   if (item.id === 'plate' && kit.armour.includes('chainmail')) return 'Already wears chain mail';
   if (item.id === 'chainmail' && kit.armour.includes('plate')) return 'Already wears plate';

@@ -1,6 +1,8 @@
 // Classic numbers: see docs/classic-rules.md. Names are our own.
 
-export type HeroId = 'bram' | 'tilda' | 'wren' | 'ossian';
+export type ClassicHeroId = 'bram' | 'tilda' | 'wren' | 'ossian';
+export type NewHeroId = 'knight' | 'rogue' | 'monk' | 'warlock' | 'bard' | 'druid' | 'berserker' | 'explorer';
+export type HeroId = ClassicHeroId | NewHeroId;
 export type MonsterKind = 'scamp' | 'raider' | 'skeleton' | 'zombie' | 'mummy' | 'brute' | 'darkknight' | 'statue';
 
 export interface HeroDef {
@@ -13,14 +15,51 @@ export interface HeroDef {
   mind: number;
   weapon: string;
   sprite: string; // SPD sheet in assets/sprites
+  classic?: boolean; // one of the four heroes of the first box
+  from?: string; // the quest book or hero pack the hero comes from (our own names)
+  text?: string; // what makes the hero special, for the hero choice screen
+  weapons?: WeaponId[]; // the only weapons the hero may use (none listed: any)
+  armour?: ArmourId[]; // the only armour the hero may wear (none listed: any)
 }
 
 export const HEROES: HeroDef[] = [
-  { id: 'bram', name: 'Bram', role: 'Warrior', attack: 3, defend: 2, body: 8, mind: 2, weapon: 'broadsword', sprite: 'warrior' },
-  { id: 'tilda', name: 'Tilda', role: 'Stalwart', attack: 2, defend: 2, body: 7, mind: 3, weapon: 'short sword', sprite: 'duelist' },
-  { id: 'wren', name: 'Wren', role: 'Ranger', attack: 2, defend: 2, body: 6, mind: 4, weapon: 'short sword', sprite: 'huntress' },
-  { id: 'ossian', name: 'Ossian', role: 'Wizard', attack: 1, defend: 2, body: 4, mind: 6, weapon: 'dagger', sprite: 'mage' },
+  { id: 'bram', name: 'Bram', role: 'Warrior', attack: 3, defend: 2, body: 8, mind: 2, weapon: 'broadsword', sprite: 'warrior', classic: true,
+    text: 'The strongest fighter: 8 Body and a broadsword, but only 2 Mind.' },
+  { id: 'tilda', name: 'Tilda', role: 'Stalwart', attack: 2, defend: 2, body: 7, mind: 3, weapon: 'short sword', sprite: 'duelist', classic: true,
+    text: 'A tough dwarf who disarms traps without a tool kit and opens magic locks more easily.' },
+  { id: 'wren', name: 'Wren', role: 'Ranger', attack: 2, defend: 2, body: 6, mind: 4, weapon: 'short sword', sprite: 'huntress', classic: true,
+    text: 'Fights with a sword and knows one group of spells.' },
+  { id: 'ossian', name: 'Ossian', role: 'Wizard', attack: 1, defend: 2, body: 4, mind: 6, weapon: 'dagger', sprite: 'mage', classic: true,
+    weapons: ['dagger', 'staff'], armour: ['toolkit'],
+    text: 'Knows three groups of spells, but is weak in a fight and wears no armour.' },
+  // ---- the later heroes (Avalon Hill's quest books and hero packs); our own versions, names and numbers ----
+  { id: 'knight', name: 'Corwin', role: 'Knight', attack: 2, defend: 2, body: 7, mind: 3, weapon: 'short sword', sprite: 'knight',
+    from: 'the Guardian Knights', text: 'Starts with a shield, and heavy armour never slows them down. Guards a friend from one blow, and stands up once more after falling.' },
+  { id: 'rogue', name: 'Sable', role: 'Rogue', attack: 1, defend: 2, body: 5, mind: 4, weapon: 'dagger', sprite: 'rogue',
+    weapons: ['dagger', 'shortsword', 'crossbow'], armour: ['toolkit'],
+    from: 'the Heir of the Elven Wood', text: 'Strikes twice with small blades, hits harder next to a friend, slips past monsters, and disarms traps with a tool belt. No metal armour.' },
+  { id: 'monk', name: 'Tamsin', role: 'Monk', attack: 2, defend: 2, body: 6, mind: 4, weapon: 'bare hands', sprite: 'monk',
+    weapons: ['fists', 'staff'], armour: ['toolkit'],
+    from: 'the Wandering Monk', text: 'Fights with bare hands and knows four styles: wind, stone, water and fire. They come back when no monster is in sight.' },
+  { id: 'warlock', name: 'Morrow', role: 'Warlock', attack: 2, defend: 2, body: 4, mind: 5, weapon: 'wand', sprite: 'warlock',
+    weapons: ['wand', 'dagger', 'staff'], armour: ['toolkit'],
+    from: 'the Prophecy book', text: 'A wand that strikes up close or from afar. Takes a demon shape, fills a monster with dread, and slips away from one blow.' },
+  { id: 'bard', name: 'Pip', role: 'Bard', attack: 2, defend: 2, body: 5, mind: 5, weapon: 'rapier', sprite: 'bard',
+    from: 'the Spirit Queen book', text: 'Sings a monster to sleep, a song that heals everyone, and tales that make a friend hit harder. Light on their feet: +1 defend die without metal armour or a shield.' },
+  { id: 'druid', name: 'Fern', role: 'Druid', attack: 2, defend: 2, body: 6, mind: 4, weapon: 'staff', sprite: 'druid',
+    weapons: ['dagger', 'staff'], armour: ['toolkit'],
+    from: 'the Ogre book', text: 'Turns into a bear, sends a wisp to find traps and hidden doors, and makes a friend bloom back to health.' },
+  { id: 'berserker', name: 'Hrolf', role: 'Berserker', attack: 3, defend: 2, body: 7, mind: 2, weapon: 'broadsword', sprite: 'berserker',
+    weapons: ['dagger', 'staff', 'shortsword', 'broadsword', 'longsword', 'battleaxe', 'rapier'],
+    from: 'the Jungle book', text: 'Trades Body for a mighty blow, and grows wilder when hurt: strikes back, and swings at every monster around. No crossbow.' },
+  { id: 'explorer', name: 'Marlo', role: 'Explorer', attack: 2, defend: 2, body: 5, mind: 5, weapon: 'short sword', sprite: 'explorer',
+    armour: ['toolkit', 'shield', 'helmet'],
+    from: 'the Jungle book', text: 'Spots traps before stepping on them, disarms them like a dwarf, finds extra gold and dodges trouble in treasure hunts. No metal body armour.' },
 ];
+
+/** The first box's party, in its slot order (quests that name a hero mean the hero in that slot). */
+export const CLASSIC_PARTY: HeroId[] = ['bram', 'tilda', 'wren', 'ossian'];
+export const heroDef = (id: HeroId): HeroDef => HEROES.find((h) => h.id === id)!;
 
 export interface MonsterDef {
   kind: MonsterKind;
@@ -106,8 +145,13 @@ export const SPRITE_FRAMES: Record<string, [number, number]> = {
 
 // ---------- gear ----------
 
-export type WeaponId = 'dagger' | 'staff' | 'shortsword' | 'broadsword' | 'longsword' | 'crossbow' | 'battleaxe';
-export interface WeaponDef { id: WeaponId; name: string; dice: number; cost: number; diagonal?: boolean; ranged?: boolean; twoHanded?: boolean; casterOk?: boolean }
+export type WeaponId = 'dagger' | 'staff' | 'shortsword' | 'broadsword' | 'longsword' | 'crossbow' | 'battleaxe' | 'rapier' | 'wand' | 'fists';
+export interface WeaponDef {
+  id: WeaponId; name: string; dice: number; cost: number; diagonal?: boolean; ranged?: boolean; twoHanded?: boolean; casterOk?: boolean;
+  shoots?: boolean; // also shoots at monsters in sight, without losing dice up close
+  only?: HeroId[]; // only these heroes can use it
+  notSold?: boolean;
+}
 export const WEAPONS: Record<WeaponId, WeaponDef> = {
   dagger: { id: 'dagger', name: 'Dagger', dice: 1, cost: 25, casterOk: true },
   staff: { id: 'staff', name: 'Staff', dice: 1, cost: 100, diagonal: true, twoHanded: true, casterOk: true },
@@ -116,6 +160,9 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   longsword: { id: 'longsword', name: 'Longsword', dice: 3, cost: 350, diagonal: true },
   crossbow: { id: 'crossbow', name: 'Crossbow', dice: 3, cost: 350, ranged: true },
   battleaxe: { id: 'battleaxe', name: 'Battle Axe', dice: 4, cost: 400, twoHanded: true },
+  rapier: { id: 'rapier', name: 'Rapier', dice: 2, cost: 200, diagonal: true },
+  wand: { id: 'wand', name: 'Shadow Wand', dice: 2, cost: 125, shoots: true, only: ['warlock'] },
+  fists: { id: 'fists', name: 'Bare Hands', dice: 2, cost: 0, only: ['monk'], notSold: true },
 };
 
 export type ArmourId = 'helmet' | 'shield' | 'chainmail' | 'plate' | 'toolkit';
@@ -195,7 +242,7 @@ export const DARK_SPELLS: Record<DarkSpellId, { name: string; text: string }> = 
 };
 
 /** How a hero looks: indexes into the colour lists in src/ui/heroArt.ts, and their extra (beard, helmet, hood, hat). */
-export interface Look { skin: number; hair: number; cloth: number; extra: boolean }
+export interface Look { skin: number; hair: number; cloth: number; extra: boolean; alt?: boolean } // alt: the hero's other figure (see ALTS)
 
 /** Plain-words explanations for the spell cards. */
 export const SPELL_HELP: Record<SpellId, string> = {
@@ -212,3 +259,42 @@ export const SPELL_HELP: Record<SpellId, string> = {
   stonehide: 'A hero\'s skin turns hard as stone: +1 defend die, until the next time they lose Body.',
   rockwalk: 'A hero can walk through walls on their next move, but must end the move on an open square.',
 };
+
+// ---------- the later heroes' skills (our own) ----------
+
+export type SkillId = 'laststand' | 'guard' | 'heavyarmour' | 'secondblade' | 'flank' | 'slip'
+  | 'whirlwind' | 'mountain' | 'river' | 'innerflame' | 'demon' | 'dreadgaze' | 'shadowwings'
+  | 'lullaby' | 'mendingsong' | 'rousingtale' | 'lightfoot' | 'bear' | 'wisp' | 'bloom'
+  | 'bloodrage' | 'strikeback' | 'whirlsteel' | 'trapsense' | 'treasurehunter' | 'dangersense';
+/** passive: always on. auto: happens by itself when it can (once, until it comes back). free: a button, no action.
+ *  action: a button that is the hero's action for the turn. */
+export interface SkillDef { id: SkillId; hero: HeroId; name: string; use: 'passive' | 'auto' | 'free' | 'action'; target?: 'monster' | 'hero'; text: string }
+export const SKILLS: SkillDef[] = [
+  { id: 'heavyarmour', hero: 'knight', name: 'Trained in Armour', use: 'passive', text: 'Plate armour never slows the knight: they always move with 2 dice.' },
+  { id: 'guard', hero: 'knight', name: 'Guard', use: 'auto', text: 'Once per quest, when a monster would hurt a friend next to the knight, they take the blow on their shield: no harm done.' },
+  { id: 'laststand', hero: 'knight', name: 'Last Stand', use: 'auto', text: 'Once per quest, when the knight falls, they get back up with 1 Body.' },
+  { id: 'secondblade', hero: 'rogue', name: 'Second Blade', use: 'passive', text: 'After an attack with a dagger or short sword, the rogue may attack once more that turn with a spare dagger (1 die, +1 from the side).' },
+  { id: 'flank', hero: 'rogue', name: 'Strike from the Side', use: 'passive', text: '+1 attack die against a monster that stands next to another hero.' },
+  { id: 'slip', hero: 'rogue', name: 'Slip Past', use: 'passive', text: 'The rogue can walk through squares with monsters in them (but not stop there).' },
+  { id: 'mountain', hero: 'monk', name: 'Stone Fist', use: 'free', text: 'Stone style: +2 attack dice on the next attack.' },
+  { id: 'whirlwind', hero: 'monk', name: 'Whirlwind Kick', use: 'action', text: 'Wind style: attacks every monster next to the monk, one after another.' },
+  { id: 'river', hero: 'monk', name: 'Flowing Water', use: 'auto', text: 'Water style: the next time a monster would hurt the monk, the blow slides off: no harm done.' },
+  { id: 'innerflame', hero: 'monk', name: 'Inner Fire', use: 'action', target: 'monster', text: 'Fire style, only once the other three are used: a burst of fire takes 2 Body from a monster in sight.' },
+  { id: 'demon', hero: 'warlock', name: 'Demon Shape', use: 'free', text: '+1 attack die, and traps can\'t hurt them, until they next lose Body. Comes back each time they defeat a monster.' },
+  { id: 'dreadgaze', hero: 'warlock', name: 'Dread Gaze', use: 'action', target: 'monster', text: 'Once per quest: a monster in sight attacks with only 1 die, until it rolls a 6 (one die per Mind point).' },
+  { id: 'shadowwings', hero: 'warlock', name: 'Shadow Wings', use: 'auto', text: 'Once per quest, when a monster would hurt the warlock, they melt into shadow: no harm done.' },
+  { id: 'lightfoot', hero: 'bard', name: 'Light on Their Feet', use: 'passive', text: '+1 defend die while wearing no chain mail, plate, helmet or shield.' },
+  { id: 'lullaby', hero: 'bard', name: 'Lullaby', use: 'action', target: 'monster', text: 'Once per quest: a monster in sight falls asleep until it rolls a 6. The undead don\'t listen.' },
+  { id: 'mendingsong', hero: 'bard', name: 'Mending Song', use: 'action', text: 'Once per quest: every hero the bard can see (the bard too) gets back up to 2 Body.' },
+  { id: 'rousingtale', hero: 'bard', name: 'Rousing Tale', use: 'free', target: 'hero', text: 'Another hero in sight gets +1 attack die on their next attack. Comes back whenever the bard blocks 2 or more hits at once.' },
+  { id: 'bear', hero: 'druid', name: 'Bear Shape', use: 'free', text: '+1 attack and +1 defend die, until the druid next loses Body. Only at full Body.' },
+  { id: 'wisp', hero: 'druid', name: 'Wisp', use: 'action', text: 'Once per quest: a little light searches the room for traps and secret doors at once, even with monsters in sight.' },
+  { id: 'bloom', hero: 'druid', name: 'Bloom', use: 'action', target: 'hero', text: 'Once per quest: a hero in sight (the druid too) gets back up to 4 Body.' },
+  { id: 'bloodrage', hero: 'berserker', name: 'Blood Rage', use: 'free', text: 'Once per quest: lose up to 2 Body, and add that many attack dice to the next attack.' },
+  { id: 'strikeback', hero: 'berserker', name: 'Strike Back', use: 'auto', text: 'Once per quest, at 5 Body or less: when a monster next to the berserker hurts them, they hit back at once.' },
+  { id: 'whirlsteel', hero: 'berserker', name: 'Whirl of Steel', use: 'action', text: 'Once per quest, at 5 Body or less: attacks every monster next to the berserker, one after another.' },
+  { id: 'trapsense', hero: 'explorer', name: 'Trap Sense', use: 'passive', text: 'Once a turn, when walking up to a hidden trap, they spot it and stop. They disarm traps like a dwarf, with no tool kit.' },
+  { id: 'treasurehunter', hero: 'explorer', name: 'Treasure Hunter', use: 'passive', text: 'Gold found in a treasure search is worth 25 more.' },
+  { id: 'dangersense', hero: 'explorer', name: 'Danger Sense', use: 'passive', text: 'Once a turn, a falling floor or an arrow found in a treasure search is put back, and they look again.' },
+];
+export const skillDef = (id: SkillId) => SKILLS.find((k) => k.id === id)!;

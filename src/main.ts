@@ -3,18 +3,19 @@
 import { QUESTS } from './quests';
 import { SAVE_PREFIX } from './config';
 import {
-  ARMOUR, ARTIFACTS, GROUP_NAMES, HEROES, POTIONS, SHOP_POTIONS, SPELL_GROUPS, SPELL_HELP, SPELLS, SPRITE_FRAMES, WEAPONS,
-  type ArmourId, type ArtifactId, type Face, type SpellGroup, type SpellId, type WeaponId,
+  ARMOUR, ARTIFACTS, CLASSIC_PARTY, GROUP_NAMES, HEROES, heroDef, type HeroId, POTIONS, SHOP_POTIONS, SPELL_GROUPS, SPELL_HELP, SPELLS, SPRITE_FRAMES, WEAPONS,
+  type ArmourId, type ArtifactId, type Face, type SpellGroup, type SpellId, type WeaponId, type SkillId, skillDef,
 } from './engine/data';
 import {
   activeHero, allyAt, attack, attackTargets, canUseDust, useDust, inSpin, canUseRing, furnitureAt, useHomingRing, attackDice, canSearch, canSearchTreasure, castSpell, cellAt, chestAt,
   defendDice, disarm, disarmTargets, drinkPotion, endTurn, goalsLeft, heroName, idx, isRevealed, loadText, moveTo,
   newGame, rangedDice, reachable, rollMove, saveText, searchSecretDoors, searchTraps, searchTreasure, spellDef,
   spellTargets, forceDoor, forceTargets, inCloud, itemTargets, lockAt, useItem, type GameState, type Pos, type TrapType,
+  heroSkills, skillButtons, skillSpent, startingKits, defaultSpells, skillTargets, skillWhyNot, useSkill,
 } from './engine/game';
 import { buy, finishQuest, newCampaign, whyNot, type Campaign, type ShopItem } from './engine/campaign';
 import { drawFurniture } from './ui/furniture';
-import { CLOTHES, DEFAULT_LOOKS, EXTRAS, HAIRS, SKINS, heroSprite } from './ui/heroArt';
+import { ALTS, CLOTHES, DEFAULT_LOOKS, EXTRAS, HAIRS, SKINS, heroSprite } from './ui/heroArt';
 import { GROUP_COLOURS, spellPicture } from './ui/spellArt';
 import { monsterSprite } from './ui/monsterArt';
 import { BOSS_INFO, CELL_INFO, FURNITURE_INFO, MONSTER_INFO, TRAP_INFO } from './ui/examine';
@@ -61,7 +62,7 @@ let questIndex = 0;
 let state: GameState | null = null;
 let animating = false;
 let anim: { heroIndex: number; at: Pos } | null = null;
-type Mode = { type: 'spell'; id: SpellId } | { type: 'disarm' } | { type: 'item'; a: ArtifactId } | { type: 'force' } | null;
+type Mode = { type: 'spell'; id: SpellId } | { type: 'disarm' } | { type: 'item'; a: ArtifactId } | { type: 'force' } | { type: 'skill'; id: SkillId } | null;
 let mode: Mode = null;
 
 // ---------- saving ----------
@@ -268,6 +269,8 @@ function drawBoard(): void {
     itemTargets(s, mode.a).forEach((m) => box(m, '#ff8040'));
   } else if (mode?.type === 'force') {
     forceTargets(s).forEach((p) => box(p, '#ffe066'));
+  } else if (mode?.type === 'skill') {
+    skillTargets(s, mode.id).forEach((x) => box(x, 'kind' in x ? '#ff8040' : '#60ff80'));
   }
 }
 
@@ -308,6 +311,9 @@ function act(fn: () => unknown): void {
 }
 
 /** A hero (in a quest) or a kit (between quests) drawn big, with their look and gear. */
+/** How a hero looks before the campaign starts: their starting weapon and armour. */
+const startKit = (id: HeroId): Kit => startingKits(defaultSpells().wren, defaultSpells().ossian, [id])[0];
+
 function heroPic(who: Kit | GameState['heroes'][number], scale = 3): HTMLCanvasElement {
   const pic = document.createElement('canvas');
   pic.className = 'pic';
@@ -386,6 +392,7 @@ function renderPanel(): void {
     else if (mode?.type === 'disarm') help = 'Tap the trap to disarm.';
     else if (mode?.type === 'item') help = `Tap a monster to use the ${ARTIFACTS[mode.a].name} on.`;
     else if (mode?.type === 'force') help = 'Tap the locked door to try.';
+    else if (mode?.type === 'skill') help = `Tap who to use ${skillDef(mode.id).name} on.`;
     else if (s.turn.moveRoll && !s.turn.moved) help = `Tap a yellow square to walk there: ${s.turn.stepsLeft} square${s.turn.stepsLeft === 1 ? '' : 's'} left. You can stop on the way and look around.`;
     else if (attackTargets(s).length) help = 'Tap a monster with a red box to attack it.';
     else if (!s.turn.moveRoll && !s.turn.moved) help = s.turn.acted ? 'Tap the dice to roll and move, or end your turn.' : 'Tap the dice to roll and move, or do your action first.';
@@ -432,6 +439,18 @@ function renderPanel(): void {
           return b;
         }));
       }
+      const skills = skillButtons(h);
+      if (skills.length) row(...skills.map((k) => {
+        const why = skillWhyNot(s, k.id);
+        const b = button(why ? `${k.name} (${why.toLowerCase()})` : k.name, !why, () => {
+          if (!k.target) { act(() => useSkill(s, k.id)); return; }
+          const t = skillTargets(s, k.id);
+          if (t.length === 1) act(() => useSkill(s, k.id, 'kind' in t[0] ? t[0].id : s.heroes.indexOf(t[0])));
+          else { mode = { type: 'skill', id: k.id }; render(); }
+        }, 'skill');
+        b.title = `${k.text}${k.use === 'free' ? ' (Doesn\'t use your action.)' : ' (This is your action.)'}`;
+        return b;
+      }));
       if (canUseRing(s)) row(button('Use the Homing Ring', true, () => act(() => useHomingRing(s))));
       if (canUseDust(s)) row(button(`Use ${ARTIFACTS.slipawaydust.name}`, true, () => act(() => useDust(s))));
       const locks = forceTargets(s);
@@ -479,11 +498,11 @@ function renderPanel(): void {
   const heroes = $('#heroes');
   heroes.replaceChildren();
   s.heroes.forEach((hero, i) => {
-    const def = HEROES[i];
+    const def = heroDef(hero.id);
     const card = document.createElement('div');
     card.className = `hero${i === s.turn.hero && s.result === 'playing' ? ' active' : ''}${hero.down ? ' down' : ''}`;
     const info = document.createElement('div');
-    const status = hero.held ? ' (captured)' : hero.escaped ? ' (out)' : hero.down ? ' (fallen)' : hero.asleep ? ' (asleep)' : hero.skipTurn ? ' (dizzy)' : hero.commanded ? ' (spellbound)' : hero.feared ? ' (afraid)' : '';
+    const status = hero.held ? ' (captured)' : hero.escaped ? ' (out)' : hero.down ? ' (fallen)' : hero.asleep ? ' (asleep)' : hero.skipTurn ? ' (dizzy)' : hero.commanded ? ' (spellbound)' : hero.feared ? ' (afraid)' : hero.shape ? ` (${hero.shape})` : '';
     const ranged = rangedDice(hero);
     info.innerHTML =
       `<div class="name">${def.name}${status}</div>` +
@@ -492,7 +511,8 @@ function renderPanel(): void {
       `${hero.spells.length ? ` · ${hero.spells.length} spells` : ''}</div>` +
       `<div class="bar"><div style="width:${(100 * hero.body) / hero.maxBody}%"></div></div>`;
     card.title = `${WEAPONS[hero.weapon].name}${hero.armour.map((a) => `, ${ARMOUR[a].name}`).join('')}` +
-      `${hero.artifacts.map((a) => `, ${ARTIFACTS[a].name}`).join('')}`;
+      `${hero.artifacts.map((a) => `, ${ARTIFACTS[a].name}`).join('')}` +
+      heroSkills(hero.id).map((k) => `\n${k.name}${skillSpent(hero, k.id) && k.use !== 'passive' ? ' (used)' : ''}: ${k.text}`).join('');
     card.append(heroPic(hero), info);
     heroes.append(card);
   });
@@ -548,21 +568,69 @@ function showTitle(): void {
     + '<a href="https://github.com/paupackard-sketch/adventurerquest" target="_blank" rel="noopener">Source code and credits</a>.</small>'));
 }
 
+let pickParty: HeroId[] = [...CLASSIC_PARTY];
+let pickSlot = 0;
+
+/** Step 1 of a new campaign: the four heroes. Tap a place in the party, then the hero to put there. */
 function showNewCampaign(): void {
   const box = windowBox();
-  box.append(el('h1', 'Choose the spells'),
-    el('p', 'Wren the Ranger knows one group of spells, and Ossian the Wizard the other three. Pick Wren\'s group:'));
+  box.append(el('h1', 'Choose your heroes'),
+    el('p', 'Tap one of the four places, then the hero you want there. The first four are the heroes of the first box; the others come from the later quest books and hero packs.'));
+  const party = el('div', '', 'row center');
+  pickParty.forEach((id, i) => {
+    const b = document.createElement('button');
+    b.className = `partySlot${i === pickSlot ? ' on' : ''}`;
+    b.append(heroPic(startKit(id), 3), el('div', `${heroDef(id).name}<br><small>${heroDef(id).role}</small>`));
+    b.onclick = () => { pickSlot = i; showNewCampaign(); };
+    party.append(b);
+  });
+  box.append(party);
+  const list = el('div', '', 'heroList');
+  for (const h of HEROES) {
+    const where = pickParty.indexOf(h.id);
+    const line = el('div', '', `heroLine${where >= 0 ? ' chosen' : ''}`);
+    line.append(heroPic(startKit(h.id), 3), el('div', `<b>${h.name} the ${h.role}</b>${h.from ? ` <small>(${esc(h.from)})</small>` : ''}<br>`
+      + `<small>Attack ${h.attack} · Defend ${h.defend} · Body ${h.body} · Mind ${h.mind}<br>${esc(h.text ?? '')}`
+      + `${heroSkills(h.id).length ? `<br><i>${heroSkills(h.id).map((k) => esc(k.name)).join(' · ')}</i>` : ''}</small>`));
+    line.title = heroSkills(h.id).map((k) => `${k.name}: ${k.text}`).join('\n');
+    line.append(button(where === pickSlot ? 'Chosen' : where >= 0 ? `Swap in` : 'Choose', where !== pickSlot, () => {
+      if (where >= 0) pickParty[where] = pickParty[pickSlot]; // swap places
+      pickParty[pickSlot] = h.id;
+      pickSlot = (pickSlot + 1) % 4;
+      showNewCampaign();
+    }));
+    list.append(line);
+  }
+  box.append(list);
+  const row = el('div', '', 'row center');
+  row.append(button('Next', true, () => showChooseSpells(), 'main'),
+    button('First box four', true, () => { pickParty = [...CLASSIC_PARTY]; pickSlot = 0; showNewCampaign(); }),
+    button('Back', true, showTitle));
+  box.append(row);
+}
+
+/** Step 2: the spell groups of the Ranger and the Wizard, if they are in the party. */
+function showChooseSpells(): void {
+  const party = [...pickParty];
+  const begin = (g: SpellGroup) => {
+    campaign = newCampaign(g, party);
+    state = null;
+    saveAll();
+    showCampaign();
+  };
+  const wren = party.includes('wren');
+  const ossian = party.includes('ossian');
+  if (!wren && !ossian) { begin('earth'); return; }
+  const box = windowBox();
+  box.append(el('h1', 'Choose the spells'), el('p', wren
+    ? `Wren the Ranger knows one group of spells${ossian ? ', and Ossian the Wizard the other three' : ''}. Pick Wren's group:`
+    : 'Ossian the Wizard knows three of the four groups of spells. Pick the group he leaves out:'));
   for (const g of SPELL_GROUPS) {
     const list = SPELLS.filter((sp) => sp.group === g).map((sp) => `<b>${sp.name}</b>: ${sp.text}`).join('<br>');
-    const b = button(`Wren takes ${GROUP_NAMES[g as SpellGroup]}`, true, () => {
-      campaign = newCampaign(g);
-      state = null;
-      saveAll();
-      showCampaign();
-    }, g === 'earth' ? 'main' : '');
+    const b = button(wren ? `Wren takes ${GROUP_NAMES[g as SpellGroup]}` : `Ossian leaves out ${GROUP_NAMES[g as SpellGroup]}`, true, () => begin(g), g === 'earth' ? 'main' : '');
     box.append(b, el('p', `<small>${list}</small>`, 'spellList'));
   }
-  box.append(button('Back', true, showTitle));
+  box.append(button('Back', true, showNewCampaign));
 }
 
 function showCampaign(): void {
@@ -572,7 +640,7 @@ function showCampaign(): void {
   const c = campaign!;
   const box = windowBox();
   box.append(el('h1', 'The Campaign'));
-  const gold = c.kits.map((k) => `${HEROES.find((h) => h.id === k.id)!.name} ${k.gold}`).join(' · ');
+  const gold = c.kits.map((k) => `${k.name || heroDef(k.id).name} ${k.gold}`).join(' · ');
   box.append(el('p', `Gold: ${gold}`));
   const list = el('div', '', 'questList');
   QUESTS.forEach((q, i) => {
@@ -591,11 +659,11 @@ function showCampaign(): void {
 function showArmoury(heroIndex: number): void {
   const c = campaign!;
   const kit = c.kits[heroIndex];
-  const def = HEROES[heroIndex];
+  const def = heroDef(kit.id);
   const box = windowBox();
   box.append(el('h1', 'The Armoury'));
   const tabs = el('div', '', 'row center');
-  HEROES.forEach((h, i) => tabs.append(button(h.name, i !== heroIndex, () => showArmoury(i), i === heroIndex ? 'main' : '')));
+  c.kits.forEach((k, i) => tabs.append(button(k.name || heroDef(k.id).name, i !== heroIndex, () => showArmoury(i), i === heroIndex ? 'main' : '')));
   box.append(tabs);
   const head = el('div', '', 'row center');
   head.append(heroPic(kit, 4), el('div', `<b>${kit.name || def.name} the ${def.role}</b><br>Gold: ${kit.gold}<br>` +
@@ -611,9 +679,9 @@ function showArmoury(heroIndex: number): void {
     line.append(button(why ?? 'Buy', !why, () => { buy(kit, it); saveAll(); showArmoury(heroIndex); }));
     table.append(line);
   };
-  (Object.keys(WEAPONS) as WeaponId[]).forEach((id) => {
+  (Object.keys(WEAPONS) as WeaponId[]).filter((id) => !WEAPONS[id].notSold && (!WEAPONS[id].only || WEAPONS[id].only!.includes(kit.id))).forEach((id) => {
     const w = WEAPONS[id];
-    const notes = [w.diagonal && 'attacks diagonally', w.ranged && 'shoots, not at a monster next to you', w.twoHanded && 'two hands'].filter(Boolean).join(', ');
+    const notes = [w.diagonal && 'attacks diagonally', w.ranged && 'shoots, not at a monster next to you', w.shoots && 'also shoots at monsters in sight', w.twoHanded && 'two hands'].filter(Boolean).join(', ');
     item({ kind: 'weapon', id }, w.name, w.cost, `${w.dice} attack ${w.dice === 1 ? 'die' : 'dice'}${notes ? `; ${notes}` : ''}.`);
   });
   (Object.keys(ARMOUR) as ArmourId[]).forEach((id) => item({ kind: 'armour', id }, ARMOUR[id].name, ARMOUR[id].cost, ARMOUR[id].text));
@@ -707,8 +775,7 @@ function examineAt(s: GameState, c: Pos): void {
       show(m.name, boss || MONSTER_INFO[m.kind], picCanvas(monsterSprite(m.sprite)),
         `Move ${m.move} · Attack ${m.attack} · Defend ${m.defend}<br>Body ${m.body} of ${m.maxBody} · Mind ${m.mind}${m.asleep ? '<br>Asleep' : ''}`);
     } else if (hero) {
-      const i = s.heroes.indexOf(hero);
-      show(`${heroName(hero)} the ${HEROES[i].role}`, 'One of your heroes.', picCanvas(heroSprite(hero.id, hero.look ?? DEFAULT_LOOKS[hero.id], hero)),
+      show(`${heroName(hero)} the ${heroDef(hero.id).role}`, 'One of your heroes.', picCanvas(heroSprite(hero.id, hero.look ?? DEFAULT_LOOKS[hero.id], hero)),
         `Attack ${attackDice(hero)} · Defend ${defendDice(hero)}<br>Body ${hero.body} of ${hero.maxBody} · Mind ${hero.mind}`);
     } else if (ally) {
       show(ally.name, 'A prisoner you rescued. They follow the hero who found them. Keep them safe and get them to the stairs!',
@@ -747,12 +814,12 @@ function examineAt(s: GameState, c: Pos): void {
 function showLooks(heroIndex: number): void {
   const c = campaign!;
   const kit = c.kits[heroIndex];
-  const def = HEROES[heroIndex];
+  const def = heroDef(kit.id);
   const look = (kit.look ??= { ...DEFAULT_LOOKS[kit.id] });
   const box = windowBox();
   box.append(el('h1', 'Your Heroes'));
   const tabs = el('div', '', 'row center');
-  HEROES.forEach((h, i) => tabs.append(button(c.kits[i].name || h.name, i !== heroIndex, () => showLooks(i), i === heroIndex ? 'main' : '')));
+  c.kits.forEach((k, i) => tabs.append(button(k.name || heroDef(k.id).name, i !== heroIndex, () => showLooks(i), i === heroIndex ? 'main' : '')));
   box.append(tabs);
   const redraw = () => { saveAll(); showLooks(heroIndex); };
   const head = el('div', '', 'row center');
@@ -783,7 +850,9 @@ function showLooks(heroIndex: number): void {
   swatches('Clothes', CLOTHES, look.cloth, (i) => (look.cloth = i));
   const extra = EXTRAS[kit.id];
   const row = el('div', '', 'row center');
-  row.append(button(`${extra.name}: ${look.extra ? 'yes' : 'no'}`, true, () => { look.extra = !look.extra; redraw(); }));
+  const alt = ALTS[kit.id];
+  if (alt) row.append(button(`${alt.name}: ${look.alt ? 'yes' : 'no'}`, true, () => { look.alt = !look.alt; redraw(); }));
+  if (!(alt?.noExtra && look.alt)) row.append(button(`${extra.name}: ${look.extra ? 'yes' : 'no'}`, true, () => { look.extra = !look.extra; redraw(); }));
   row.append(button('Reset look', true, () => { kit.look = { ...DEFAULT_LOOKS[kit.id] }; redraw(); }));
   box.append(row);
   box.append(el('p', '<small>Weapons and armour bought in the armoury show on the hero too.</small>'));
@@ -872,6 +941,16 @@ function onBoardClick(e: MouseEvent): void {
   }
   if (mode?.type === 'force') {
     if (forceTargets(s).some((p) => p.x === c.x && p.y === c.y)) act(() => forceDoor(s, c.x, c.y));
+    return;
+  }
+  if (mode?.type === 'skill') {
+    const id = mode.id;
+    const here = skillTargets(s, id).filter((x) => x.x === c.x && x.y === c.y);
+    const m = here.find((x) => 'kind' in x);
+    const hs = here.filter((x) => !('kind' in x)) as GameState['heroes'];
+    if (m) act(() => useSkill(s, id, m.id));
+    else if (hs.length > 1) chooseHero(hs, (x) => act(() => useSkill(s, id, s.heroes.indexOf(x))));
+    else if (hs.length) act(() => useSkill(s, id, s.heroes.indexOf(hs[0])));
     return;
   }
   const target = attackTargets(s).find((m) => m.x === c.x && m.y === c.y);
