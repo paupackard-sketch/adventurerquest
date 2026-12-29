@@ -124,12 +124,12 @@ function fightSkills(s: GameState): void {
   if (!targets.length || s.turn.acted) return;
   const can = (id: Parameters<typeof useSkill>[1]) => !skillWhyNot(s, id);
   const around = s.monsters.filter((m) => canHurt(m, h) && Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y)) === 1);
-  const adjacentFoes = targets.filter((m) => Math.abs(m.x - h.x) + Math.abs(m.y - h.y) === 1);
   if (around.length >= 2 && can('whirlwind')) { useSkill(s, 'whirlwind'); return; }
-  if (adjacentFoes.length >= 2 && can('whirlsteel')) { useSkill(s, 'whirlsteel'); return; }
+  if (around.length >= 2 && can('whirlsteel')) { useSkill(s, 'whirlsteel'); return; }
   const big = targets.some((m) => m.maxBody >= 2);
   if (big && can('mountain')) useSkill(s, 'mountain');
-  if (big && h.body >= 5 && can('bloodrage')) useSkill(s, 'bloodrage');
+  const brute = targets.find((m) => m.maxBody >= 2);
+  if (brute && h.body >= 5 && can('bloodrage')) { useSkill(s, 'bloodrage', brute.id); return; }
 }
 
 function useSkills(s: GameState): void {

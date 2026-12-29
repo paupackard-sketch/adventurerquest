@@ -5,7 +5,7 @@ import {
   skillWhyNot, startingKits, useSkill, type GameState, type Quest,
 } from '../src/engine/game';
 import { buy, newCampaign, whyNot } from '../src/engine/campaign';
-import { HEROES, SKILLS, type HeroId } from '../src/engine/data';
+import { HEROES, SKILLS, WEAPONS, type HeroId } from '../src/engine/data';
 import { heroGrid, DEFAULT_LOOKS, ALTS } from '../src/ui/heroArt';
 
 const room = [
@@ -276,17 +276,24 @@ describe('the druid', () => {
 });
 
 describe('the berserker', () => {
-  it('Blood Rage trades Body for dice; Whirl of Steel only when hurt', () => {
-    const s = game(base({ monsters: [{ kind: 'raider', x: 4, y: 1 }, { kind: 'raider', x: 3, y: 2 }] }), ['berserker', 'bram', 'wren', 'ossian']);
+  it('Blood Rage is an attack paid in Body; Whirl of Steel only when hurt, with diagonals', () => {
+    const s = game(base({ monsters: [{ kind: 'raider', x: 4, y: 1 }, { kind: 'raider', x: 4, y: 2 }] }), ['berserker', 'bram', 'wren', 'ossian']);
     const b = s.heroes[0];
     at(s, 3, 1, 0);
     expect(skillWhyNot(s, 'whirlsteel')).toBe('At 5 Body or less');
-    useSkill(s, 'bloodrage');
+    const m = s.monsters[0];
+    expect(useSkill(s, 'bloodrage', m.id)).toBe(true);
     expect(b.body).toBe(5);
-    expect(b.bonusAttack).toBe(2);
+    expect(b.bonusAttack).toBe(0);
+    expect(s.turn.acted).toBe(true);
+    expect(s.lastRoll?.attackFaces.length).toBe(WEAPONS.broadsword.dice + 2);
+    s.turn = freshTurn(0);
+    const foes = s.monsters.length;
+    expect(skillWhyNot(s, 'whirlsteel')).toBe('');
     useSkill(s, 'whirlsteel');
     expect(s.turn.acted).toBe(true);
-    expect(b.bonusAttack).toBe(0);
+    expect(b.used).toContain('whirlsteel');
+    expect(foes).toBeGreaterThan(0);
   });
 });
 

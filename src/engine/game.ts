@@ -2087,7 +2087,7 @@ export function skillWhyNot(s: GameState, id: SkillId): string {
   if (id === 'whirlsteel' && h.body > 5) return 'At 5 Body or less';
   if (id === 'bloodrage' && h.body <= 1) return 'Too hurt';
   if (id === 'whirlwind' && !adjacentFoes(s, h, true).length) return 'No monster next to them';
-  if (id === 'whirlsteel' && !adjacentFoes(s, h).length) return 'No monster next to them';
+  if (id === 'whirlsteel' && !adjacentFoes(s, h, true).length) return 'No monster next to them';
   if (k.target && !skillTargets(s, id).length) return id === 'bloom' || id === 'wispheal' ? 'No one hurt' : 'No one in sight';
   return '';
 }
@@ -2098,6 +2098,7 @@ export function skillTargets(s: GameState, id: SkillId): (Monster | Hero)[] {
   const k = skillDef(id);
   if (id === 'innerflame') return [...new Set(DIRS8.flatMap((d) => beamFrom(s, h, d)))];
   if (id === 'hellfire') return adjacentFoes(s, h, true).filter((m) => !m.onlyHurtBy);
+  if (id === 'bloodrage') return s.turn.acted ? [] : attackTargets(s);
   if (k.target === 'monster') {
     return s.monsters.filter((m) => isActiveMonster(s, m) && !m.harmless && !m.mist && !m.dormant && (adjacent(h, m) || lineOfSight(s, h, m, true)));
   }
@@ -2164,8 +2165,11 @@ export function useSkill(s: GameState, id: SkillId, target?: number): boolean {
       const cost = Math.min(2, h.body - 1);
       h.body -= cost;
       h.bonusAttack += cost;
-      say(s, `${heroName(h)} pays ${cost} Body: +${cost} attack dice on the next attack.`);
       if (h.shape) h.shape = undefined;
+      say(s, `${heroName(h)} pays ${cost} Body for ${cost} extra attack dice.`);
+      s.turn.acted = false; // the rage is the attack itself
+      attack(s, tm!.id);
+      s.turn.acted = true;
       break;
     }
     case 'demon':
@@ -2177,16 +2181,32 @@ export function useSkill(s: GameState, id: SkillId, target?: number): boolean {
       say(s, `${heroName(h)} becomes a great bear: +1 defend die, and +1 attack die up close.`);
       break;
     case 'whirlwind':
-    case 'whirlsteel':
-      for (const m of adjacentFoes(s, h, id === 'whirlwind')) {
+      for (const m of adjacentFoes(s, h, true)) {
         if (s.result !== 'playing') break;
-        const dice = id === 'whirlwind' ? WEAPONS.fists.dice + (h.shape ? 1 : 0) : attackDice(h, m);
+        const dice = WEAPONS.fists.dice + (h.shape ? 1 : 0);
         const r = combat(s, heroName(h), Math.max(1, dice + h.bonusAttack), m.name, m.asleep ? 0 : m.defend, false);
         say(s, `${heroName(h)} strikes the ${m.name}: ${r.hits} hit${r.hits === 1 ? '' : 's'}, ${r.blocks} blocked.`);
         damageMonster(s, m, r.damage, '', h);
       }
       h.bonusAttack = 0;
       break;
+    case 'whirlsteel': { // one sweeping blow: a single attack roll, each monster defends on its own
+      const foes = adjacentFoes(s, h, true);
+      const attackFaces = rollFaces(s, Math.max(1, attackDice(h, foes[0]) + h.bonusAttack));
+      const hits = attackFaces.filter((f) => f === 'hit').length;
+      h.bonusAttack = 0;
+      say(s, `${heroName(h)} sweeps around: ${hits} hit${hits === 1 ? '' : 's'}.`);
+      for (const m of foes) {
+        if (s.result !== 'playing') break;
+        const defendFaces = rollFaces(s, m.asleep ? 0 : m.defend);
+        const blocks = defendFaces.filter((f) => f === 'monsterShield').length;
+        const damage = Math.max(0, hits - blocks);
+        s.lastRoll = { attacker: heroName(h), defender: m.name, attackFaces, defendFaces, defenderIsHero: false, hits, blocks, damage };
+        say(s, `The ${m.name} blocks ${blocks}.`);
+        damageMonster(s, m, damage, '', h);
+      }
+      break;
+    }
     case 'innerflame': {
       const d = DIRS8.find((q) => beamFrom(s, h, q).includes(tm!))!;
       for (const m of beamFrom(s, h, d)) {

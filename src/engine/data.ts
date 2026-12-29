@@ -53,8 +53,8 @@ export const HEROES: HeroDef[] = [
     weapons: ['dagger', 'staff', 'shortsword', 'broadsword', 'longsword', 'battleaxe', 'rapier'],
     from: 'the Jungle book', text: 'Trades Body for a mighty blow, and grows wilder when hurt: strikes back, and swings at every monster around. No crossbow.' },
   { id: 'explorer', name: 'Marlo', role: 'Explorer', attack: 2, defend: 2, body: 5, mind: 5, weapon: 'short sword', sprite: 'explorer',
-    armour: ['toolkit', 'shield', 'helmet'],
-    from: 'the Jungle book', text: 'Spots traps before stepping on them, disarms them like a dwarf, finds extra gold and dodges trouble in treasure hunts. No metal body armour.' },
+    armour: ['toolkit', 'shield'],
+    from: 'the Jungle book', text: 'Spots traps before stepping on them, disarms them like a dwarf, finds extra gold and dodges trouble in treasure hunts. No metal armour.' },
 ];
 
 /** The first box's party, in its slot order (quests that name a hero mean the hero in that slot). */
@@ -299,9 +299,9 @@ export const SKILLS: SkillDef[] = [
   { id: 'wisp', hero: 'druid', spell: true, name: 'Pixie: Seek', use: 'action', text: 'Spell, shared with Pixie: Mend: the pixie shows every trap and secret door where the druid is, even with monsters in sight.' },
   { id: 'wispheal', hero: 'druid', spell: true, shares: 'wisp', name: 'Pixie: Mend', use: 'action', target: 'hero', text: 'Spell, shared with Pixie: Seek: a hero in sight (the druid too) gets back up to 2 Body.' },
   { id: 'bloom', hero: 'druid', spell: true, name: 'Life Force', use: 'action', target: 'hero', text: 'Spell: a hero in sight (the druid too) gets back up to 4 Body.' },
-  { id: 'bloodrage', hero: 'berserker', name: 'Blood Rage', use: 'free', text: 'Once per quest: lose up to 2 Body, and add that many attack dice to the next attack.' },
+  { id: 'bloodrage', hero: 'berserker', name: 'Blood Rage', use: 'action', target: 'monster', text: 'Once per quest, as the action: lose up to 2 Body and attack at once, with that many extra attack dice.' },
   { id: 'strikeback', hero: 'berserker', name: 'Strike Back', use: 'auto', text: 'Once per quest, at 5 Body or less: when a monster next to the berserker hurts them, they hit back at once.' },
-  { id: 'whirlsteel', hero: 'berserker', name: 'Whirl of Steel', use: 'action', text: 'Once per quest, at 5 Body or less: attacks every monster next to the berserker, one after another.' },
+  { id: 'whirlsteel', hero: 'berserker', name: 'Whirl of Steel', use: 'action', text: 'Once per quest, at 5 Body or less, as the action: one sweeping blow at every monster around the berserker, diagonals too. One attack roll; each monster defends on its own.' },
   { id: 'trapsense', hero: 'explorer', name: 'Trap Sense', use: 'passive', text: 'Once a turn, when walking up to a hidden trap, they spot it and stop. They disarm traps like a dwarf, with no tool kit.' },
   { id: 'treasurehunter', hero: 'explorer', name: 'Treasure Hunter', use: 'passive', text: 'Gold found in a treasure search is worth 25 more.' },
   { id: 'dangersense', hero: 'explorer', name: 'Danger Sense', use: 'passive', text: 'Once a turn, a falling floor or an arrow found in a treasure search is put back, and they look again.' },

@@ -304,7 +304,10 @@ That is enough to test whether the turns and dice feel fun before building the r
   are still the default ("First box four"). Quests that capture or hold a first-box hero use the hero in that place.
 - Eight new heroes, our own versions of the heroes in Avalon Hill's later quest books and hero packs. Six follow their
   real cards (Spanish fan translations found later on heroquester.eu; numbers and rules match, the wording is ours);
-  the Berserker and the Explorer still come from reviews (`reference/heroquest/text/new-heroes-research.md`):
+  the Berserker and the Explorer follow the card text players typed out on the Ye Olde Inn forum (Delthrak thread,
+  2024-06-20; `reference/heroquest/text/new-heroes-research.md`). Blood Rage is the attack itself; Whirl of Steel is
+  one attack roll against every monster around, diagonals too. The Explorer's hand axe is a short sword here, and
+  Trap Sense shows the trap (the card only says the hero is warned):
   Corwin the Knight, Sable the Rogue, Tamsin the Monk, Morrow the Warlock, Pip the Bard, Fern the Druid, Hrolf the
   Berserker and Marlo the Explorer. Their skills are in `SKILLS` (`src/engine/data.ts`): passive ones, ones that
   happen by themselves, free buttons and action buttons. The warlock's, bard's and druid's powers are spell cards, so
