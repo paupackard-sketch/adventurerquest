@@ -374,4 +374,4 @@ That is enough to test whether the turns and dice feel fun before building the r
 - Ship: commit by file name, push, then in `Packard Play Portal` take `.git/publish.lock`, run
   `npm run update-portal -- adventurerquest`, remove the lock; Pau clicks Publish in Lovable.
 - Rules: quests and heroes follow the originals closely, with our own names, maps and wording; reference books and
-  cards in `Shattered Pixel Dungeon Apprentice/reference/heroquest` are for reference only, never copied or re-hosted.
+  cards in `reference/heroquest` (gitignored, never pushed) are for reference only, never copied or re-hosted.
