@@ -4,6 +4,7 @@
   "pack": "The Siege of Hammerdeep",
   "intro": "Beyond the next iron door lie the Champions' Walk, where the dwarves honoured their bravest fighters. They also tested them here. 'Watch the floor,' says Old Hesper, 'and do not be fooled by empty suits of armour.'",
   "goal": "Get past the dwarves' tests and leave by the wooden exit door.",
+  "outro": "The last test is behind you, and carved dwarf faces seem to nod as you go by. 'The champions of old would have liked you,' says Old Hesper. Beyond the door the passages begin to wind down, and down again.",
   "map": [
     "##########################",
     "##############....#....#,#",

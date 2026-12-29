@@ -4,6 +4,7 @@
   "pack": "The Siege of Hammerdeep",
   "intro": "Old Hesper has bad news. Far away, the queen and her army are trapped in Hammerdeep, a great dwarf fortress under the mountains. A dwarf called Nim once found a secret path into it, and hid a map of that path in the Halls of Durmond. 'I will take you as far as the old doorway,' says Hesper. 'From there you are on your own.'",
   "goal": "Find the wooden exit door and leave through it.",
+  "outro": "The wooden door creaks open, and cold mountain air blows in your faces. Behind it a stair cut by dwarves goes down into the dark. This is the way Nim walked, long ago. The Halls of Durmond lie ahead.",
   "map": [
     "##########################",
     "#,,,,,,,,,,,,,,,,,,,,,,,,#",

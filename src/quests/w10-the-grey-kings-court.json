@@ -3,6 +3,7 @@
   "title": "The Grey King's Court",
   "intro": "The Grey King has fled to his throne room, and this time he must not get away. 'Only the Sunblade, fire magic or a Throwing Dagger can harm him,' says Old Hesper. Beware the stone raiders, and whatever Morvane has hidden with them.",
   "goal": "Defeat the Grey King.",
+  "outro": "The Grey King screams once, and then there is only an old crown rolling over the floor. The sun shines into halls that have been dark for a thousand years. Old Hesper is waiting at the gate, and all of Millbrook with a feast. The Grey King will not rise again.",
   "pack": "The Grey King Rises",
   "map": [
     "##########################",

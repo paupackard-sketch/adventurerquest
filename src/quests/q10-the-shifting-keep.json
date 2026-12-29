@@ -3,6 +3,7 @@
   "title": "The Shifting Keep",
   "intro": "People say a mine full of gold is hidden in this strange keep. But the doors here are magic. Walk into one, and you may come out of a different door! Do not leave any monster behind.",
   "goal": "Defeat every monster in the keep.",
+  "outro": "Behind you the doors of the keep swap places one last time, and then stand still. And the famous gold? Only fool's gold! Still, you have come out of the Shifting Keep, and very few people can say that.",
   "map": [
     "##########################",
     "#.......#........#.......#",

@@ -1,7 +1,7 @@
 // AdventurerQuest's own monster pictures (16x16, Pixel Dungeon style). Drawn by hand as letter maps;
 // the outline is added around each one automatically.
 
-const PAL: Record<string, string> = {"o": "#1a1208", "e": "#1a1208", "g": "#78b440", "G": "#46802a", "n": "#8c9c5c", "N": "#5c6c3a", "t": "#ece4c8", "T": "#b0a888", "r": "#f03420", "y": "#ffe040", "k": "#8c5c2c", "K": "#5a3a18", "m": "#d0d0d8", "M": "#808090", "d": "#4a4452", "D": "#2a2630", "p": "#a02828", "P": "#601818", "s": "#a4a498", "S": "#6c6c64", "z": "#90b080", "Z": "#5c7c54", "c": "#6c5c7c", "C": "#463a58", "u": "#ece0c0", "U": "#b8a888", "l": "#4c9474", "L": "#2e6448", "h": "#90909a", "H": "#5c5c66", "x": "#f0f0f0", "v": "#b060f0", "V": "#7030b0", "f": "#ff9020", "F": "#d04010", "q": "#b0d8f0", "Q": "#7090c0"};
+export const PAL: Record<string, string> = {"o": "#1a1208", "e": "#1a1208", "g": "#78b440", "G": "#46802a", "n": "#8c9c5c", "N": "#5c6c3a", "t": "#ece4c8", "T": "#b0a888", "r": "#f03420", "y": "#ffe040", "k": "#8c5c2c", "K": "#5a3a18", "m": "#d0d0d8", "M": "#808090", "d": "#4a4452", "D": "#2a2630", "p": "#a02828", "P": "#601818", "s": "#a4a498", "S": "#6c6c64", "z": "#90b080", "Z": "#5c7c54", "c": "#6c5c7c", "C": "#463a58", "u": "#ece0c0", "U": "#b8a888", "l": "#4c9474", "L": "#2e6448", "h": "#90909a", "H": "#5c5c66", "x": "#f0f0f0", "v": "#b060f0", "V": "#7030b0", "f": "#ff9020", "F": "#d04010", "q": "#b0d8f0", "Q": "#7090c0"};
 
 export const MONSTER_ART: Record<string, string[]> = {
   prisoner: [ // a rescued prisoner in torn clothes
@@ -284,13 +284,9 @@ const OLD_NAMES: Record<string, string> = {
 
 const cache = new Map<string, HTMLCanvasElement | null>();
 
-/** The monster's picture as a 16x16 canvas, or null when we have no drawing for that name. */
-export function monsterSprite(name: string): HTMLCanvasElement | null {
-  const key = MONSTER_ART[name] ? name : OLD_NAMES[name];
-  if (!key) return null;
-  const hit = cache.get(key);
-  if (hit !== undefined) return hit;
-  const g = MONSTER_ART[key].map((r) => [...r]);
+/** Turns a 16x16 letter map into a canvas, with the dark outline around it. `extra` adds colours to the palette. */
+export function pixelSprite(rows: string[], extra: Record<string, string> = {}): HTMLCanvasElement {
+  const g = rows.map((r) => [...r]);
   const c = document.createElement('canvas');
   c.width = 16;
   c.height = 16;
@@ -305,9 +301,19 @@ export function monsterSprite(name: string): HTMLCanvasElement | null {
       if (!touch) continue;
       ch = 'o';
     }
-    ctx.fillStyle = PAL[ch];
+    ctx.fillStyle = extra[ch] ?? PAL[ch];
     ctx.fillRect(x, y, 1, 1);
   }
+  return c;
+}
+
+/** The monster's picture as a 16x16 canvas, or null when we have no drawing for that name. */
+export function monsterSprite(name: string): HTMLCanvasElement | null {
+  const key = MONSTER_ART[name] ? name : OLD_NAMES[name];
+  if (!key) return null;
+  const hit = cache.get(key);
+  if (hit !== undefined) return hit;
+  const c = pixelSprite(MONSTER_ART[key]);
   cache.set(key, c);
   return c;
 }

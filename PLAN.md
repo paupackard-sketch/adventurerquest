@@ -357,11 +357,20 @@ That is enough to test whether the turns and dice feel fun before building the r
 4. Still open from before: the druid's wolf companion; Danger Sense for hazard cards outside treasure searches.
    New quest packs stay paused until the game is more polished.
 
+### Item 1, the quest scenes: built 2026-12-29 (next: item 2, the town, on the same `src/ui/stage.ts`)
+- The scene is part of the quest's intro and end windows: a pixel stage (15x7 tiles, `src/ui/stage.ts`) above the
+  text, which types itself out. "Begin" / "Back to the campaign" work at once (that is the skip); a tap on the picture
+  shows all the text. Same buttons and headings as before, so the bots keep working. No sound at all.
+- Before: one or two shots with the player's own party (looks and gear), such as Hesper in Millbrook, then the
+  quest's place with its monsters. After: a shot of how it ended, with the quest's new `outro` text. A lost quest has
+  its own scene.
+- The shots are data (`src/scenes.ts`), checked by `tests/scenes.test.ts`. The stage is shared with the town (item 2).
+
 ### Handoff for a new session
 - Repo `C:\Users\Games\Documents\game projects\AdventurerQuest` (public, GPLv3), branch `main`. Vite + TypeScript +
   canvas; engine in `src/engine` (game.ts, data.ts, bot.ts, campaign.ts), UI in `src/main.ts` and `src/ui`.
-- Test: `npx tsc --noEmit -p .`, `npx vitest run` (the whole-game bot runs take ~25 minutes; run them in the
-  background), `npm run build`. Play muted at `?mute` (launch config "aq-board" serves `dist` on port 8094).
+- Test: `npx tsc --noEmit -p .`, `npx vitest run` (about 9 minutes: the whole-game bot runs are split over
+  four files that run side by side; run them in the background), `npm run build`. Play muted at `?mute` (launch config "aq-board" serves `dist` on port 8094).
 - Ship: commit by file name, push, then in `Packard Play Portal` take `.git/publish.lock`, run
   `npm run update-portal -- adventurerquest`, remove the lock; Pau clicks Publish in Lovable.
 - Rules: quests and heroes follow the originals closely, with our own names, maps and wording; reference books and

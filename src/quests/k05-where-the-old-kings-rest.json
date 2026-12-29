@@ -4,6 +4,7 @@
   "pack": "The Siege of Hammerdeep",
   "intro": "King Durmond built the great citadel, and he and his children sleep in a hall close by. 'Tread softly,' says Old Hesper. 'The second piece of the stone map is somewhere near them.'",
   "goal": "Find the second piece of the stone map, then leave by the wooden exit door.",
+  "outro": "You lay the second piece beside the first, and the edges fit without a gap. The old kings may go on sleeping. On tiptoe you close the door behind you. From the next hall comes the sound of drums.",
   "map": [
     "#######################I##",
     "#######################SS#",

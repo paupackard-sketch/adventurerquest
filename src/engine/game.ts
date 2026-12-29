@@ -94,6 +94,7 @@ export interface Quest {
   title: string;
   intro: string;
   goal: string;
+  outro?: string; // the end of the story, read out after the quest is won
   map: string[]; // '#' rock, '.' room, ',' corridor, '+' door, '=' secret door, 'S' start, '>' stairs
   monsters: QuestMonster[];
   chests: { x: number; y: number; note?: string }[];

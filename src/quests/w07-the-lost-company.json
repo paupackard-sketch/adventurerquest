@@ -3,6 +3,7 @@
   "title": "The Lost Company",
   "intro": "You have slipped out of the prison, but the Grey King will surely follow. These halls belong to Captain Rattlejaw and the Lost Company, the King's oldest soldiers. 'Safety lies through the exit door,' says Old Hesper.",
   "goal": "Find the wooden exit door and leave through it.",
+  "outro": "The Lost Company is still searching the halls, but you are already through the door. The horns grow faint behind you. Ahead the walls turn to rough rock, and little stones patter down from the roof.",
   "pack": "The Grey King Rises",
   "map": [
     "##########################",

@@ -4,6 +4,7 @@
   "pack": "The Siege of Hammerdeep",
   "intro": "The citadel sits in the middle of the Halls of Durmond, and it is full of orcs getting ready for war. Their leader is Skarn, an orc who knows dark magic. The third piece of the stone map is hidden somewhere inside.",
   "goal": "Find the third piece of the stone map, then leave by the wooden exit door.",
+  "outro": "With the third piece of the map safe in your pack you slip out of the citadel. The war drums stop. Then the shouting begins: somebody has seen that it is gone! It is time to be somewhere else.",
   "map": [
     "############E#############",
     "############,,#...##..#..#",

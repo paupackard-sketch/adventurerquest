@@ -3,6 +3,7 @@
   "title": "Breakout",
   "intro": "Oh no! You were caught, and you wake up in a cell. Your weapons and packs are gone. Grubbin, the son of Chief Grubb, is very angry with you. Find your gear and get out!",
   "goal": "Get your gear back and escape up the stairs.",
+  "outro": "You burst out into the fresh morning air, free again! Far below, Grubbin is still shouting. Nobody follows you. From now on you will look twice before you make camp near raiders.",
   "map": [
     "##########################",
     "###........#......#....SS#",

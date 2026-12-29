@@ -3,6 +3,7 @@
   "title": "The Sunblade",
   "intro": "Old Hesper says only one thing can harm the Grey King: the Sunblade. It rests in a ruined temple in the hills. The roof is falling apart, so watch for loose rocks. Bring the blade home.",
   "goal": "Find the Sunblade, then return to the stairs.",
+  "outro": "The Sunblade glows like early morning, even at midnight. Old Hesper bows to whoever carries it. 'A thousand years it waited for you,' says the old adventurer. 'Rest tonight. Tomorrow we finish this.'",
   "map": [
     "##########################",
     "#,,,,,,,,,,,,,,,,,,,,,,,,#",

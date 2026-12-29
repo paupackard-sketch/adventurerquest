@@ -3,6 +3,7 @@
   "title": "The Last Door",
   "intro": "Only one gate is left before the King's court. His chosen Gloom Watch guard it, and with them waits Nettla, the Hex Queen. 'Find the stairs that lead straight to him,' says Old Hesper. 'Morvane is counting on you to turn back.'",
   "goal": "Find the spiral stairs that lead to the Grey King.",
+  "outro": "At the foot of these stairs waits the Grey King. You share the last of the bread, check your straps and look at one another. Old Hesper's voice is only a whisper now: 'Go on. I have never been so proud.'",
   "pack": "The Grey King Rises",
   "map": [
     "##########################",

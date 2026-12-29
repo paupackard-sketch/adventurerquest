@@ -3,6 +3,7 @@
   "title": "The Looking Halls",
   "intro": "King Oswin was a fair warrior who liked to dabble in magic, and he built a maze of rooms that play tricks on the eyes. 'Its secret lies in his golden keys,' says Old Hesper. 'Find them before Morvane does.'",
   "goal": "Find Oswin's Keys, then leave by the wooden exit door.",
+  "outro": "Oswin's Keys ring softly in your pack, and the wrapped dead bow as you go by. The maze lets you out at last. Ahead lies a much darker place: the underground fortress of the Grey King himself.",
   "pack": "The Grey King Rises",
   "map": [
     "##########################",

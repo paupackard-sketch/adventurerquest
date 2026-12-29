@@ -21,20 +21,13 @@ import { monsterSprite } from './ui/monsterArt';
 import { BOSS_INFO, CELL_INFO, FURNITURE_INFO, MONSTER_INFO, TRAP_INFO } from './ui/examine';
 import { rollingDice, showDice } from './ui/moveDice';
 import type { Kit } from './engine/game';
+import { hash, T, TILE, TILESETS } from './ui/stage';
+import { LOST_SCENE, SCENES, withNames, type Shot } from './scenes';
+import { mountScene } from './ui/sceneView';
 
-const TILE = 16;
 const FONT = 'SpdPixel';
 const SAVE_GAME = `${SAVE_PREFIX}save`;
 const SAVE_CAMPAIGN = `${SAVE_PREFIX}campaign`;
-const TILESETS = ['sewers', 'sewers', 'sewers', 'sewers', 'prison', 'prison', 'prison', 'prison', 'caves', 'caves', 'caves', 'city', 'city', 'halls',
-  'city', 'city', 'caves', 'city', 'city', 'city', 'caves', 'caves', 'city', 'caves']; // second quest book: the dwarf halls and mines
-
-// positions in environment/tiles_*.png (SPD DungeonTileSheet)
-const T = {
-  floor: { x: 0, y: 0 }, floorAlt: { x: 96, y: 0 }, stairs: { x: 16, y: 16 },
-  wall: { x: 0, y: 48 }, wallAlt: { x: 64, y: 48 }, door: { x: 128, y: 48 }, doorOpen: { x: 144, y: 48 },
-  rubble: { x: 16, y: 64 },
-};
 // positions in environment/terrain_features.png (SPD trap visuals: colour + shape * 16)
 const TRAP_ART: Partial<Record<TrapType, Pos>> = { pit: { x: 112, y: 32 }, spear: { x: 0, y: 64 }, block: { x: 16, y: 96 }, stones: { x: 16, y: 96 }, closing: { x: 16, y: 96 } };
 const CHEST = { x: 64, y: 32 }; // sprites/items.png
@@ -102,8 +95,6 @@ function nearFloor(s: GameState, x: number, y: number): boolean {
   }
   return false;
 }
-
-const hash = (x: number, y: number) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
 
 function drawBoard(): void {
   const canvas = $<HTMLCanvasElement>('#game');
@@ -542,7 +533,22 @@ function windowBox(): HTMLElement {
   const o = $('#overlay');
   const box = o.querySelector<HTMLElement>('.box')!;
   box.replaceChildren();
+  box.classList.remove('scene');
+  story = null;
   o.classList.add('show');
+  return box;
+}
+/** A window with a scene on top: heading, stage, story text. `q` picks the look of the place. */
+let story: { finish: () => boolean } | null = null;
+function sceneWindow(q: number, title: string, shots: Shot[], text: string): HTMLElement {
+  const box = windowBox();
+  box.classList.add('scene');
+  box.append(el('h1', esc(title)));
+  const kits = campaign!.kits;
+  story = mountScene(box, shots, withNames(text, kits.map((k) => k.name || heroDef(k.id).name)), {
+    tiles: images[`tiles_${TILESETS[q] ?? 'sewers'}`], items: images.items,
+    party: kits.map((k) => heroSprite(k.id, k.look ?? DEFAULT_LOOKS[k.id], k)),
+  });
   return box;
 }
 function closeWindow(): void {
@@ -699,8 +705,9 @@ function startQuest(i: number): void {
   endShown = false;
   saveAll();
   const q = QUESTS[i];
-  const box = windowBox();
-  box.append(el('h1', esc(q.title)), el('p', esc(q.intro)), el('p', `<b>Goal:</b> ${esc(q.goal)}`));
+  const box = sceneWindow(i, q.title, SCENES[q.id].before, q.intro);
+  const names = campaign!.kits.map((k) => k.name || heroDef(k.id).name);
+  box.append(el('p', `<b>Goal:</b> ${esc(withNames(q.goal, names))}`));
   box.append(button('Begin', true, () => { closeWindow(); render(); }, 'main'));
   render();
 }
@@ -716,17 +723,16 @@ function showEnd(): void {
   state = null;
   saveAll();
   state = s; // keep the board on screen behind the window
-  const box = windowBox();
-  if (s.result === 'won' && q.win?.capture) {
-    box.append(el('h1', 'Captured!'), el('p', `There was no way to win this one: the heroes have been taken prisoner. The story goes on in the next quest. The party carries ${gold} gold, for now...`));
-  } else if (s.result === 'won') {
-    box.append(el('h1', 'Quest complete!'), el('p', `${esc(q.reward?.text ?? 'Old Hesper is proud of you.')} The party carries ${gold} gold.`));
+  const won = s.result === 'won';
+  const box = won
+    ? sceneWindow(questIndex, q.win?.capture ? 'Captured!' : 'Quest complete!', SCENES[q.id].after, q.outro ?? q.reward?.text ?? 'Old Hesper is proud of you.')
+    : sceneWindow(questIndex, 'The quest has failed', LOST_SCENE, 'All four heroes have fallen. They wake up back in Millbrook with what they had before. Try again!');
+  if (won) {
+    box.append(el('p', `The party carries ${gold} gold${q.win?.capture ? ', for now...' : '.'}`));
     notes.forEach((n) => box.append(el('p', esc(n))));
     if (campaign.completed.length === QUESTS.length && questIndex === QUESTS.length - 1) {
       box.append(el('p', '<b>Morvane is beaten and Millbrook is safe. You are true champions!</b>'));
     }
-  } else {
-    box.append(el('h1', 'The quest has failed'), el('p', 'All four heroes have fallen. They wake up back in Millbrook with what they had before. Try again!'));
   }
   box.append(button('Back to the campaign', true, () => { state = null; showCampaign(); }, 'main'));
 }
@@ -995,6 +1001,11 @@ async function start(): Promise<void> {
   $('#examineButton').addEventListener('click', () => setExamining(!examining));
   $('#moveDice').addEventListener('click', doRoll);
   addEventListener('resize', render);
+  addEventListener('keydown', (e) => { // in a scene, Enter or the space bar first shows all the text, then goes on
+    if (!story || e.repeat || (e.key !== 'Enter' && e.key !== ' ') || !$('#overlay').classList.contains('show')) return;
+    e.preventDefault();
+    if (!story.finish()) $('#overlay button.main')?.click();
+  });
 
   loadAll();
   if (state) {

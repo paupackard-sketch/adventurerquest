@@ -3,6 +3,7 @@
   "title": "The Maze of Whispers",
   "intro": "Under the old church lies a maze where the walls seem to whisper. Old Hesper says a magic stone is hidden there. Morvane wants it too. Watch your step, and do not trust the statues.",
   "goal": "Find the Whisper Stone, then return to the stairs.",
+  "outro": "Out in the sunlight the Whisper Stone goes quiet, as if it is glad to be out of the dark. Old Hesper turns it over slowly. 'Morvane has lost this one,' says Hesper. 'But now Morvane knows your names. Be careful on the road home.'",
   "map": [
     "##########################",
     "#SS>>#,,,,#,,,,,,,,,,,,,,#",

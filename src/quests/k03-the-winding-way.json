@@ -4,6 +4,7 @@
   "pack": "The Siege of Hammerdeep",
   "intro": "Stairs and passages wind round and down, deep into the mountain. Old Hesper says a spiral stair leads on toward the old citadel. The orcs may have set traps to stop anyone who follows.",
   "goal": "Find the spiral stairs that lead deeper down.",
+  "outro": "There are the spiral stairs! From somewhere above comes the rumble of falling stone. There is no way back now. You go down, round and round, until the walls grow warm under your hands.",
   "map": [
     "##########################",
     "ISS,,,,,,,,,,,,,,,,,,,,,,#",

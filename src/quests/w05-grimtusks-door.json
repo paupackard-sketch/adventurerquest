@@ -3,6 +3,7 @@
   "title": "Grimtusk's Door",
   "intro": "Here the King's own underground fortress begins, and a great stone guardian called Grimtusk watches over its door. 'Nobody can take him on alone,' says Old Hesper. 'Stand before him all together.'",
   "goal": "Find Grimtusk and face him together.",
+  "outro": "There was no way to win this one. Grimtusk's hall is closed, and the King's guards are everywhere. The last thing you see is Morvane's smile. Then everything goes black. The story goes on in the next quest...",
   "pack": "The Grey King Rises",
   "map": [
     "##########################",

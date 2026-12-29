@@ -4,6 +4,7 @@
   "pack": "The Siege of Hammerdeep",
   "intro": "Orcs live in these halls now, but they have never found the dwarves' magic forge. Old Hesper has read that the first piece of Nim's stone map lies close by it. Find the forge, take the piece, and go on.",
   "goal": "Find the first piece of the stone map, then leave by the wooden exit door.",
+  "outro": "The piece of the stone map is heavy and still warm from the forge. One corner of a mountain is carved on it, and half of a path. Three more pieces are waiting. Behind you the magic fire burns on, as it has for a hundred years.",
   "map": [
     "##########################",
     "ISS,,,,,,,,,#######,,,,,,E",

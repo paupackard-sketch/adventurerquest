@@ -71,6 +71,10 @@
       #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; }
       #overlay.show { display: flex; }
       #overlay .box { background: #2a241c; border: 3px solid #9a8458; padding: 20px; max-width: 640px; max-height: 90vh; overflow-y: auto; margin: 10px; text-align: center; box-sizing: border-box; }
+      #overlay .box.scene { max-width: 770px; width: 100%; padding: 14px 16px; }
+      .stage { display: block; margin: 0 auto 10px; max-width: 100%; box-sizing: border-box; box-shadow: 0 0 0 3px #1a1208, 0 0 0 5px #9a8458; cursor: pointer; }
+      #overlay .story { text-align: left; margin: 12px 0 8px; font-size: 19px; }
+      .story .unread { visibility: hidden; }
       #overlay h1 { color: #ffe066; font-size: 30px; margin: 0 0 10px; font-weight: normal; }
       #overlay p { line-height: 1.4; }
       #moveDice { position: absolute; left: 10px; top: 10px; background: rgba(42,36,28,0.92); border: 3px solid #9a8458;

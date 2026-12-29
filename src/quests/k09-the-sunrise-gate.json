@@ -4,6 +4,7 @@
   "pack": "The Siege of Hammerdeep",
   "intro": "You are closer to the queen than ever. Ahead stands the Sunrise Gate, locked with old dwarf magic and surely well guarded. 'Keep the four map pieces safe,' says Old Hesper. 'Beyond the gate you will need them.'",
   "goal": "Open the Sunrise Gate and go through it.",
+  "outro": "The Sunrise Gate opens without a sound, and golden light falls over your boots. The four map pieces begin to glow. Not far now! Somewhere on the other side, Queen Isaveth and her army are still holding out.",
   "map": [
     "#############E############",
     "############,,############",

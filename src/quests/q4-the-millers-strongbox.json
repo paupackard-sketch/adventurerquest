@@ -3,6 +3,7 @@
   "title": "The Miller's Strongboxes",
   "intro": "Captain Brack has stolen the miller's three strongboxes. Without them Millbrook cannot buy grain for the winter. Brack keeps all three in one strongroom. The boxes are very heavy. One hero can carry only one box, and walks slowly with it.",
   "goal": "Find all three strongboxes, then return to the stairs.",
+  "outro": "Three strongboxes thump down on the miller's floor, and the miller nearly cries for joy. There will be bread in Millbrook all winter! You get your reward, and the first warm loaf out of the oven.",
   "map": [
     "##########################",
     "#.....#,,+......#,,#.....#",

@@ -3,6 +3,7 @@
   "title": "The Black Gate",
   "intro": "The Grey King has woken again, and Morvane serves him. 'His outer gate stands wide open,' says Old Hesper, 'and too many dark things have just marched in.' Creep through the tunnels and find the way to the inner gate.",
   "goal": "Find the wooden exit door and leave through it.",
+  "outro": "You slip through the door just before a troop of bony soldiers marches past. Now you are inside the Grey King's own halls. It is colder here, much colder. There is frost on the door handle.",
   "pack": "The Grey King Rises",
   "map": [
     "##########################",

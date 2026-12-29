@@ -3,6 +3,7 @@
   "title": "Hesper's Trial",
   "intro": "Old Hesper has watched you practise for weeks. Now comes the real test. Deep under the hill stands Gravelmaw, a stone guardian with many nasty friends. There are no traps and no hidden doors here. Stay close and help each other.",
   "goal": "Defeat Gravelmaw, the stone guardian.",
+  "outro": "Gravelmaw cracks from top to bottom and crumbles into a heap of pebbles. Somebody claps slowly in the doorway: it is Old Hesper. 'Well done. You fought as one,' says the old adventurer. 'Millbrook will need heroes like you, and sooner than I hoped.'",
   "map": [
     "##########################",
     "#.....#....#,,#.....#....#",

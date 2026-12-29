@@ -3,6 +3,7 @@
   "title": "The Scholar's Journal",
   "intro": "Scholar Aldous went looking for Morvane's secrets and never came back. Aldous left a journal somewhere in this old library house. Poor Aldous is not quite alive any more. Some of the guards here are as hard as stone.",
   "goal": "Defeat Scholar Aldous, then return to the stairs.",
+  "outro": "Scholar Aldous sinks down with a long sigh, and is at peace at last. Old Hesper reads the journal by candlelight until dawn. It is all there: Morvane wants to wake the Grey King, a king who has been dead for a thousand years.",
   "map": [
     "##########################",
     "#....#,,+........#,,#....#",

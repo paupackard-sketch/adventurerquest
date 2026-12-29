@@ -3,6 +3,7 @@
   "title": "Bounty in the Bastion",
   "intro": "Millbrook is tired of the monsters in the old bastion. The mayor will pay gold for every one you beat. Do not leave a single one behind. Some things that look like statues may not be statues. One Dread Guard carries a special blade.",
   "goal": "Defeat every monster in the bastion.",
+  "outro": "The old bastion is silent. The mayor counts the monsters on both hands, runs out of fingers, and pays up. Tonight the people of Millbrook sleep with their doors unlocked, for the first time in years.",
   "map": [
     "##########################",
     "#..........#,,#.....#....#",

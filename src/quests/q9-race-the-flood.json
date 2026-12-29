@@ -3,6 +3,7 @@
   "title": "Race the Flood",
   "intro": "The river is rising and water is pouring into the tunnels. You are standing in a room with three doors. The only dry way out is far away. Do not waste time, but do not rush into danger either.",
   "goal": "Reach the stairs on the far side.",
+  "outro": "You climb the last steps with the water splashing at your heels. Behind you the tunnels fill up to the roof with a roar. You are soaked, cold and very much alive. Old Hesper is waiting with dry blankets.",
   "map": [
     "##########################",
     "#......#......#.....#..>>#",

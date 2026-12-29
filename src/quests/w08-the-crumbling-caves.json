@@ -3,6 +3,7 @@
   "title": "The Crumbling Caves",
   "intro": "No living soul has walked these caves before. The walking dead stir in the dark, and the roof groans as if it might fall at any moment. 'Do not linger,' says Old Hesper, 'for Morvane can wake more of them.'",
   "goal": "Find the wooden exit door and leave through it.",
+  "outro": "You jump through the door, and the roof comes down behind you with a crash. For a while there is only dust and coughing. Then you see it, far ahead in the dark: the last gate before the King's court.",
   "pack": "The Grey King Rises",
   "map": [
     "##########################",

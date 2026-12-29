@@ -3,6 +3,7 @@
   "title": "The Lamplighter",
   "intro": "Pell lights the lamps in Millbrook every evening. Last night Pell did not come home. Raiders have locked Pell up in their hideout. Old Hesper asks you to bring Pell back. Be ready: the raiders will sound an alarm.",
   "goal": "Find Pell and lead Pell safely to the stairs.",
+  "outro": "Pell blinks at the evening sky and laughs out loud. An hour later every lamp in Millbrook is shining, and the whole street comes out to thank you. 'Those raiders take orders from somebody,' Pell tells Old Hesper. 'A big, loud one, up on the hill.'",
   "map": [
     "##########################",
     "#.......#.......#........#",

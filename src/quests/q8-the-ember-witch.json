@@ -3,6 +3,7 @@
   "title": "The Ember Witch",
   "intro": "Sildra the Ember Witch works for Morvane. Sildra is setting the farms around Millbrook on fire. Fire spells cannot hurt the witch. Watch out: Sildra can vanish in a puff of smoke.",
   "goal": "Defeat Sildra the Ember Witch, then return to the stairs.",
+  "outro": "With a last hiss of steam the Ember Witch's fires go out, all of them at once. Rain begins to fall on the farms around Millbrook. The farmers dance in the mud, and they press a purse of gold into your hands.",
   "map": [
     "##########################",
     "#.....##....#......#.....#",

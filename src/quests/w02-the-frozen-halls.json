@@ -3,6 +3,7 @@
   "title": "The Frozen Halls",
   "intro": "Beyond the gate the walls glitter with ice. 'Here the captains of the King's bony horsemen sleep,' warns Old Hesper, 'waiting for his call.' Morvane would love to wake them.",
   "goal": "Find the spiral stairs that lead deeper in.",
+  "outro": "Your breath still hangs in white clouds as you hurry down the stairs. Behind you ice cracks, and something heavy begins to stir. Whatever is waking up back there, you will not wait to meet it.",
   "pack": "The Grey King Rises",
   "map": [
     "##########################",

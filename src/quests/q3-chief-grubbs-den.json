@@ -3,6 +3,7 @@
   "title": "Chief Grubb's Den",
   "intro": "The raiders who took Pell have a leader: Chief Grubb. Grubb is big, loud and very greedy. The den is dug into the hill above Millbrook. Beat Chief Grubb, then get back to the stairs.",
   "goal": "Defeat Chief Grubb, then return to the stairs.",
+  "outro": "Chief Grubb will not trouble Millbrook again, and the last raiders run for the hills. In the den Old Hesper finds a scrap of paper with orders on it, signed with one letter: M. 'Morvane,' Hesper whispers. 'I hoped never to read that name again.'",
   "map": [
     "##########################",
     "#........#.......#.......#",

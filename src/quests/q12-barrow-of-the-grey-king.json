@@ -3,6 +3,7 @@
   "title": "Barrow of the Grey King",
   "intro": "Only the Dawn Lantern can drive back the dark, and it lies in the barrow of the Grey King. One of the walking dead is carrying it. No weapon you have can hurt the Grey King. If you meet the Grey King, run! Be careful: the way you came in may not stay open.",
   "goal": "Find the Dawn Lantern, then return to the stairs.",
+  "outro": "You run out of the barrow with the Dawn Lantern held high, and the shadows shrink away from it. Deep below, something howls. 'The Grey King is awake,' says Old Hesper. 'The lantern holds back the dark, but it cannot end him. For that we need a blade.'",
   "map": [
     "##########################",
     "#........#.......#,,#....#",

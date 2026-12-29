@@ -4,6 +4,7 @@
   "pack": "The Siege of Hammerdeep",
   "intro": "The eastern gate marks the end of the halls, and the way there is well guarded. Captain Murg and his raiders hold the road. The last piece of the stone map is here too. The wooden exit door is painted with dwarf warning signs.",
   "goal": "Find the last piece of the stone map, then leave by the wooden exit door.",
+  "outro": "Four pieces of stone click together, and thin lines of light run across them. Now you can see the whole path to Hammerdeep. But there is bad news too: Morvane's army has blocked the main road to the eastern gate.",
   "map": [
     "##E#######################",
     "#,,,,,,,,,,,,,,,,,,,,,,,,#",

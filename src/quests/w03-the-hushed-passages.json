@@ -3,6 +3,7 @@
   "title": "The Hushed Passages",
   "intro": "A thousand years ago King Oswin's people ran from these halls to defend their city, and no voice has been heard here since. 'Old magic still waits in the quiet,' says Old Hesper. 'Walk softly, and keep your eyes open.'",
   "goal": "Find the wooden exit door and leave through it.",
+  "outro": "The door falls shut behind you, and for the first time in hours you dare to speak out loud. Even your own voice sounds strange. King Oswin's people kept their secrets well, but they let you pass.",
   "pack": "The Grey King Rises",
   "map": [
     "######################E###",
