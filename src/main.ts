@@ -852,7 +852,7 @@ function showLooks(heroIndex: number): void {
   const row = el('div', '', 'row center');
   const alt = ALTS[kit.id];
   if (alt) row.append(button(`${alt.name}: ${look.alt ? 'yes' : 'no'}`, true, () => { look.alt = !look.alt; redraw(); }));
-  if (!(alt?.noExtra && look.alt)) row.append(button(`${extra.name}: ${look.extra ? 'yes' : 'no'}`, true, () => { look.extra = !look.extra; redraw(); }));
+  if (!look.alt || alt?.extra) row.append(button(`${extra.name}: ${look.extra ? 'yes' : 'no'}`, true, () => { look.extra = !look.extra; redraw(); }));
   row.append(button('Reset look', true, () => { kit.look = { ...DEFAULT_LOOKS[kit.id] }; redraw(); }));
   box.append(row);
   box.append(el('p', '<small>Weapons and armour bought in the armoury show on the hero too.</small>'));

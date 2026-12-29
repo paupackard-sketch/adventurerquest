@@ -327,3 +327,42 @@ That is enough to test whether the turns and dice feel fun before building the r
   The knight (4 defend with the shield) and the monk are the strongest, as on the cards; no house tuning.
   The bot doesn't value gold or the explorer's and rogue's utility, so those two look a little weaker than they play.
 - Not built yet: the druid's wolf companion, and Danger Sense for hazard cards outside treasure searches.
+
+### 2026-12-29: every hero as a man and a woman, drawn from the official art
+- All 12 heroes now have two figures, a man and a woman (`src/ui/heroFigures.ts`: `BODIES`, `ALTS`, `EXTRAS`,
+  `FRAME`), redrawn as our own 16x16 pixel art after the official card art and miniatures (references:
+  `reference/heroquest/heroquester-es` card scans, the Delthrak box photos). The Knight has dark skin, mail and a red
+  cloak; the Rogue is an elf with a fur collar and long coat; the Monk has a topknot or bun and a sash; the Warlock a
+  golden robe and green magic; the Bard is a green orc with a feathered hat; the Druid wears leaves; the Berserker is
+  bare-chested with a big beard; the Explorers are hooded dwarves with a pack (as their minis are).
+- Each figure has its own switchable extra (beard, hood, horns, leaf crown...). New palette colours: an orc's green
+  skin (the last `SKINS` entry) and leaf greens (`v`, `V`). Saved looks keep working (`look.alt` picks the other figure).
+
+## Roadmap (next, in this order; asked for by Pau on 2026-12-29)
+1. **SNES-style scenes before and after each quest.** A short animated scene (heroes walking in, the quest's place,
+   a few moving sprites) with the quest's own intro text before it, and the text that explains the ending after it
+   (the quest's win/lose text). Skippable. Muted in tests (`?mute`).
+2. **A small town between quests, walked around like a SNES RPG.** The party leader walks with the arrow keys or by
+   tapping. Places:
+   - the **Armoury**: the existing shop, entered by walking up to the counter;
+   - a **tavern** where you can hire helpers (NPCs: men-at-arms, a scout, a healer...; the hirelings rules of the
+     later packs can guide them: they follow a hero, fight, and can be lost);
+   - the **home base**, where you switch heroes (the "Choose your heroes" screen, now also between quests).
+   Use the SPD tiles and our hero sprites. Nothing here changes save keys (`aqboard.save`, `aqboard.campaign`).
+3. **A hand of cards at the bottom of the screen.** The cards a hero can use (spells, skills, artifacts, potions) shown
+   as a hand that can be shown or hidden. Card art in the style of the original HeroQuest cards and illustrations of
+   that era. First look for free card templates with a clear open licence (CC0/CC-BY/CC-BY-SA, checked on the real
+   licence page; many fan templates copy Hasbro's frames and can't be used). Put usable ones in the Shared Library
+   with `CREDITS.md`. If none qualify, draw our own frame in that old-school style.
+4. Still open from before: the druid's wolf companion; Danger Sense for hazard cards outside treasure searches.
+   New quest packs stay paused until the game is more polished.
+
+### Handoff for a new session
+- Repo `C:\Users\Games\Documents\game projects\AdventurerQuest` (public, GPLv3), branch `main`. Vite + TypeScript +
+  canvas; engine in `src/engine` (game.ts, data.ts, bot.ts, campaign.ts), UI in `src/main.ts` and `src/ui`.
+- Test: `npx tsc --noEmit -p .`, `npx vitest run` (the whole-game bot runs take ~25 minutes; run them in the
+  background), `npm run build`. Play muted at `?mute` (launch config "aq-board" serves `dist` on port 8094).
+- Ship: commit by file name, push, then in `Packard Play Portal` take `.git/publish.lock`, run
+  `npm run update-portal -- adventurerquest`, remove the lock; Pau clicks Publish in Lovable.
+- Rules: quests and heroes follow the originals closely, with our own names, maps and wording; reference books and
+  cards in `Shattered Pixel Dungeon Apprentice/reference/heroquest` are for reference only, never copied or re-hosted.

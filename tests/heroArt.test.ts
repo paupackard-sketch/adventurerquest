@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_LOOKS, EXTRAS, HERO_BODIES, heroGrid } from '../src/ui/heroArt';
+import { ALTS, DEFAULT_LOOKS, EXTRAS, HERO_BODIES, heroGrid } from '../src/ui/heroArt';
 import { MONSTER_ART } from '../src/ui/monsterArt';
 import type { HeroId } from '../src/engine/data';
 
-const ids: HeroId[] = ['bram', 'tilda', 'wren', 'ossian'];
+const ids = Object.keys(HERO_BODIES) as HeroId[];
 
 describe('hero art', () => {
   it('has 16x16 bodies and extras', () => {
@@ -11,6 +11,17 @@ describe('hero art', () => {
       expect(HERO_BODIES[id]).toHaveLength(16);
       for (const r of HERO_BODIES[id]) expect(r, `${id} row`).toHaveLength(16);
       for (const r of Object.values(EXTRAS[id].rows)) expect(r, `${id} extra`).toHaveLength(16);
+    }
+  });
+
+  it('draws every hero as a man and as a woman', () => {
+    expect(ids).toHaveLength(12);
+    for (const id of ids) {
+      const alt = ALTS[id];
+      expect(['Man', 'Woman']).toContain(alt.name);
+      expect(alt.body).toHaveLength(16);
+      for (const r of [...alt.body, ...Object.values(alt.extra ?? {})]) expect(r, `${id} other figure`).toHaveLength(16);
+      expect(heroGrid(id, { ...DEFAULT_LOOKS[id], alt: true }).join()).not.toBe(heroGrid(id, DEFAULT_LOOKS[id]).join());
     }
   });
 
