@@ -3,7 +3,7 @@ import {
   ARMOUR, ARTIFACTS, CLASSIC_PARTY, DARK_SPELLS, MONSTERS, SKILLS, heroDef, skillDef, type ClassicHeroId, type SkillId, POTIONS, SPELLS, WEAPONS, faceOf, treasureDeck,
   type ArmourId, type ArtifactId, type DarkSpellId, type Face, type HeroId, type Look, type MonsterKind, type PotionKind,
   type SpellId, type TreasureCard, type WeaponId, SINGLE_USE,
-} from './data';
+ helperDef, type HelperId } from './data';
 
 // ---------- quests ----------
 
@@ -73,7 +73,7 @@ export interface QuestNote {
   weapons?: WeaponId[]; // several weapons, shared out among the heroes who can use them
 }
 
-export interface Ally extends Pos { name: string; sprite: string; body: number; defend: number; follows: number }
+export interface Ally extends Pos { name: string; sprite: string; body: number; defend: number; follows: number; hire?: HelperId; searched?: number[] }
 
 export type FurnitureKind = 'table' | 'rack' | 'tomb' | 'bookcase' | 'throne' | 'altar' | 'bench' | 'cupboard'
   | 'fireplace' | 'statue' | 'well' | 'forge';
@@ -462,7 +462,7 @@ export function makeMonster(id: number, q: QuestMonster): Monster {
   };
 }
 
-export function newGame(quest: Quest, seed: number, kits: Kit[] = startingKits(defaultSpells().wren, defaultSpells().ossian)): GameState {
+export function newGame(quest: Quest, seed: number, kits: Kit[] = startingKits(defaultSpells().wren, defaultSpells().ossian), helpers: { id: HelperId; follows: number }[] = []): GameState {
   const starts: Pos[] = [];
   quest.map.forEach((row, y) => [...row].forEach((c, x) => c === 'S' && starts.push({ x, y })));
   const s: GameState = {
@@ -526,6 +526,7 @@ export function newGame(quest: Quest, seed: number, kits: Kit[] = startingKits(d
   }
   if (quest.spawns) s.spawnLeft = quest.spawns.pool;
   updateSight(s);
+  if (helpersMayCome(quest)) placeHelpers(s, helpers);
   say(s, `${quest.title}. ${quest.goal}`);
   return s;
 }
@@ -761,7 +762,7 @@ export function reachable(s: GameState): Map<number, Pos[]> {
         const path = [...seen.get(idx(s, p.x, p.y))!, { x: nx, y: ny }];
         seen.set(k, path);
         next.push({ x: nx, y: ny });
-        if (!throughWall && !heroAt(s, nx, ny) && !monsterAt(s, nx, ny) && !allyAt(s, nx, ny)) result.set(k, path);
+        if (!throughWall && !heroAt(s, nx, ny) && !monsterAt(s, nx, ny) && (allyAt(s, nx, ny)?.hire || !allyAt(s, nx, ny))) result.set(k, path); // a helper makes room
       }
     }
     frontier = next;
@@ -893,6 +894,7 @@ export function moveTo(s: GameState, x: number, y: number): Pos[] | null {
   triggers(s);
   applyCurses(s);
   sealRoom(s);
+  makeRoom(s);
   updateSight(s);
   checkWin(s);
   return walked;
@@ -1165,8 +1167,9 @@ export function goalsLeft(s: GameState): string[] {
   for (const item of findList(s)) if (!(s.foundItems ?? []).includes(item) && !(s.found && typeof win.find === 'string')) left.push(`find ${item}`);
   const foes = s.monsters.filter((m) => !m.harmless).length;
   if (win.defeatAll && foes) left.push(`defeat every monster (${foes} left)`);
-  if (win.escort && s.allies?.length) {
-    const a = s.allies[0];
+  const saved = (s.allies ?? []).find((a) => !a.hire);
+  if (win.escort && saved) {
+    const a = saved;
     if (!nearStairs(s, a)) left.push(`bring ${a.name} to the stairs`);
   } else if (win.escort && !(s.foundItems ?? []).length && !s.found) left.push('find the prisoner');
   const held = s.heroes.filter((h) => h.held);
@@ -1420,14 +1423,19 @@ function hurtHero(s: GameState, h: Hero, damage: number): void {
 
 function monsterAttacksAlly(s: GameState, m: Monster, a: Ally): void {
   const r = combat(s, m.name, m.feared ? 1 : m.attack, a.name, a.defend, true);
-  say(s, `The ${m.name} attacks ${a.name}: ${r.hits} hit${r.hits === 1 ? '' : 's'}, ${r.blocks} blocked.`);
+  const the = a.hire ? `the ${a.name}` : a.name;
+  say(s, `The ${m.name} attacks ${the}: ${r.hits} hit${r.hits === 1 ? '' : 's'}, ${r.blocks} blocked.`);
   if (!r.damage) return;
   a.body -= r.damage;
   if (a.body > 0) {
-    say(s, `${a.name} has ${a.body} Body left.`);
+    say(s, `${a.hire ? 'The ' : ''}${a.name} has ${a.body} Body left.`);
     return;
   }
   s.allies = (s.allies ?? []).filter((x) => x !== a);
+  if (a.hire) {
+    say(s, `The ${a.name} has fallen.`);
+    return;
+  }
   say(s, `${a.name} has fallen. The quest has failed.`);
   s.result = 'lost';
 }
@@ -1612,7 +1620,7 @@ function giveNote(s: GameState, h: Hero, letter: string, at?: Pos): void {
     for (const x of s.heroes) if (!x.down) collectGear(s, x);
   }
   if (note.rescue) {
-    const spot = DIRS.map((d) => ({ x: h.x + d.x, y: h.y + d.y })).find((p) => standable(s, p.x, p.y) && !heroAt(s, p.x, p.y) && !monsterAt(s, p.x, p.y))
+    const spot = DIRS.map((d) => ({ x: h.x + d.x, y: h.y + d.y })).find((p) => standable(s, p.x, p.y) && !heroAt(s, p.x, p.y) && !monsterAt(s, p.x, p.y) && !allyAt(s, p.x, p.y))
       ?? { x: h.x, y: h.y };
     s.allies = [...(s.allies ?? []), { ...note.rescue, ...spot, follows: s.heroes.indexOf(h) }];
     s.found = true;
@@ -1630,7 +1638,7 @@ function freeCaptives(s: GameState): void {
       const p = { x: spots[i].x + d.x, y: spots[i].y + d.y };
       if (standable(s, p.x, p.y) && !spots.some((q) => q.x === p.x && q.y === p.y)) spots.push(p);
     }
-    const spot = spots.find((p) => standable(s, p.x, p.y) && !heroAt(s, p.x, p.y) && !monsterAt(s, p.x, p.y)) ?? spots[0];
+    const spot = spots.find((p) => standable(s, p.x, p.y) && !heroAt(s, p.x, p.y) && !monsterAt(s, p.x, p.y) && !allyAt(s, p.x, p.y)) ?? spots[0];
     Object.assign(h, { x: spot.x, y: spot.y, held: false, down: false });
     s.revealed[idx(s, spot.x, spot.y)] = 1;
     say(s, `${heroName(h)} is free! Their weapons and things must be somewhere close.`);
@@ -1651,7 +1659,7 @@ function allyFollows(s: GameState, a: Ally): void {
   const h = s.heroes[a.follows];
   const leader = h && !h.down ? h : s.heroes.find((x) => !x.down);
   if (!leader || adjacent(a, leader)) return;
-  const paths = monsterPaths(s, a);
+  const paths = monsterPaths(s, a, false, true);
   let best: Pos[] | null = null;
   for (const d of DIRS) {
     const p = paths.get(idx(s, leader.x + d.x, leader.y + d.y));
@@ -1659,11 +1667,143 @@ function allyFollows(s: GameState, a: Ally): void {
   }
   if (!best) return;
   let stop = Math.min(d6(s), best.length);
-  while (stop > 0 && (monsterAt(s, best[stop - 1].x, best[stop - 1].y) || allyAt(s, best[stop - 1].x, best[stop - 1].y))) stop--;
+  while (stop > 0 && (monsterAt(s, best[stop - 1].x, best[stop - 1].y) || (s.allies ?? []).some((o) => !o.hire && o.x === best![stop - 1].x && o.y === best![stop - 1].y))) stop--; // helpers step aside
   if (stop > 0) {
     a.x = best[stop - 1].x;
     a.y = best[stop - 1].y;
+    makeRoom(s);
   }
+}
+
+// ---------- hired helpers ----------
+
+const helpersOf = (s: GameState) => (s.allies ?? []).filter((a) => a.hire);
+/** Helpers stay in town when the heroes are captured before the quest begins. */
+export const helpersMayCome = (q: Quest) => !q.noGear && !q.captives && !q.loseGold;
+
+/** A square a helper may stop on: out of doorways and off the stairs, exits and known traps, so nobody is ever stuck behind one. */
+const helperSpot = (s: GameState, p: Pos, a?: Ally) =>
+  standable(s, p.x, p.y) && '.,S'.includes(cellAt(s, p.x, p.y)) && !(s.quest.win?.leaveAtStart && s.quest.map[p.y][p.x] === 'S' && s.round > 1)
+  && !heroAt(s, p.x, p.y) && !monsterAt(s, p.x, p.y) && (!allyAt(s, p.x, p.y) || allyAt(s, p.x, p.y) === a)
+  && !s.traps.some((t) => t.x === p.x && t.y === p.y && (t.found || t.type === 'closing')) && !inCloud(s, p.x, p.y);
+
+/** Where a helper can walk: past friends, not past monsters, and never through a closed door. */
+function helperPaths(s: GameState, from: Pos): Map<number, Pos[]> {
+  const seen = new Map<number, Pos[]>([[idx(s, from.x, from.y), []]]);
+  const queue: Pos[] = [from];
+  while (queue.length) {
+    const p = queue.shift()!;
+    for (const d of DIRS) {
+      const x = p.x + d.x, y = p.y + d.y, k = idx(s, x, y);
+      if (!inside(s, x, y) || seen.has(k) || !isRevealed(s, x, y) || !standable(s, x, y) || cellAt(s, x, y) === '+' || monsterAt(s, x, y)
+        || inCloud(s, x, y) || s.traps.some((t) => t.found && t.x === x && t.y === y)) continue;
+      seen.set(k, [...seen.get(idx(s, p.x, p.y))!, { x, y }]);
+      queue.push({ x, y });
+    }
+  }
+  return seen;
+}
+
+/** The free square nearest to p. */
+function spotNear(s: GameState, p: Pos, a?: Ally): Pos | undefined {
+  if (helperSpot(s, p, a)) return p;
+  return [...helperPaths(s, p).values()].map((path) => path[path.length - 1]).find((q) => q && helperSpot(s, q, a));
+}
+
+function placeHelpers(s: GameState, list: { id: HelperId; follows: number }[]): void {
+  for (const { id, follows } of list) {
+    const spot = spotNear(s, s.heroes[follows]);
+    if (!spot) continue;
+    const def = helperDef(id);
+    s.allies = [...(s.allies ?? []), { ...spot, name: def.name, sprite: id, body: def.body, defend: def.defend, follows, hire: id }];
+  }
+}
+
+/** A helper steps aside when a hero (or a monster) ends on their square. */
+function makeRoom(s: GameState): void {
+  for (const a of helpersOf(s)) if (heroAt(s, a.x, a.y) || monsterAt(s, a.x, a.y) || s.allies!.some((o) => !o.hire && o.x === a.x && o.y === a.y)) Object.assign(a, spotNear(s, { x: a.x, y: a.y }, a) ?? {});
+}
+
+/** Monsters a helper would fight: awake, dangerous, and not proof against ordinary weapons. */
+const helperFoes = (s: GameState) => {
+  const spared = s.quest.spare && (s.foundItems ?? []).includes(s.quest.spare.after) ? s.quest.spare.kinds : [];
+  return s.monsters.filter((m) => isActiveMonster(s, m) && !m.harmless && !m.dormant && !m.mist && !spared.includes(m.kind)
+    && !(m.waits && !(s.awake ?? []).includes(m.waits)) && unharmable(m, null) === '');
+};
+
+/** The dice a helper standing at p rolls against a monster, or 0 if they can't reach it. */
+function helperReach(s: GameState, a: Ally, p: Pos, m: Monster): number {
+  const def = helperDef(a.hire!);
+  if (adjacent(p, m)) return a.hire === 'crossbowman' ? 2 : def.attack;
+  if (diagonal(p, m)) return a.hire === 'halberdier' ? def.attack : 0;
+  return a.hire === 'crossbowman' && lineOfSight(s, p, m, true) ? def.attack : 0;
+}
+
+/** After their hero's turn a helper fights what they can reach; with nobody to fight they stay close to the hero. */
+function helperTurn(s: GameState, a: Ally): void {
+  const own = s.heroes[a.follows];
+  const leader = own && !own.down ? own : s.heroes.find((h) => !h.down);
+  if (!leader) return;
+  const move = helperDef(a.hire!).move;
+  const strike = (): boolean => {
+    const m = helperFoes(s).map((x) => ({ x, dice: helperReach(s, a, a, x) })).filter((t) => t.dice > 0).sort((p, q) => q.dice - p.dice || p.x.body - q.x.body)[0];
+    if (!m) return false;
+    const far = !adjacent(a, m.x) && !diagonal(a, m.x);
+    const r = combat(s, a.name, m.dice, m.x.name, m.x.asleep ? 0 : m.x.defend, false);
+    say(s, `The ${a.name} ${far ? 'shoots at' : 'attacks'} the ${m.x.name}: ${r.hits} hit${r.hits === 1 ? '' : 's'}, ${r.blocks} blocked.`);
+    damageMonster(s, m.x, r.damage, '', leader); // rewards go to the hero, never to the helper
+    return true;
+  };
+  const go = (path: Pos[]): void => {
+    let stop = Math.min(move, path.length);
+    while (stop > 0 && !helperSpot(s, path[stop - 1], a)) stop--;
+    if (stop > 0) Object.assign(a, { x: path[stop - 1].x, y: path[stop - 1].y });
+  };
+  if (strike()) return;
+  const paths = helperPaths(s, a);
+  const foes = helperFoes(s).filter((m) => lineOfSight(s, a, m) || lineOfSight(s, leader, m));
+  const steps = [...paths.values()].filter((p) => p.length && helperSpot(s, p[p.length - 1], a)); // nearest first
+  const fight = steps.find((p) => foes.some((m) => helperReach(s, a, p[p.length - 1], m) > 0));
+  if (fight) {
+    go(fight);
+    strike();
+    return;
+  }
+  if (Math.abs(a.x - leader.x) + Math.abs(a.y - leader.y) > 2 || !lineOfSight(s, a, leader)) {
+    const gap = (p: Pos) => Math.abs(p.x - leader.x) + Math.abs(p.y - leader.y);
+    if (!paths.has(idx(s, leader.x, leader.y))) { // the hero went where nobody can walk: through a magic door, a trap door or a cloud
+      const spot = s.quest.magicDoors || s.quest.trapDoors || s.quest.spin || s.quest.cloud ? spotNear(s, leader, a) : undefined;
+      if (spot) Object.assign(a, spot);
+    } else {
+      const near = steps.filter((p) => gap(p[p.length - 1]) <= 2 && lineOfSight(s, p[p.length - 1], leader))[0];
+      if (near) go(near);
+      else go(paths.get(idx(s, leader.x, leader.y))!);
+    }
+    if (strike()) return;
+  }
+  if (a.hire === 'scout' && !foes.length) scoutTraps(s, a);
+}
+
+/** The scout looks over each new room or corridor once, and disarms what is within reach (like a dwarf). */
+function scoutTraps(s: GameState, a: Ally): void {
+  const near = s.traps.find((t) => t.found && ['spear', 'block', 'needle', 'gas', 'blast'].includes(t.type) && (adjacent(a, t) || diagonal(a, t)));
+  if (near) {
+    if (faceOf(d6(s)) !== 'monsterShield') {
+      s.traps = s.traps.filter((t) => t !== near);
+      say(s, 'The Scout disarms a trap.');
+    } else say(s, 'The Scout works on a trap, but it will not come loose yet.');
+    return;
+  }
+  const room = roomOf(s, a.x, a.y);
+  const key = room > 0 ? room : -1 - idx(s, a.x, a.y); // in a corridor: from every new place
+  if (a.searched?.includes(key)) return;
+  a.searched = [...(a.searched ?? []), key];
+  const area = room > 0 ? null : [{ x: a.x, y: a.y }, ...corridorInSight(s, a)];
+  let found = s.traps.filter((t) => !t.found && t.type !== 'closing' && (area ? area.some((p) => p.x === t.x && p.y === t.y) : roomOf(s, t.x, t.y) === room));
+  const sly = found.filter((t) => t.oneAtATime);
+  if (sly.length > 1) found = found.filter((t) => !t.oneAtATime || t === sly[0]);
+  found.forEach((t) => (t.found = true));
+  if (found.length) say(s, `The Scout finds ${found.length} trap${found.length > 1 ? 's' : ''}!`);
 }
 
 export const allyAt = (s: GameState, x: number, y: number) => s.allies?.find((a) => a.x === x && a.y === y);
@@ -1818,7 +1958,7 @@ function wanderer(s: GameState, h: Hero): void {
     h = knight;
   }
   const spot = DIRS.map((d) => ({ x: h.x + d.x, y: h.y + d.y }))
-    .find((p) => standable(s, p.x, p.y) && !heroAt(s, p.x, p.y) && !monsterAt(s, p.x, p.y));
+    .find((p) => standable(s, p.x, p.y) && !heroAt(s, p.x, p.y) && !monsterAt(s, p.x, p.y) && !allyAt(s, p.x, p.y));
   if (!spot) {
     say(s, 'Something moves in the dark, but nothing comes.');
     return;
@@ -2283,7 +2423,13 @@ export function endTurn(s: GameState): void {
     else say(s, `${heroName(ending)} ducks them.`);
     if (s.result !== 'playing') return;
   }
-  for (const a of s.allies ?? []) if (a.follows === s.turn.hero || s.heroes[a.follows]?.down) allyFollows(s, a);
+  makeRoom(s);
+  for (const a of [...(s.allies ?? [])]) {
+    const mine = a.follows === s.turn.hero || (s.heroes[a.follows]?.down && s.turn.hero === s.heroes.findIndex((h) => !h.down));
+    if (a.hire) {
+      if (mine && s.result === 'playing') helperTurn(s, a);
+    } else if (a.follows === s.turn.hero || s.heroes[a.follows]?.down) allyFollows(s, a);
+  }
   checkWin(s);
   if (s.result !== 'playing') return;
   escape(s, ending);
@@ -2351,7 +2497,7 @@ export function endTurn(s: GameState): void {
 }
 
 /** Shortest walking path for a monster to every square (closed doors and heroes block). */
-function monsterPaths(s: GameState, from: Pos, throughDoors = false): Map<number, Pos[]> {
+function monsterPaths(s: GameState, from: Pos, throughDoors = false, pastHelpers = false): Map<number, Pos[]> {
   const seen = new Map<number, Pos[]>([[idx(s, from.x, from.y), []]]);
   const queue: Pos[] = [from];
   while (queue.length) {
@@ -2362,7 +2508,7 @@ function monsterPaths(s: GameState, from: Pos, throughDoors = false): Map<number
       if (!inside(s, nx, ny) || seen.has(k)) continue;
       const door = throughDoors && (cellAt(s, nx, ny) === '+' || cellAt(s, nx, ny) === '=') && !lockAt(s, nx, ny);
       if (!door && (!standable(s, nx, ny) || cellAt(s, nx, ny) === '+')) continue;
-      if (heroAt(s, nx, ny) || allyAt(s, nx, ny) || inCloud(s, nx, ny)) continue;
+      if (heroAt(s, nx, ny) || (allyAt(s, nx, ny) && !(pastHelpers && allyAt(s, nx, ny)!.hire)) || inCloud(s, nx, ny)) continue;
       seen.set(k, [...seen.get(idx(s, p.x, p.y))!, { x: nx, y: ny }]);
       queue.push({ x: nx, y: ny });
     }
@@ -2668,7 +2814,7 @@ export function monsterTurn(s: GameState): void {
     if (!target) {
       const paths = monsterPaths(s, m);
       let best: Pos[] | null = null;
-      for (const h of living) {
+      for (const h of [...living, ...helpersOf(s)]) {
         for (const d of DIRS) {
           const p = paths.get(idx(s, h.x + d.x, h.y + d.y));
           if (p && (best === null || p.length < best.length)) best = p;
@@ -2687,6 +2833,9 @@ export function monsterTurn(s: GameState): void {
     if (target) {
       monsterAttacks(s, m, target);
       if (m.breath && s.result === 'playing') breathe(s, m);
+    } else {
+      const helper = helpersOf(s).find((a) => adjacent(a, m));
+      if (helper) monsterAttacksAlly(s, m, helper);
     }
   }
   for (const m of burning) {

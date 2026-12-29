@@ -134,6 +134,20 @@ export function faceOf(d6: number): Face {
   return d6 <= 3 ? 'hit' : d6 <= 5 ? 'heroShield' : 'monsterShield';
 }
 
+// ---------- helpers for hire (the classic mercenaries: same prices and numbers) ----------
+
+export type HelperId = 'scout' | 'crossbowman' | 'halberdier' | 'swordsman';
+export interface HelperDef { id: HelperId; name: string; cost: number; move: number; attack: number; defend: number; body: number; mind: number; text: string }
+export const HELPERS: HelperDef[] = [
+  { id: 'scout', name: 'Scout', cost: 50, move: 9, attack: 2, defend: 3, body: 2, mind: 2, text: 'Quick on their feet. Looks for traps wherever the hero goes, and disarms them like a dwarf.' },
+  { id: 'crossbowman', name: 'Crossbowman', cost: 75, move: 6, attack: 3, defend: 3, body: 2, mind: 2, text: 'Shoots at any monster in sight. Up close it is only 2 dice, with a short sword.' },
+  { id: 'halberdier', name: 'Halberdier', cost: 75, move: 6, attack: 3, defend: 3, body: 2, mind: 2, text: 'A long halberd that also reaches monsters diagonally.' },
+  { id: 'swordsman', name: 'Swordsman', cost: 100, move: 5, attack: 4, defend: 4, body: 2, mind: 2, text: 'The strongest fighter for hire, but a little slow.' },
+];
+export const helperDef = (id: HelperId): HelperDef => HELPERS.find((h) => h.id === id)!;
+export const KEEP_HELPER = 10; // gold to keep a helper for one more quest
+export const MOST_HELPERS = 4; // our own limit: the start rooms have no space for more
+
 // ---------- sprites (frame sizes from SPD's sprite classes) ----------
 
 export const SPRITE_FRAMES: Record<string, [number, number]> = {

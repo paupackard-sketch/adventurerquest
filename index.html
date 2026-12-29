@@ -68,9 +68,14 @@
       #log { flex: 1; min-height: 80px; background: #15120e; border: 2px solid #4a3e2c; padding: 6px; font-size: 15px;
         overflow-y: auto; line-height: 1.35; }
       #log div:last-child { color: #ffe066; }
-      #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; }
+      #overlay { position: fixed; inset: 0; z-index: 5; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; }
       #overlay.show { display: flex; }
       #overlay .box { background: #2a241c; border: 3px solid #9a8458; padding: 20px; max-width: 640px; max-height: 90vh; overflow-y: auto; margin: 10px; text-align: center; box-sizing: border-box; }
+      #townBar { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(720px, calc(100% - 16px)); box-sizing: border-box; z-index: 2;
+        background: rgba(42,36,28,0.94); border: 3px solid #9a8458; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+      .townText { flex: 1 1 240px; line-height: 1.35; min-height: 44px; }
+      .townText b { color: #ffe066; font-weight: normal; }
+      .helperLine { grid-column: 1 / -1; font-size: 14px; color: #c8b896; }
       #overlay .box.scene { max-width: 770px; width: 100%; padding: 14px 16px; }
       .stage { display: block; margin: 0 auto 10px; max-width: 100%; box-sizing: border-box; box-shadow: 0 0 0 3px #1a1208, 0 0 0 5px #9a8458; cursor: pointer; }
       #overlay .story { text-align: left; margin: 12px 0 8px; font-size: 19px; }
@@ -108,7 +113,7 @@
   </head>
   <body>
     <div id="app" class="wide">
-      <div id="boardWrap"><canvas id="game"></canvas><div id="moveDice"></div></div>
+      <div id="boardWrap"><canvas id="game"></canvas><div id="moveDice"></div><div id="townBar" style="display:none"></div></div>
       <aside id="panel">
         <div id="topRow"><button id="menuButton">Menu</button><div id="turn"></div><button id="examineButton" title="Examine: tap this, then anything on the board">Examine</button></div>
         <div id="turnHelp"></div>

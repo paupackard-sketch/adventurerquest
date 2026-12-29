@@ -14,7 +14,7 @@ export const TILESETS = ['sewers', 'sewers', 'sewers', 'sewers', 'prison', 'pris
 export const T = {
   floor: { x: 0, y: 0 }, floorAlt: { x: 96, y: 0 }, stairs: { x: 16, y: 16 },
   wall: { x: 0, y: 48 }, wallAlt: { x: 64, y: 48 }, door: { x: 128, y: 48 }, doorOpen: { x: 144, y: 48 },
-  rubble: { x: 16, y: 64 },
+  rubble: { x: 16, y: 64 }, wood: { x: 64, y: 0 },
 };
 
 export const hash = (x: number, y: number) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
@@ -25,7 +25,7 @@ export const INDOOR_FURNITURE: Record<string, FurnitureKind> = {
   b: 'bookcase', t: 'table', s: 'statue', a: 'altar', l: 'bench', r: 'rack', k: 'tomb', h: 'throne', p: 'fireplace', F: 'forge', u: 'cupboard',
 };
 const OUTDOOR = '":TfRHWDo^Oc=~g';
-export const KNOWN = `${OUTDOOR}#.,+>xE|C ${Object.keys(INDOOR_FURNITURE).join('')}`;
+export const KNOWN = `${OUTDOOR}#.,_+>xE|C ${Object.keys(INDOOR_FURNITURE).join('')}`;
 
 type Ctx = CanvasRenderingContext2D;
 const px = (ctx: Ctx, color: string, x: number, y: number, w: number, h: number) => {
@@ -112,7 +112,8 @@ export function paintMap(map: string[], tiles: CanvasImageSource, items?: Canvas
     if (OUTDOOR.includes(c)) { outdoor(ctx, map, x, y); return; }
     const plain = hash(x, y) % 5 !== 0;
     if (c === '#') { tile(plain ? T.wall : T.wallAlt, x, y); return; }
-    tile(plain ? T.floor : T.floorAlt, x, y);
+    const wooden = c === '_' || (INDOOR_FURNITURE[c] && [map[y][x - 1], map[y][x + 1], map[y + 1]?.[x]].includes('_'));
+    tile(wooden ? T.wood : plain ? T.floor : T.floorAlt, x, y);
     if (c === ',') px(ctx, 'rgba(0,0,0,0.3)', x * TILE, y * TILE, TILE, TILE);
     if (c === '>') tile(T.stairs, x, y);
     if (c === '+' || c === 'E') tile(T.door, x, y);

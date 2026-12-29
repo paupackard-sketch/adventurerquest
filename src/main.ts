@@ -4,6 +4,7 @@ import { QUESTS } from './quests';
 import { SAVE_PREFIX } from './config';
 import {
   ARMOUR, ARTIFACTS, CLASSIC_PARTY, GROUP_NAMES, HEROES, heroDef, type HeroId, POTIONS, SHOP_POTIONS, SPELL_GROUPS, SPELL_HELP, SPELLS, SPRITE_FRAMES, WEAPONS,
+  HELPERS, helperDef, KEEP_HELPER, MOST_HELPERS,
   type ArmourId, type ArtifactId, type Face, type SpellGroup, type SpellId, type WeaponId, type SkillId, skillDef,
 } from './engine/data';
 import {
@@ -13,7 +14,9 @@ import {
   spellTargets, forceDoor, forceTargets, inCloud, itemTargets, lockAt, useItem, type GameState, type Pos, type TrapType,
   heroSkills, skillButtons, skillSpent, startingKits, defaultSpells, skillTargets, skillWhyNot, useSkill,
 } from './engine/game';
-import { buy, finishQuest, newCampaign, whyNot, type Campaign, type ShopItem } from './engine/campaign';
+import {
+  buy, finishQuest, helpersFor, hire, keeperOf, keepHelper, newCampaign, payingHelpers, swapHero, whyNot, whyNotHire, type Campaign, type ShopItem,
+} from './engine/campaign';
 import { drawFurniture } from './ui/furniture';
 import { ALTS, CLOTHES, DEFAULT_LOOKS, EXTRAS, HAIRS, SKINS, heroSprite } from './ui/heroArt';
 import { GROUP_COLOURS, spellPicture } from './ui/spellArt';
@@ -24,6 +27,8 @@ import type { Kit } from './engine/game';
 import { hash, T, TILE, TILESETS } from './ui/stage';
 import { LOST_SCENE, SCENES, withNames, type Shot } from './scenes';
 import { mountScene } from './ui/sceneView';
+import { storySprite } from './ui/storyArt';
+import { makeTown } from './ui/townView';
 
 const FONT = 'SpdPixel';
 const SAVE_GAME = `${SAVE_PREFIX}save`;
@@ -101,7 +106,7 @@ function drawBoard(): void {
   const ctx = canvas.getContext('2d')!;
   const s = state;
   if (!s) {
-    canvas.width = canvas.height = 1;
+    if (!town.isOn()) canvas.width = canvas.height = 1; // in town the canvas is the town's
     return;
   }
   const w = s.width * TILE;
@@ -232,7 +237,7 @@ function drawBoard(): void {
   }
 
   for (const a of s.allies ?? []) {
-    const pic = monsterSprite(a.sprite);
+    const pic = monsterSprite(a.sprite) ?? storySprite(a.sprite);
     if (pic && isRevealed(s, a.x, a.y)) ctx.drawImage(pic, a.x * TILE, a.y * TILE);
   }
   s.heroes.forEach((hero, i) => {
@@ -508,6 +513,11 @@ function renderPanel(): void {
     heroes.append(card);
   });
 
+  const hired = (s.allies ?? []).filter((a) => a.hire);
+  if (hired.length) {
+    heroes.append(el('div', `Helpers: ${hired.map((a) => `${a.name} (Body ${a.body}, with ${esc(heroName(s.heroes[a.follows]))})`).join(' · ')}`, 'helperLine'));
+  }
+
   const log = $('#log');
   log.innerHTML = s.log.slice(-40).map((l) => `<div>${esc(l)}</div>`).join('');
   log.scrollTop = log.scrollHeight;
@@ -563,6 +573,7 @@ function el(tag: string, html = '', cls = ''): HTMLElement {
 
 function showTitle(): void {
   state = null;
+  town.stop();
   render();
   const box = windowBox();
   box.append(el('h1', 'AdventurerQuest'), el('p', 'Four heroes, one dungeon at a time. Play alone with all four, or pass the screen around: one player per hero.'));
@@ -576,6 +587,23 @@ function showTitle(): void {
 
 let pickParty: HeroId[] = [...CLASSIC_PARTY];
 let pickSlot = 0;
+
+/** All twelve heroes, each with a button to put them in the chosen place. */
+function heroList(placeOf: (id: HeroId) => number, slot: number, pick: (id: HeroId, where: number) => void, kitOf: (id: HeroId) => Kit = startKit): HTMLElement {
+  const list = el('div', '', 'heroList');
+  for (const h of HEROES) {
+    const where = placeOf(h.id);
+    const kit = kitOf(h.id);
+    const line = el('div', '', `heroLine${where >= 0 ? ' chosen' : ''}`);
+    line.append(heroPic(kit, 3), el('div', `<b>${esc(kit.name || h.name)} the ${h.role}</b>${h.from ? ` <small>(${esc(h.from)})</small>` : ''}${kit.gold ? ` <small>${kit.gold} gold</small>` : ''}<br>`
+      + `<small>Attack ${h.attack} · Defend ${h.defend} · Body ${h.body} · Mind ${h.mind}<br>${esc(h.text ?? '')}`
+      + `${heroSkills(h.id).length ? `<br><i>${heroSkills(h.id).map((k) => esc(k.name)).join(' · ')}</i>` : ''}</small>`));
+    line.title = heroSkills(h.id).map((k) => `${k.name}: ${k.text}`).join('\n');
+    line.append(button(where === slot ? 'Chosen' : where >= 0 ? 'Swap in' : 'Choose', where !== slot, () => pick(h.id, where)));
+    list.append(line);
+  }
+  return list;
+}
 
 /** Step 1 of a new campaign: the four heroes. Tap a place in the party, then the hero to put there. */
 function showNewCampaign(): void {
@@ -591,22 +619,12 @@ function showNewCampaign(): void {
     party.append(b);
   });
   box.append(party);
-  const list = el('div', '', 'heroList');
-  for (const h of HEROES) {
-    const where = pickParty.indexOf(h.id);
-    const line = el('div', '', `heroLine${where >= 0 ? ' chosen' : ''}`);
-    line.append(heroPic(startKit(h.id), 3), el('div', `<b>${h.name} the ${h.role}</b>${h.from ? ` <small>(${esc(h.from)})</small>` : ''}<br>`
-      + `<small>Attack ${h.attack} · Defend ${h.defend} · Body ${h.body} · Mind ${h.mind}<br>${esc(h.text ?? '')}`
-      + `${heroSkills(h.id).length ? `<br><i>${heroSkills(h.id).map((k) => esc(k.name)).join(' · ')}</i>` : ''}</small>`));
-    line.title = heroSkills(h.id).map((k) => `${k.name}: ${k.text}`).join('\n');
-    line.append(button(where === pickSlot ? 'Chosen' : where >= 0 ? `Swap in` : 'Choose', where !== pickSlot, () => {
-      if (where >= 0) pickParty[where] = pickParty[pickSlot]; // swap places
-      pickParty[pickSlot] = h.id;
-      pickSlot = (pickSlot + 1) % 4;
-      showNewCampaign();
-    }));
-    list.append(line);
-  }
+  const list = heroList((id) => pickParty.indexOf(id), pickSlot, (id, where) => {
+    if (where >= 0) pickParty[where] = pickParty[pickSlot]; // swap places
+    pickParty[pickSlot] = id;
+    pickSlot = (pickSlot + 1) % 4;
+    showNewCampaign();
+  });
   box.append(list);
   const row = el('div', '', 'row center');
   row.append(button('Next', true, () => showChooseSpells(), 'main'),
@@ -639,8 +657,105 @@ function showChooseSpells(): void {
   box.append(button('Back', true, showNewCampaign));
 }
 
+// ---------- town ----------
+
+let walking = false; // out in the streets, not in the quest list: windows then lead back to town
+const town = makeTown({
+  canvas: $<HTMLCanvasElement>('#game'),
+  bar: $('#townBar'),
+  campaign: () => campaign,
+  art: () => ({
+    tiles: images.tiles_sewers, items: images.items,
+    hero: (who) => {
+      const c = campaign!;
+      const kit = typeof who === 'number' ? c.kits[who] : kitAtHome(who!);
+      return heroSprite(kit.id, kit.look ?? DEFAULT_LOOKS[kit.id], kit);
+    },
+  }),
+  busy: () => $('#overlay').classList.contains('show'),
+  does: (deed, spot) => {
+    if (deed === 'quests') showCampaign();
+    else if (deed === 'armoury') showArmoury(0);
+    else if (deed === 'tavern') showTavern(0);
+    else if (deed === 'looks') showLooks(0);
+    else showHome(0, spot?.hero);
+  },
+});
+
+/** A hero's things as they are now: in the party, waiting at home, or (never played yet) a fresh start. */
+const kitAtHome = (id: HeroId): Kit => campaign!.kits.find((k) => k.id === id) ?? campaign!.bench?.find((k) => k.id === id) ?? startKit(id);
+const backButton = () => (walking ? button('Back to town', true, closeWindow, 'main') : button('Back to the campaign', true, showCampaign, 'main'));
+
+/** Tabs with the four heroes on top of a window. */
+function heroTabs(heroIndex: number, open: (i: number) => void): HTMLElement {
+  const tabs = el('div', '', 'row center');
+  campaign!.kits.forEach((k, i) => tabs.append(button(k.name || heroDef(k.id).name, i !== heroIndex, () => open(i), i === heroIndex ? 'main' : '')));
+  return tabs;
+}
+
+function showTavern(heroIndex: number): void {
+  const c = campaign!;
+  const kit = c.kits[heroIndex];
+  const nameOf = (k: Kit) => esc(k.name || heroDef(k.id).name);
+  const box = windowBox();
+  box.append(el('h1', "The Lamplighter's Rest"), el('p', 'Helpers for hire, for one quest. A helper follows the hero who pays, and moves and fights right after them. '
+    + `They take no treasure, and the gold is gone even if they fall. If they come home, you can keep them for the next quest for ${KEEP_HELPER} gold.`));
+  const waiting = (c.helpers ?? []).filter((h) => !h.paid);
+  const paid = payingHelpers(c);
+  if (paid.length) box.append(el('p', `Coming along (${paid.length} of ${MOST_HELPERS}): ${paid.map((h) => `<b>${helperDef(h.id).name}</b> with ${nameOf(keeperOf(c, h))}`).join(', ')}.`));
+  const table = el('div', '', 'heroList');
+  const line = (id: (typeof HELPERS)[number]['id'], text: string, b: HTMLButtonElement) => {
+    const l = el('div', '', 'heroLine');
+    l.append(picCanvas(storySprite(id), 3), el('div', text), b);
+    table.append(l);
+  };
+  for (const h of waiting) {
+    const payer = keeperOf(c, h);
+    const can = payer.gold >= KEEP_HELPER && paid.length < MOST_HELPERS;
+    line(h.id, `<b>${helperDef(h.id).name}</b><br><small>Back from the last quest with ${nameOf(payer)}. Leaves town when you set out, unless you keep them.</small>`,
+      button(can ? `Keep (${KEEP_HELPER} gold)` : paid.length >= MOST_HELPERS ? 'The party is full' : 'Not enough gold', can, () => { keepHelper(c, h); saveAll(); showTavern(heroIndex); }));
+  }
+  box.append(el('p', 'Who pays?'), heroTabs(heroIndex, showTavern), el('p', `${nameOf(kit)} has ${kit.gold} gold.`));
+  for (const h of HELPERS) {
+    const why = whyNotHire(c, kit, h.id);
+    line(h.id, `<b>${h.name}</b> (${h.cost} gold)<br><small>Move ${h.move} · Attack ${h.attack} · Defend ${h.defend} · Body ${h.body} · Mind ${h.mind}<br>${h.text}</small>`,
+      button(why ?? 'Hire', !why, () => { hire(c, kit, h.id); saveAll(); showTavern(heroIndex); }));
+  }
+  box.append(table, backButton());
+}
+
+/** The home base: another hero for a place in the party. */
+function showHome(slot: number, wanted?: HeroId, notes: string[] = []): void {
+  const c = campaign!;
+  const box = windowBox();
+  box.append(el('h1', 'Home'), el('p', wanted
+    ? `${esc(kitAtHome(wanted).name || heroDef(wanted).name)} is ready to go. Whose place will they take?`
+    : 'Tap one of the four places, then the hero you want there. Whoever stays at home keeps their gold and gear.'));
+  notes.forEach((n) => box.append(el('p', `<b>${esc(n)}</b>`)));
+  const swap = (i: number, id: HeroId) => {
+    const said = swapHero(c, i, id);
+    saveAll();
+    showHome(i, undefined, said);
+  };
+  const party = el('div', '', 'row center');
+  c.kits.forEach((k, i) => {
+    const b = document.createElement('button');
+    b.className = `partySlot${!wanted && i === slot ? ' on' : ''}`;
+    b.append(heroPic(k, 3), el('div', `${esc(k.name || heroDef(k.id).name)}<br><small>${heroDef(k.id).role}</small>`));
+    b.onclick = () => (wanted ? swap(i, wanted) : showHome(i));
+    party.append(b);
+  });
+  box.append(party);
+  if (!wanted) box.append(heroList((id) => c.kits.findIndex((k) => k.id === id), slot, (id) => swap(slot, id), kitAtHome));
+  const row = el('div', '', 'row center');
+  row.append(button('Change looks', true, () => showLooks(slot)), backButton());
+  box.append(row);
+}
+
 function showCampaign(): void {
   state = null;
+  walking = false;
+  town.start();
   saveAll();
   render();
   const c = campaign!;
@@ -648,6 +763,13 @@ function showCampaign(): void {
   box.append(el('h1', 'The Campaign'));
   const gold = c.kits.map((k) => `${k.name || heroDef(k.id).name} ${k.gold}`).join(' · ');
   box.append(el('p', `Gold: ${gold}`));
+  if (c.helpers?.length) {
+    const some = (paid: boolean) => c.helpers!.filter((h) => h.paid === paid).map((h) => helperDef(h.id).name).join(', ');
+    box.append(el('p', [some(true) && `Coming along: ${some(true)}.`, some(false) && `Waiting at the tavern to hear if you keep them: ${some(false)}.`].filter(Boolean).join(' ')));
+  }
+  const walk = el('div', '', 'row center');
+  walk.append(button('Walk around town', true, () => { walking = true; closeWindow(); }));
+  box.append(walk);
   const list = el('div', '', 'questList');
   QUESTS.forEach((q, i) => {
     if (q.pack && q.pack !== QUESTS[i - 1]?.pack) list.append(el('h2', esc(q.pack)));
@@ -658,7 +780,8 @@ function showCampaign(): void {
   });
   box.append(list);
   const row = el('div', '', 'row center');
-  row.append(button('Heroes', true, () => showLooks(0)), button('Armoury', true, () => showArmoury(0)), button('Title screen', true, showTitle));
+  row.append(button('Heroes', true, () => showLooks(0)), button('Armoury', true, () => showArmoury(0)),
+    button('Tavern', true, () => showTavern(0)), button('Home base', true, () => showHome(0)), button('Title screen', true, showTitle));
   box.append(row);
 }
 
@@ -668,9 +791,7 @@ function showArmoury(heroIndex: number): void {
   const def = heroDef(kit.id);
   const box = windowBox();
   box.append(el('h1', 'The Armoury'));
-  const tabs = el('div', '', 'row center');
-  c.kits.forEach((k, i) => tabs.append(button(k.name || heroDef(k.id).name, i !== heroIndex, () => showArmoury(i), i === heroIndex ? 'main' : '')));
-  box.append(tabs);
+  box.append(heroTabs(heroIndex, showArmoury));
   const head = el('div', '', 'row center');
   head.append(heroPic(kit, 4), el('div', `<b>${kit.name || def.name} the ${def.role}</b><br>Gold: ${kit.gold}<br>` +
     `Weapon: ${WEAPONS[kit.weapon].name}<br>Armour: ${kit.armour.map((a) => ARMOUR[a].name).join(', ') || 'none'}` +
@@ -695,12 +816,16 @@ function showArmoury(heroIndex: number): void {
     SHOP_POTIONS.forEach((p) => item({ kind: 'potion', id: p.id }, POTIONS[p.id].name, p.cost, POTIONS[p.id].text));
   }
   box.append(table);
-  box.append(button('Back to the campaign', true, showCampaign, 'main'));
+  box.append(backButton());
 }
 
 function startQuest(i: number): void {
   questIndex = i;
-  state = newGame(QUESTS[i], (Date.now() ^ (Math.random() * 1e9)) >>> 0, campaign!.kits);
+  town.stop();
+  const c = campaign!;
+  const along = helpersFor(c, QUESTS[i]);
+  if (along.length || !payingHelpers(c).length) c.helpers = payingHelpers(c); // whoever wasn't kept leaves town
+  state = newGame(QUESTS[i], (Date.now() ^ (Math.random() * 1e9)) >>> 0, c.kits, along);
   mode = null;
   endShown = false;
   saveAll();
@@ -783,6 +908,10 @@ function examineAt(s: GameState, c: Pos): void {
     } else if (hero) {
       show(`${heroName(hero)} the ${heroDef(hero.id).role}`, 'One of your heroes.', picCanvas(heroSprite(hero.id, hero.look ?? DEFAULT_LOOKS[hero.id], hero)),
         `Attack ${attackDice(hero)} · Defend ${defendDice(hero)}<br>Body ${hero.body} of ${hero.maxBody} · Mind ${hero.mind}`);
+    } else if (ally?.hire) {
+      const def = helperDef(ally.hire);
+      show(ally.name, `${def.text} Hired by ${esc(heroName(s.heroes[ally.follows]))}, and moves and fights right after them.`, picCanvas(storySprite(ally.sprite)),
+        `Move ${def.move} · Attack ${def.attack} · Defend ${def.defend}<br>Body ${ally.body} of ${def.body} · Mind ${def.mind}`);
     } else if (ally) {
       show(ally.name, 'A prisoner you rescued. They follow the hero who found them. Keep them safe and get them to the stairs!',
         picCanvas(monsterSprite(ally.sprite)), `Defend ${ally.defend} · Body ${ally.body}`);
@@ -824,9 +953,7 @@ function showLooks(heroIndex: number): void {
   const look = (kit.look ??= { ...DEFAULT_LOOKS[kit.id] });
   const box = windowBox();
   box.append(el('h1', 'Your Heroes'));
-  const tabs = el('div', '', 'row center');
-  c.kits.forEach((k, i) => tabs.append(button(k.name || heroDef(k.id).name, i !== heroIndex, () => showLooks(i), i === heroIndex ? 'main' : '')));
-  box.append(tabs);
+  box.append(heroTabs(heroIndex, showLooks));
   const redraw = () => { saveAll(); showLooks(heroIndex); };
   const head = el('div', '', 'row center');
   head.append(heroPic(kit, 6));
@@ -862,7 +989,7 @@ function showLooks(heroIndex: number): void {
   row.append(button('Reset look', true, () => { kit.look = { ...DEFAULT_LOOKS[kit.id] }; redraw(); }));
   box.append(row);
   box.append(el('p', '<small>Weapons and armour bought in the armoury show on the hero too.</small>'));
-  box.append(button('Back to the campaign', true, showCampaign, 'main'));
+  box.append(backButton());
 }
 
 // ---------- movement dice ----------

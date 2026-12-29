@@ -1,11 +1,11 @@
-// Whole games played by the bot, 30 for every quest. They are slow, so four test files (whole-games-1 to 4) each take
-// every fourth quest and run side by side.
+// Whole games played by the bot, 30 for every quest. They are slow, so eight test files (whole-games-1 to 8) each take
+// every eighth quest and run side by side.
 import { describe, expect, it } from 'vitest';
 import { playWholeGame } from '../src/engine/bot';
 import { defaultSpells, newGame, startingKits } from '../src/engine/game';
 import { QUESTS } from '../src/quests';
 
-export const SHARES = 4;
+export const SHARES = 8;
 
 /** Starting kits plus the artifacts the earlier quests hand out, as a real campaign would have them. */
 const kitsBefore = (i: number) => {

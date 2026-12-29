@@ -345,8 +345,8 @@ That is enough to test whether the turns and dice feel fun before building the r
 2. **A small town between quests, walked around like a SNES RPG.** The party leader walks with the arrow keys or by
    tapping. Places:
    - the **Armoury**: the existing shop, entered by walking up to the counter;
-   - a **tavern** where you can hire helpers (NPCs: men-at-arms, a scout, a healer...; the hirelings rules of the
-     later packs can guide them: they follow a hero, fight, and can be lost);
+   - a **tavern** where you can hire helpers (the four classic mercenaries of the later packs, no healer: they follow
+     a hero, fight, and can be lost);
    - the **home base**, where you switch heroes (the "Choose your heroes" screen, now also between quests).
    Use the SPD tiles and our hero sprites. Nothing here changes save keys (`aqboard.save`, `aqboard.campaign`).
 3. **A hand of cards at the bottom of the screen.** The cards a hero can use (spells, skills, artifacts, potions) shown
@@ -366,11 +366,23 @@ That is enough to test whether the turns and dice feel fun before building the r
   its own scene.
 - The shots are data (`src/scenes.ts`), checked by `tests/scenes.test.ts`. The stage is shared with the town (item 2).
 
+### Item 2, the town: built 2026-12-29
+- After a quest the campaign window opens over Millbrook; "Walk around town" closes it. Tap or arrow keys; the party and
+  hired helpers follow in a line. Maps, doors and people: `src/town.ts`; walking and drawing: `src/ui/townView.ts`.
+  Every place is also a button in the campaign window (the bots use those). The road north opens the quest list.
+- Tavern: the four classic mercenaries with the original prices and numbers (Barbarian Quest Pack and Wizards of Morcar
+  charts): Scout 50, Crossbowman 75, Halberdier 75, Swordsman 100; one quest, 10 gold to keep a survivor. They take
+  their turn by themselves after their hero's (`helperTurn` in game.ts); in the original the player moves them.
+  Our own limits: at most 4, never through closed doors, and they step around traps. They wait in town for quests that
+  start with captured heroes. A lost quest gives them back, like everything else.
+- Home base: `swapHero` in campaign.ts. Heroes at home keep gold and gear (`campaign.bench`); the Sunblade always goes to
+  somebody in the party who can use it.
+
 ### Handoff for a new session
 - Repo `C:\Users\Games\Documents\game projects\AdventurerQuest` (public, GPLv3), branch `main`. Vite + TypeScript +
   canvas; engine in `src/engine` (game.ts, data.ts, bot.ts, campaign.ts), UI in `src/main.ts` and `src/ui`.
-- Test: `npx tsc --noEmit -p .`, `npx vitest run` (about 9 minutes: the whole-game bot runs are split over
-  four files that run side by side; run them in the background), `npm run build`. Play muted at `?mute` (launch config "aq-board" serves `dist` on port 8094).
+- Test: `npx tsc --noEmit -p .`, `npm test` (about 9 minutes: the whole-game bot runs are split over
+  eight files that run side by side; run them in the background), `npm run build`. Play muted at `?mute` (launch config "aq-board" serves `dist` on port 8094).
 - Ship: commit by file name, push, then in `Packard Play Portal` take `.git/publish.lock`, run
   `npm run update-portal -- adventurerquest`, remove the lock; Pau clicks Publish in Lovable.
 - Rules: quests and heroes follow the originals closely, with our own names, maps and wording; reference books and
