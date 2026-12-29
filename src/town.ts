@@ -1,7 +1,7 @@
 // Millbrook between quests: the maps you walk around in, the doors between them, and who is there.
 // Drawn and played by src/ui/townView.ts. Map letters: see src/ui/stage.ts ('_' is a wooden floor).
 import { HEROES, type HeroId } from './engine/data';
-import type { Campaign } from './engine/campaign';
+import { wolfComes, type Campaign } from './engine/campaign';
 import type { Pos } from './engine/game';
 import { SOLID } from './ui/stage';
 
@@ -121,6 +121,9 @@ export function spotsIn(zone: ZoneId, c: Campaign): Spot[] {
       ];
     }
     case 'home': return [
+      ...(wolfComes(c) ? [] : [c.kits.some((k) => k.id === 'druid')
+        ? { x: 7, y: 4, who: 'wolf', name: 'The wolf', from: around(7, 4), does: 'home', hint: 'Ask the wolf to come along' } as Spot
+        : person('wolf', 'The wolf', 7, 4, 'The wolf yawns, lies down again and waits for the druid.')]),
       ...HEROES.filter((h) => !c.kits.some((k) => k.id === h.id)).map((h, i): Spot => {
         const [x, y] = HOME_PLACES[i];
         return { x, y, hero: h.id, name: h.name, from: around(x, y), does: 'home', hint: `Ask ${h.name} the ${h.role} to join` };

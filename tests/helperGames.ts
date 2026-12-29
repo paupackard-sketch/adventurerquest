@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { QUESTS } from '../src/quests';
 import { playWholeGame } from '../src/engine/bot';
-import { helpersFor, newCampaign } from '../src/engine/campaign';
+import { callWolf, helpersFor, newCampaign } from '../src/engine/campaign';
 import { newGame } from '../src/engine/game';
 import type { HelperId } from '../src/engine/data';
 
@@ -19,5 +19,11 @@ export const helperGames = (share: number, shares: number) => describe('whole ga
       if (s.result === 'won') won++;
     }
     console.log(`with helpers ${won} of 2: ${q.id}`);
+  }));
+  QUESTS.filter((_, i) => i % shares === share).forEach((q) => it(`${q.id}: ends with the druid's wolf along`, () => {
+    const c = newCampaign('earth', ['bram', 'tilda', 'druid', 'ossian']);
+    callWolf(c, true);
+    if (['q14', 'w3', 'w10'].includes(q.id)) c.kits[0].artifacts.push('sunblade');
+    expect(playWholeGame(newGame(q, 3, c.kits, helpersFor(c, q))).result).not.toBe('playing');
   }));
 });

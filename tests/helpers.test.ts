@@ -1,8 +1,8 @@
 // Helpers hired in the tavern (the classic mercenaries), and switching heroes at the home base.
 import { describe, expect, it } from 'vitest';
 import { QUESTS } from '../src/quests';
-import { helpersFor, finishQuest, hire, keepHelper, newCampaign, swapHero, whyNotHire } from '../src/engine/campaign';
-import { allyAt, endTurn, loadText, moveTo, newGame, reachable, rollMove, saveText, startingKits, type GameState, type Quest } from '../src/engine/game';
+import { callWolf, wolfComes, whyNoWolf, helpersFor, finishQuest, hire, keepHelper, newCampaign, swapHero, whyNotHire } from '../src/engine/campaign';
+import { allyAt, endTurn, givePotion, thirstyWolf, loadText, moveTo, newGame, reachable, rollMove, saveText, startingKits, type GameState, type Quest } from '../src/engine/game';
 import { HELPERS, type HelperId } from '../src/engine/data';
 
 const room = (more: Partial<Quest> = {}): Quest => ({
@@ -108,6 +108,63 @@ describe('hired helpers', () => {
     s.heroes.forEach((h, i) => Object.assign(h, { x: 10, y: 3, down: i > 0, escaped: i > 0 }));
     endTurn(s);
     expect(s.result).toBe('playing');
+  });
+});
+
+describe("the druid's wolf", () => {
+  const party = () => newCampaign('earth', ['druid', 'tilda', 'wren', 'ossian']);
+
+  it('comes only with the druid, for free, on every quest until left at home, and takes a helper place', () => {
+    expect(callWolf(newCampaign(), true)).toBe(false);
+    const c = party(), gold = c.kits.map((k) => k.gold);
+    expect(callWolf(c, true)).toBe(true);
+    expect(c.kits.map((k) => k.gold)).toEqual(gold);
+    expect(helpersFor(c, QUESTS[0])).toEqual([{ id: 'wolf', follows: 0 }]);
+    const s = newGame(QUESTS[0], 1, c.kits, helpersFor(c, QUESTS[0]));
+    expect(s.allies![0]).toMatchObject({ name: 'Wolf', body: 5, defend: 2 });
+    s.allies = []; // it falls: well again for the next quest
+    s.result = 'won';
+    finishQuest(c, s, 0, QUESTS.length);
+    expect(helpersFor(c, QUESTS[1])).toEqual([{ id: 'wolf', follows: 0 }]);
+    c.kits[1].gold = 400;
+    for (let i = 0; i < 3; i++) expect(hire(c, c.kits[1], 'scout')).toBe(true);
+    expect(whyNotHire(c, c.kits[1], 'scout')).toBe('The party is full');
+    callWolf(c, false);
+    expect(wolfComes(c)).toBe(false);
+    hire(c, c.kits[1], 'scout');
+    expect(whyNoWolf(c)).toBe('The party is full');
+  });
+
+  it('stays at home with the druid, and is not handed to another hero', () => {
+    const c = party();
+    callWolf(c, true);
+    swapHero(c, 1, 'knight');
+    expect(wolfComes(c)).toBe(true);
+    swapHero(c, 0, 'bram');
+    expect(wolfComes(c)).toBe(false);
+  });
+
+  it('bites diagonally after its hero, with 3 dice', () => {
+    const s = start(room({ monsters: [{ kind: 'mummy', x: 6, y: 1 }] }), ['wolf']);
+    Object.assign(helper(s), { x: 5, y: 2 });
+    endTurn(s);
+    expect(helper(s)).toMatchObject({ x: 5, y: 2 });
+    expect(s.log.join(' ')).toContain('The Wolf attacks');
+  });
+
+  it('can be given a healing potion as an action, but not beside a monster', () => {
+    const s = start(room(), ['wolf']), h = s.heroes[0];
+    Object.assign(h, { x: 5, y: 1, potions: ['strength', 'heal4'] });
+    Object.assign(helper(s), { x: 6, y: 1 });
+    expect(thirstyWolf(s)).toBeUndefined(); // not hurt
+    helper(s).body = 2;
+    expect(givePotion(s, 0)).toBe(false);
+    expect(givePotion(s, 1)).toBe(true);
+    expect([helper(s).body, h.potions, s.turn.acted]).toEqual([5, ['strength'], true]);
+    const near = start(room({ monsters: [{ kind: 'mummy', x: 7, y: 1 }] }), ['wolf']);
+    Object.assign(near.heroes[0], { x: 5, y: 1, potions: ['heal4'] });
+    Object.assign(helper(near), { x: 6, y: 1, body: 2 });
+    expect(givePotion(near, 0)).toBe(false);
   });
 });
 

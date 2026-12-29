@@ -30,7 +30,8 @@ export function finishQuest(c: Campaign, game: GameState, questIndex: number, qu
   const firstTime = !c.completed.includes(game.quest.id);
   c.kits = kitsAfter(game, c.kits);
   if (helpersMayCome(game.quest)) { // hired for one quest: whoever is left may be kept
-    c.helpers = (game.allies ?? []).flatMap((a) => (a.hire ? [{ id: a.hire, with: c.kits[a.follows].id, paid: false }] : []));
+    const wolf = (c.helpers ?? []).filter((h) => h.id === 'wolf'); // stays with the druid, and is well again even after a fall
+    c.helpers = [...(game.allies ?? []).flatMap((a) => (a.hire && a.hire !== 'wolf' ? [{ id: a.hire, with: c.kits[a.follows].id, paid: false }] : [])), ...wolf];
   }
   if (firstTime) {
     c.completed.push(game.quest.id);
@@ -122,6 +123,20 @@ export function keepHelper(c: Campaign, h: Hired): boolean {
   return true;
 }
 
+// ---------- the druid's wolf ----------
+
+export const wolfComes = (c: Campaign) => (c.helpers ?? []).some((h) => h.id === 'wolf');
+export function whyNoWolf(c: Campaign): string | null {
+  if (!c.kits.some((k) => k.id === 'druid')) return 'Only with the druid';
+  return payingHelpers(c).length >= MOST_HELPERS ? 'The party is full' : null;
+}
+/** The wolf costs nothing and comes along on every quest until it is left at home. It takes one of the helpers' places. */
+export function callWolf(c: Campaign, along: boolean): boolean {
+  if (along === wolfComes(c) || (along && whyNoWolf(c))) return false;
+  c.helpers = along ? [...(c.helpers ?? []), { id: 'wolf', with: 'druid', paid: true }] : c.helpers!.filter((h) => h.id !== 'wolf');
+  return true;
+}
+
 // ---------- the home base ----------
 
 /** Puts another hero in a place of the party. Whoever leaves stays at home with their gold and gear. */
@@ -136,6 +151,7 @@ export function swapHero(c: Campaign, slot: number, id: HeroId): string[] {
     const kit = c.bench?.find((k) => k.id === id) ?? startingKits(sp.wren, sp.ossian, [id])[0];
     c.bench = [...(c.bench ?? []).filter((k) => k.id !== id), out];
     c.kits[slot] = kit;
+    if (out.id === 'druid') c.helpers = c.helpers?.filter((h) => h.id !== 'wolf'); // the wolf stays home with the druid
     for (const h of c.helpers ?? []) if (h.with === out.id) h.with = id; // their helpers follow the new hero
   }
   c.party = c.kits.map((k) => k.id);

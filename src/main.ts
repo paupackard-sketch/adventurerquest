@@ -4,7 +4,7 @@ import { QUESTS } from './quests';
 import { SAVE_PREFIX } from './config';
 import {
   ARMOUR, ARTIFACTS, CLASSIC_PARTY, GROUP_NAMES, HEROES, heroDef, type HeroId, POTIONS, SHOP_POTIONS, SPELL_GROUPS, SPELL_HELP, SPELLS, SPRITE_FRAMES, WEAPONS,
-  HELPERS, helperDef, KEEP_HELPER, MOST_HELPERS,
+  HELPERS, helperDef, KEEP_HELPER, MOST_HELPERS, WOLF,
   type ArmourId, type ArtifactId, type Face, type SpellGroup, type SpellId, type WeaponId, type SkillId, skillDef,
 } from './engine/data';
 import {
@@ -12,10 +12,10 @@ import {
   defendDice, disarm, disarmTargets, drinkPotion, endTurn, goalsLeft, heroName, idx, isRevealed, loadText, moveTo,
   newGame, rangedDice, reachable, rollMove, saveText, searchSecretDoors, searchTraps, searchTreasure, spellDef,
   spellTargets, forceDoor, forceTargets, inCloud, itemTargets, lockAt, useItem, type GameState, type Pos, type TrapType,
-  heroSkills, skillButtons, skillSpent, startingKits, defaultSpells, skillTargets, skillWhyNot, useSkill,
+  heroSkills, skillButtons, skillSpent, startingKits, defaultSpells, skillTargets, skillWhyNot, useSkill, givePotion, thirstyWolf, wolfPotions,
 } from './engine/game';
 import {
-  buy, finishQuest, helpersFor, hire, keeperOf, keepHelper, newCampaign, payingHelpers, swapHero, whyNot, whyNotHire, type Campaign, type ShopItem,
+  buy, callWolf, finishQuest, helpersFor, hire, keeperOf, keepHelper, newCampaign, payingHelpers, swapHero, whyNot, whyNotHire, whyNoWolf, wolfComes, type Campaign, type ShopItem,
 } from './engine/campaign';
 import { drawFurniture } from './ui/furniture';
 import { ALTS, CLOTHES, DEFAULT_LOOKS, EXTRAS, HAIRS, SKINS, heroSprite } from './ui/heroArt';
@@ -523,6 +523,9 @@ function renderPanel(): void {
         if (disarms.length === 1) act(() => disarm(s, disarms[0].x, disarms[0].y));
         else { mode = { type: 'disarm' }; render(); }
       }));
+      const h = activeHero(s);
+      const gifts = thirstyWolf(s) ? wolfPotions(h) : [];
+      if (gifts.length) row(...gifts.map((i) => button(`Give the wolf a ${POTIONS[h.potions[i]].name}`, true, () => act(() => givePotion(s, i)))));
       const locks = forceTargets(s);
       if (locks.length) row(button('Try the locked door', true, () => {
         if (locks.length === 1) act(() => forceDoor(s, locks[0].x, locks[0].y));
@@ -810,6 +813,17 @@ function showHome(slot: number, wanted?: HeroId, notes: string[] = []): void {
     party.append(b);
   });
   box.append(party);
+  const druid = c.kits.find((k) => k.id === 'druid');
+  if (druid && !wanted) {
+    const along = wolfComes(c), why = along ? null : whyNoWolf(c), name = esc(druid.name || heroDef('druid').name);
+    const line = el('div', '', 'heroLine');
+    line.append(picCanvas(storySprite('wolf'), 3),
+      el('div', `<b>${name}'s wolf</b> (${along ? 'comes along' : 'stays at home'})<br><small>Move ${WOLF.move} · Attack ${WOLF.attack} · Defend ${WOLF.defend} · Body ${WOLF.body} · Mind ${WOLF.mind}</small>`),
+      button(along ? 'Stay home' : why ?? 'Bring along', !why, () => { callWolf(c, !along); saveAll(); showHome(slot); }));
+    const wolf = el('div', '', 'heroList');
+    wolf.append(line);
+    box.append(wolf, el('p', `<small>${WOLF.text} It moves and fights by itself, right after ${name}. It costs nothing, takes one of the ${MOST_HELPERS} places for helpers, and is well again for the next quest if it falls.</small>`));
+  }
   if (!wanted) box.append(heroList((id) => c.kits.findIndex((k) => k.id === id), slot, (id) => swap(slot, id), kitAtHome));
   const row = el('div', '', 'row center');
   row.append(button('Change looks', true, () => showLooks(slot)), backButton());
@@ -831,6 +845,7 @@ function showCampaign(): void {
     const some = (paid: boolean) => c.helpers!.filter((h) => h.paid === paid).map((h) => helperDef(h.id).name).join(', ');
     box.append(el('p', [some(true) && `Coming along: ${some(true)}.`, some(false) && `Waiting at the tavern to hear if you keep them: ${some(false)}.`].filter(Boolean).join(' ')));
   }
+  if (!whyNoWolf(c) && !wolfComes(c)) box.append(el('p', "The druid's wolf waits at the home base. It can come along for free."));
   const walk = el('div', '', 'row center');
   walk.append(button('Walk around town', true, () => { walking = true; closeWindow(); }));
   box.append(walk);
@@ -974,7 +989,7 @@ function examineAt(s: GameState, c: Pos): void {
         `Attack ${attackDice(hero)} · Defend ${defendDice(hero)}<br>Body ${hero.body} of ${hero.maxBody} · Mind ${hero.mind}`);
     } else if (ally?.hire) {
       const def = helperDef(ally.hire);
-      show(ally.name, `${def.text} Hired by ${esc(heroName(s.heroes[ally.follows]))}, and moves and fights right after them.`, picCanvas(storySprite(ally.sprite)),
+      show(ally.name, `${def.text} ${ally.hire === 'wolf' ? 'A friend of' : 'Hired by'} ${esc(heroName(s.heroes[ally.follows]))}, and moves and fights right after them.`, picCanvas(storySprite(ally.sprite)),
         `Move ${def.move} · Attack ${def.attack} · Defend ${def.defend}<br>Body ${ally.body} of ${def.body} · Mind ${def.mind}`);
     } else if (ally) {
       show(ally.name, 'A prisoner you rescued. They follow the hero who found them. Keep them safe and get them to the stairs!',

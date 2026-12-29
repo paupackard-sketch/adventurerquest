@@ -1632,7 +1632,7 @@ function giveNote(s: GameState, h: Hero, letter: string, at?: Pos): void {
 /** The captured heroes come back on the board, on their squares (or the nearest free ones), unarmed. */
 function freeCaptives(s: GameState): void {
   for (const h of s.heroes.filter((x) => x.held)) {
-    const c = s.quest.captives!.find((x) => x.id === h.id)!;
+    const c = captiveAt(s.quest, s.heroes.indexOf(h))!;
     const spots: Pos[] = [{ x: c.x, y: c.y }];
     for (let i = 0; i < spots.length && spots.length < 60; i++) for (const d of DIRS) {
       const p = { x: spots[i].x + d.x, y: spots[i].y + d.y };
@@ -1735,7 +1735,7 @@ const helperFoes = (s: GameState) => {
 function helperReach(s: GameState, a: Ally, p: Pos, m: Monster): number {
   const def = helperDef(a.hire!);
   if (adjacent(p, m)) return a.hire === 'crossbowman' ? 2 : def.attack;
-  if (diagonal(p, m)) return a.hire === 'halberdier' ? def.attack : 0;
+  if (diagonal(p, m)) return a.hire === 'halberdier' || a.hire === 'wolf' ? def.attack : 0;
   return a.hire === 'crossbowman' && lineOfSight(s, p, m, true) ? def.attack : 0;
 }
 
@@ -2091,6 +2091,29 @@ export function drinkPotion(s: GameState, potionIndex: number): boolean {
     h.extraAttack = true;
     say(s, `${heroName(h)} drinks a ${POTIONS.frenzy.name}: two attacks this turn.`);
   }
+  return true;
+}
+
+const HEALING: PotionKind[] = ['healing', 'heal4', 'heal2'];
+/** The hurt wolf next to the active hero, if they can give it a potion now: an action, with no monster beside either of them. */
+export function thirstyWolf(s: GameState): Ally | undefined {
+  const h = activeHero(s);
+  if (s.result !== 'playing' || s.turn.acted || h.asleep || h.stoneTurns || h.down) return undefined;
+  const calm = (p: Pos) => !s.monsters.some((m) => isActiveMonster(s, m) && adjacent(m, p));
+  return (s.allies ?? []).find((a) => a.hire === 'wolf' && adjacent(a, h) && a.body < helperDef('wolf').body && calm(a) && calm(h));
+}
+/** Which of the hero's potions help a wolf. */
+export const wolfPotions = (h: Hero): number[] => h.potions.flatMap((p, i) => (HEALING.includes(p) && h.potions.indexOf(p) === i ? [i] : []));
+
+export function givePotion(s: GameState, potionIndex: number): boolean {
+  const wolf = thirstyWolf(s);
+  const h = activeHero(s);
+  if (!wolf || !wolfPotions(h).includes(potionIndex)) return false;
+  startAction(s);
+  s.turn.acted = true;
+  const [p] = h.potions.splice(potionIndex, 1);
+  wolf.body = Math.min(helperDef('wolf').body, wolf.body + (p === 'heal4' ? 4 : p === 'heal2' ? 2 : d6(s)));
+  say(s, `${heroName(h)} gives the Wolf a ${POTIONS[p].name}: now ${wolf.body} Body.`);
   return true;
 }
 

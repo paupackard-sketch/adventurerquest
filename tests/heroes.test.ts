@@ -49,6 +49,14 @@ describe('choosing the party', () => {
     expect(s.heroes.filter((h) => h.held)).toHaveLength(1);
   });
 
+  it('any hero in a captive\'s place can be set free', () => {
+    const q = base({ captives: [{ id: 'wren', x: 9, y: 1 }], chests: [{ x: 5, y: 1, note: 'A' }], notes: { A: { text: 'A key.', frees: true } } });
+    const s = game(q, ['berserker', 'rogue', 'monk', 'druid']);
+    at(s, 4, 1);
+    searchTreasure(s);
+    expect(s.heroes[2]).toMatchObject({ held: false, down: false, x: 9, y: 1 });
+  });
+
   it('gear rules: no metal armour for the rogue, the wand only for the warlock, the monk fights barehanded', () => {
     const c = newCampaign('earth', ['rogue', 'warlock', 'monk', 'berserker']);
     c.kits.forEach((k) => (k.gold = 2000));

@@ -136,7 +136,7 @@ export function faceOf(d6: number): Face {
 
 // ---------- helpers for hire (the classic mercenaries: same prices and numbers) ----------
 
-export type HelperId = 'scout' | 'crossbowman' | 'halberdier' | 'swordsman';
+export type HelperId = 'scout' | 'crossbowman' | 'halberdier' | 'swordsman' | 'wolf';
 export interface HelperDef { id: HelperId; name: string; cost: number; move: number; attack: number; defend: number; body: number; mind: number; text: string }
 export const HELPERS: HelperDef[] = [
   { id: 'scout', name: 'Scout', cost: 50, move: 9, attack: 2, defend: 3, body: 2, mind: 2, text: 'Quick on their feet. Looks for traps wherever the hero goes, and disarms them like a dwarf.' },
@@ -144,7 +144,9 @@ export const HELPERS: HelperDef[] = [
   { id: 'halberdier', name: 'Halberdier', cost: 75, move: 6, attack: 3, defend: 3, body: 2, mind: 2, text: 'A long halberd that also reaches monsters diagonally.' },
   { id: 'swordsman', name: 'Swordsman', cost: 100, move: 5, attack: 4, defend: 4, body: 2, mind: 2, text: 'The strongest fighter for hire, but a little slow.' },
 ];
-export const helperDef = (id: HelperId): HelperDef => HELPERS.find((h) => h.id === id)!;
+/** The druid's animal friend: free, never for hire. The numbers of the later packs' animal ally. */
+export const WOLF: HelperDef = { id: 'wolf', name: 'Wolf', cost: 0, move: 10, attack: 3, defend: 2, body: 5, mind: 1, text: 'Runs fast and also bites diagonally. Opens no doors and carries nothing, but a hero next to the wolf can give it a healing potion.' };
+export const helperDef = (id: HelperId): HelperDef => (id === 'wolf' ? WOLF : HELPERS.find((h) => h.id === id)!);
 export const KEEP_HELPER = 10; // gold to keep a helper for one more quest
 export const MOST_HELPERS = 4; // our own limit: the start rooms have no space for more
 

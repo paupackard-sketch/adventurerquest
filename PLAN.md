@@ -326,7 +326,8 @@ That is enough to test whether the turns and dice feel fun before building the r
   knight 70/77, rogue 54/63, monk 64/80, warlock 55/66, bard 58/67, druid 53/68, berserker 63/68, explorer 54/64.
   The knight (4 defend with the shield) and the monk are the strongest, as on the cards; no house tuning.
   The bot doesn't value gold or the explorer's and rogue's utility, so those two look a little weaker than they play.
-- Not built yet: the druid's wolf companion, and Danger Sense for hazard cards outside treasure searches.
+- The druid's wolf companion: built 2026-12-29 (see the roadmap). Danger Sense was already complete: the treasure deck
+  is only drawn from in a treasure search.
 
 ### 2026-12-29: every hero as a man and a woman, drawn from the official art
 - All 12 heroes now have two figures, a man and a woman (`src/ui/heroFigures.ts`: `BODIES`, `ALTS`, `EXTRAS`,
@@ -354,8 +355,10 @@ That is enough to test whether the turns and dice feel fun before building the r
    that era. First look for free card templates with a clear open licence (CC0/CC-BY/CC-BY-SA, checked on the real
    licence page; many fan templates copy Hasbro's frames and can't be used). Put usable ones in the Shared Library
    with `CREDITS.md`. If none qualify, draw our own frame in that old-school style.
-4. Still open from before: the druid's wolf companion; Danger Sense for hazard cards outside treasure searches.
-   New quest packs stay paused until the game is more polished.
+4. The druid's wolf companion (built, below). Danger Sense for hazard cards outside treasure searches: nothing to do,
+   because the treasure deck is only drawn from in a treasure search.
+
+All four are built. New quest packs stay paused until the game is more polished.
 
 ### Item 1, the quest scenes: built 2026-12-29
 - The scene is part of the quest's intro and end windows: a pixel stage (15x7 tiles, `src/ui/stage.ts`) above the
@@ -390,6 +393,18 @@ That is enough to test whether the turns and dice feel fun before building the r
   sure where a border came from, so not used), Card Template by Cethiel.
 - The cards sit inside `#actions` so the playtest bots still find them by their text ("Drink ...", "Use ...").
 - Not done: big illustrations in the style of the 1980s box art instead of the pixel pictures.
+
+### Item 4, the druid's wolf: built 2026-12-29
+- Rules of the later packs' animal allies: free, chosen before the quest, acts right after its hero, moves, attacks and
+  defends only, no doors, no items; a hero next to it can give it a healing potion as their action, with no monster next
+  to either. The original allows one with fewer than four hero *players*, which this one-screen game nearly always is.
+- Numbers (Move 10, Attack 3 also diagonally, Defend 2, Body 5, Mind 1) are from the wolf card of Into the Northlands
+  (playtest rules, read on rulespal.com); the Ogre Horde wolf's own card wasn't found.
+- Our own choices: the wolf moves by itself like the hired helpers, takes one of their 4 places, only heals with healing
+  potions, comes along until left at home, and is well again for the next quest after a fall.
+- Code: `WOLF` in data.ts, `callWolf` in campaign.ts, `thirstyWolf` / `givePotion` in game.ts; chosen at the home base.
+- Bot check, all 34 quests x 2 seeds (Warrior, Stalwart, Druid, Wizard): 30 of 68 won without the wolf, 42 with it.
+- Found on the way and fixed: in The Prison Below (w6) the game crashed when a newer hero in a captive's place was freed.
 
 ### Handoff for a new session
 - Repo `C:\Users\Games\Documents\game projects\AdventurerQuest` (public, GPLv3), branch `main`. Vite + TypeScript +

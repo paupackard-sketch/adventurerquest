@@ -10,12 +10,13 @@ import { QUESTS } from '../src/quests';
 describe('the town', () => {
   const fresh = newCampaign();
   const late = { ...newCampaign(), completed: QUESTS.map((q) => q.id) };
+  const druid = newCampaign('earth', ['druid', 'tilda', 'wren', 'ossian']);
   for (const zone of Object.keys(ZONES) as ZoneId[]) {
     it(`${zone}: known squares, and everybody can be reached`, () => {
       const { map, start } = ZONES[zone];
       expect(new Set(map.map((r) => r.length)).size).toBe(1);
       for (const c of map.join('')) expect(KNOWN.includes(c), c).toBe(true);
-      for (const c of [fresh, late]) {
+      for (const c of [fresh, late, druid]) {
         const spots = spotsIn(zone, c);
         expect(walkable(zone, spots, start)).toBe(true);
         expect(new Set(spots.map((s) => `${s.x},${s.y}`)).size).toBe(spots.length);
