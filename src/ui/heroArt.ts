@@ -302,6 +302,7 @@ const WEAPON_ART: Record<WeaponId | 'sunblade' | 'sparkstaff', string[]> = {
   rapier: ['.m.', '.m.', '.m.', '.m.', '.m.', '.M.', 'gGg', '.X.'],
   wand: ['y', 'W', 'W', 'X'],
   fists: [],
+  handaxe: ['mM.', 'mMw', '.Mw', '..w', '..w', '..X'],
 };
 
 const SHIELD_ART = ['.MM.', 'MccM', 'McgM', 'MccM', '.MM.'];

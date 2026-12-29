@@ -507,7 +507,7 @@ function renderPanel(): void {
     info.innerHTML =
       `<div class="name">${def.name}${status}</div>` +
       `<div class="stats">Body ${hero.body}/${hero.maxBody} · Mind ${hero.mind} · Gold ${hero.gold}<br>` +
-      `Attack ${attackDice(hero) + hero.bonusAttack}${ranged ? ` (bow ${ranged})` : ''} · Defend ${defendDice(hero)}` +
+      `Attack ${attackDice(hero) + hero.bonusAttack}${ranged ? ` (${WEAPONS[hero.weapon].thrown ? 'throw' : 'bow'} ${ranged})` : ''} · Defend ${defendDice(hero)}` +
       `${hero.spells.length ? ` · ${hero.spells.length} spells` : ''}</div>` +
       `<div class="bar"><div style="width:${(100 * hero.body) / hero.maxBody}%"></div></div>`;
     card.title = `${WEAPONS[hero.weapon].name}${hero.armour.map((a) => `, ${ARMOUR[a].name}`).join('')}` +
@@ -681,7 +681,7 @@ function showArmoury(heroIndex: number): void {
   };
   (Object.keys(WEAPONS) as WeaponId[]).filter((id) => !WEAPONS[id].notSold && (!WEAPONS[id].only || WEAPONS[id].only!.includes(kit.id))).forEach((id) => {
     const w = WEAPONS[id];
-    const notes = [w.diagonal && 'attacks diagonally', w.ranged && 'shoots, not at a monster next to you', w.shoots && 'also shoots at monsters in sight', w.twoHanded && 'two hands'].filter(Boolean).join(', ');
+    const notes = [w.diagonal && 'attacks diagonally', w.ranged && 'shoots, not at a monster next to you', w.shoots && 'also shoots at monsters in sight', w.thrown && 'can be thrown at a monster in sight, then it is lost', w.twoHanded && 'two hands'].filter(Boolean).join(', ');
     item({ kind: 'weapon', id }, w.name, w.cost, `${w.dice} attack ${w.dice === 1 ? 'die' : 'dice'}${notes ? `; ${notes}` : ''}.`);
   });
   (Object.keys(ARMOUR) as ArmourId[]).forEach((id) => item({ kind: 'armour', id }, ARMOUR[id].name, ARMOUR[id].cost, ARMOUR[id].text));

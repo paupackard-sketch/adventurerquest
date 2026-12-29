@@ -162,7 +162,7 @@ export interface Kit {
 
 export const STARTING_WEAPON: Record<HeroId, WeaponId> = {
   bram: 'broadsword', tilda: 'shortsword', wren: 'shortsword', ossian: 'dagger',
-  knight: 'shortsword', rogue: 'dagger', monk: 'fists', warlock: 'wand', bard: 'rapier', druid: 'dagger', berserker: 'broadsword', explorer: 'shortsword',
+  knight: 'shortsword', rogue: 'dagger', monk: 'fists', warlock: 'wand', bard: 'rapier', druid: 'dagger', berserker: 'broadsword', explorer: 'handaxe',
 };
 export const STARTING_ARMOUR: Partial<Record<HeroId, ArmourId[]>> = { knight: ['shield'] };
 export const STARTING_SPELLS: Partial<Record<HeroId, SpellId[]>> = {};
@@ -568,7 +568,7 @@ export function attackDice(h: Hero, target?: Monster): number {
 export function rangedDice(h: Hero): number {
   if (h.stripped) return 0;
   const w = WEAPONS[h.weapon];
-  return w.ranged || w.shoots ? w.dice + (h.shape === 'demon' ? 1 : 0) : 0;
+  return w.ranged || w.shoots || w.thrown ? w.dice + (h.shape === 'demon' ? 1 : 0) : 0;
 }
 
 export function reachesDiagonally(h: Hero): boolean {
@@ -1382,8 +1382,13 @@ export function attack(s: GameState, monsterId: number): boolean {
     s.lastRoll = r;
   }
   h.bonusAttack = 0;
-  say(s, `${heroName(h)} ${ranged ? 'shoots at' : 'attacks'} the ${m.name}: ${r.hits} hit${r.hits === 1 ? '' : 's'}, ${r.blocks} blocked.`);
+  const thrown = ranged && WEAPONS[h.weapon].thrown;
+  say(s, `${heroName(h)} ${thrown ? `throws the ${WEAPONS[h.weapon].name} at` : ranged ? 'shoots at' : 'attacks'} the ${m.name}: ${r.hits} hit${r.hits === 1 ? '' : 's'}, ${r.blocks} blocked.`);
   damageMonster(s, m, r.damage, '');
+  if (thrown) {
+    say(s, `The ${WEAPONS[h.weapon].name} is lost. ${heroName(h)} draws an old dagger.`);
+    h.weapon = 'dagger';
+  }
   if (h.extraAttack) h.extraAttack = false;
   else if (h.id === 'rogue' && !second && !s.turn.bladeDone && !ranged && (h.weapon === 'dagger' || h.weapon === 'shortsword') && !h.stripped) {
     s.turn.secondBlade = true;

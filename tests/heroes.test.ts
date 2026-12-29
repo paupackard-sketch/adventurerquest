@@ -1,7 +1,7 @@
 // The later heroes (our own versions of Avalon Hill's new heroes) and choosing the party.
 import { describe, expect, it } from 'vitest';
 import {
-  attack, attackDice, defaultSpells, defendDice, endTurn, freshTurn, moveDiceCount, moveTo, newGame, reachable, searchTreasure,
+  attack, attackDice, attackTargets, defaultSpells, defendDice, endTurn, freshTurn, moveDiceCount, moveTo, newGame, reachable, searchTreasure,
   skillWhyNot, startingKits, useSkill, type GameState, type Quest,
 } from '../src/engine/game';
 import { buy, newCampaign, whyNot } from '../src/engine/campaign';
@@ -313,5 +313,17 @@ describe('the explorer', () => {
     searchTreasure(s);
     expect(s.heroes[0].gold).toBe(gold + 40);
     expect(s.heroes[0].body).toBe(5);
+  });
+  it('starts with a hand axe: 2 dice up close, or thrown once at a monster in sight', () => {
+    const s = game(base({ monsters: [{ kind: 'raider', x: 7, y: 1 }] }), ['explorer', 'bram', 'wren', 'ossian']);
+    const e = s.heroes[0];
+    expect(e.weapon).toBe('handaxe');
+    expect(attackDice(e)).toBe(2);
+    at(s, 3, 1, 0);
+    const m = s.monsters[0];
+    expect(attackTargets(s)).toContain(m);
+    attack(s, m.id);
+    expect(s.lastRoll?.attackFaces.length).toBe(2);
+    expect(e.weapon).toBe('dagger');
   });
 });

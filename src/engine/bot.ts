@@ -5,6 +5,7 @@ import {
   searchTreasure, spellTargets, standable, skillTargets, skillWhyNot, useSkill, type GameState, type Pos,
 } from './game';
 import type { Hero, Monster } from './game';
+import { WEAPONS } from './data';
 
 const DIRS: Pos[] = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
 
@@ -193,6 +194,9 @@ function useSpells(s: GameState): void {
   }
 }
 
+/** The bot keeps its hand axe: it never throws a weapon it would lose. */
+const throwsAway = (h: Hero, m: Monster) => Boolean(WEAPONS[h.weapon].thrown) && Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y)) > 1;
+
 /** Plays the active hero's whole turn, then ends it. */
 export function playHeroTurn(s: GameState): void {
   const h = activeHero(s);
@@ -200,10 +204,10 @@ export function playHeroTurn(s: GameState): void {
   if (h.body <= 2 && heal >= 0) drinkPotion(s, heal);
   const tryAttack = () => {
     fightSkills(s);
-    let t = attackTargets(s).filter((m) => canHurt(m, activeHero(s)));
+    let t = attackTargets(s).filter((m) => canHurt(m, activeHero(s)) && !throwsAway(activeHero(s), m));
     while (t.length) {
       attack(s, t.sort((a, b) => a.body - b.body)[0].id);
-      t = attackTargets(s).filter((m) => canHurt(m, activeHero(s)));
+      t = attackTargets(s).filter((m) => canHurt(m, activeHero(s)) && !throwsAway(activeHero(s), m));
     }
   };
   tryAttack();

@@ -52,7 +52,7 @@ export const HEROES: HeroDef[] = [
   { id: 'berserker', name: 'Hrolf', role: 'Berserker', attack: 3, defend: 2, body: 7, mind: 2, weapon: 'broadsword', sprite: 'berserker',
     weapons: ['dagger', 'staff', 'shortsword', 'broadsword', 'longsword', 'battleaxe', 'rapier'],
     from: 'the Jungle book', text: 'Trades Body for a mighty blow, and grows wilder when hurt: strikes back, and swings at every monster around. No crossbow.' },
-  { id: 'explorer', name: 'Marlo', role: 'Explorer', attack: 2, defend: 2, body: 5, mind: 5, weapon: 'short sword', sprite: 'explorer',
+  { id: 'explorer', name: 'Marlo', role: 'Explorer', attack: 2, defend: 2, body: 5, mind: 5, weapon: 'hand axe', sprite: 'explorer',
     armour: ['toolkit', 'shield'],
     from: 'the Jungle book', text: 'Spots traps before stepping on them, disarms them like a dwarf, finds extra gold and dodges trouble in treasure hunts. No metal armour.' },
 ];
@@ -145,10 +145,11 @@ export const SPRITE_FRAMES: Record<string, [number, number]> = {
 
 // ---------- gear ----------
 
-export type WeaponId = 'dagger' | 'staff' | 'shortsword' | 'broadsword' | 'longsword' | 'crossbow' | 'battleaxe' | 'rapier' | 'wand' | 'fists';
+export type WeaponId = 'dagger' | 'staff' | 'shortsword' | 'broadsword' | 'longsword' | 'crossbow' | 'battleaxe' | 'rapier' | 'wand' | 'fists' | 'handaxe';
 export interface WeaponDef {
   id: WeaponId; name: string; dice: number; cost: number; diagonal?: boolean; ranged?: boolean; twoHanded?: boolean; casterOk?: boolean;
   shoots?: boolean; // also shoots at monsters in sight, without losing dice up close
+  thrown?: boolean; // can be thrown at a monster in sight, and is then lost
   only?: HeroId[]; // only these heroes can use it
   notSold?: boolean;
 }
@@ -163,6 +164,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   rapier: { id: 'rapier', name: 'Rapier', dice: 2, cost: 200, diagonal: true },
   wand: { id: 'wand', name: 'Shadow Wand', dice: 2, cost: 125, shoots: true, only: ['warlock'] },
   fists: { id: 'fists', name: 'Bare Hands', dice: 2, cost: 0, only: ['monk'], notSold: true },
+  handaxe: { id: 'handaxe', name: 'Hand Axe', dice: 2, cost: 200, thrown: true },
 };
 
 export type ArmourId = 'helmet' | 'shield' | 'chainmail' | 'plate' | 'toolkit';

@@ -306,7 +306,8 @@ That is enough to test whether the turns and dice feel fun before building the r
   real cards (Spanish fan translations found later on heroquester.eu; numbers and rules match, the wording is ours);
   the Berserker and the Explorer follow the card text players typed out on the Ye Olde Inn forum (Delthrak thread,
   2024-06-20; `reference/heroquest/text/new-heroes-research.md`). Blood Rage is the attack itself; Whirl of Steel is
-  one attack roll against every monster around, diagonals too. The Explorer's hand axe is a short sword here, and
+  one attack roll against every monster around, diagonals too. The Explorer starts with a Hand Axe (2 dice; can be
+  thrown once at a monster in sight and is then lost, as on the old Armoury card; the bot never throws it), and
   Trap Sense shows the trap (the card only says the hero is warned):
   Corwin the Knight, Sable the Rogue, Tamsin the Monk, Morrow the Warlock, Pip the Bard, Fern the Druid, Hrolf the
   Berserker and Marlo the Explorer. Their skills are in `SKILLS` (`src/engine/data.ts`): passive ones, ones that
@@ -316,7 +317,7 @@ That is enough to test whether the turns and dice feel fun before building the r
   bear shape at full Body, the bard's tale when a friend in sight blocks 2 hits.
 - No new spell cards for the heroes beyond those three heroes' own; the later packs add Dread spells for monsters
   (Frozen Horror, Ogre Horde, Delthrak), to build with those quest packs.
-- New weapons: Rapier (2 dice, diagonal), Shadow Wand (warlock only; also shoots), Bare Hands (monk). Heroes can have
+- New weapons: Hand Axe (2 dice, or thrown once), Rapier (2 dice, diagonal), Shadow Wand (warlock only; also shoots), Bare Hands (monk). Heroes can have
   weapon and armour lists (`weapons`, `armour` on the hero), and the shop and artifacts follow them.
 - Other figures: a woman Barbarian, a man Elf, and both for the Rogue, Monk, Druid, Berserker and Explorer
   (Heroes window).
