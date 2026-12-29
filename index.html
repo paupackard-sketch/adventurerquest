@@ -35,8 +35,8 @@
       button.spell { background: #2e3a5e; border-color: #8aa0e0; }
       button.skill { background: #4a3a24; border-color: #d8b070; }
       #topRow { display: flex; justify-content: space-between; align-items: center; }
-      #menuButton, #examineButton { font-size: 14px; padding: 4px 8px; }
-      #examineButton.on { background: #ffe066; color: #1a1208; }
+      #menuButton, #examineButton, #cardsButton { font-size: 14px; padding: 4px 8px; }
+      #examineButton.on, #cardsButton.on { background: #ffe066; color: #1a1208; }
       #boardWrap.examining canvas { cursor: help; }
       .examCard { width: 250px; margin: 0 auto 10px; text-align: center; }
       .examCard canvas { image-rendering: pixelated; display: block; margin: 8px auto; }
@@ -95,13 +95,30 @@
       .mdie i { display: block; margin: 2px; border-radius: 50%; }
       .mdie i.pip { background: #2a1a10; }
       .mlabel { margin-top: 4px; color: #ffe066; font-size: 16px; }
-      .spellCard { width: 230px; background: #1d1914; border: 4px solid; padding: 10px; margin: 0 auto; text-align: center; }
-      .spellCard .spellName { font-size: 22px; color: #ffe066; }
-      .spellPic { width: 96px; height: 96px; image-rendering: pixelated; margin: 8px auto; display: block; border: 2px solid #1a1208; }
-      .spellGroup { font-size: 14px; color: #c8b896; }
-      .spellText { margin: 8px 0; line-height: 1.35; }
-      .spellWho { font-size: 13px; color: #c8b896; }
-      .spellCard.tip { position: fixed; z-index: 10; pointer-events: none; box-shadow: 0 4px 16px #000; }
+      #app { box-sizing: border-box; }
+      #app.withHand { padding-bottom: 126px; }
+      #hand { position: fixed; left: 0; right: 0; bottom: 0; height: 126px; box-sizing: border-box; display: flex; gap: 6px; padding: 10px 8px 0;
+        overflow-x: auto; overflow-y: hidden; background: #17130e; border-top: 3px solid #6b5a40; scrollbar-width: thin; }
+      #hand > :first-child { margin-left: auto; } /* in the middle when there is room, and still scrolls when there isn't */
+      #hand > :last-child { margin-right: auto; }
+      .noCards { align-self: center; color: #c8b896; padding-bottom: 10px; }
+      .card { position: relative; flex: none; width: 91px; height: 104px; padding: 0; border: 0; background: none !important; transition: transform 0.1s; }
+      .card canvas { position: absolute; inset: 0; cursor: inherit; }
+      .card:hover:not(:disabled), .card.chosen { transform: translateY(-6px); }
+      .card.dim canvas { filter: brightness(0.6) saturate(0.6); }
+      .card:disabled { opacity: 0.6; }
+      .card.chosen { opacity: 1; }
+      .cardName { position: absolute; z-index: 1; left: 9px; right: 9px; top: 67px; height: 26px; display: flex; align-items: center; justify-content: center;
+        font-size: 12px; line-height: 12px; color: #2a1a0c; text-align: center; overflow-wrap: anywhere; }
+      .cardTag { position: absolute; z-index: 1; left: 9px; right: 9px; top: 9px; padding: 1px 0; font-size: 12px; background: rgba(0, 0, 0, 0.7); color: #f2e8d0; }
+      .bigCard { position: relative; width: 273px; height: 471px; margin: 0 auto; text-align: center; color: #2a1a0c; }
+      .bigCard canvas { width: 100%; height: 100%; image-rendering: pixelated; cursor: default; }
+      .bigCard span { display: block; }
+      .bigName { position: absolute; left: 30px; right: 30px; top: 199px; height: 40px; line-height: 40px; font-size: 21px; white-space: nowrap; }
+      .bigCard .bigText { position: absolute; left: 34px; right: 34px; top: 262px; height: 186px; display: flex; flex-direction: column; gap: 5px; justify-content: center;
+        font-size: 15px; line-height: 1.2; }
+      .bigText .bigType, .bigText .bigNote { font-size: 13px; color: #6e4a22; }
+      .bigCard.tip { position: fixed; z-index: 10; pointer-events: none; filter: drop-shadow(0 4px 10px #000); }
       button.dim { opacity: 0.55; }
       .swRow { justify-content: center; margin: 6px 0; }
       .swLabel { width: 70px; text-align: right; }
@@ -115,7 +132,7 @@
     <div id="app" class="wide">
       <div id="boardWrap"><canvas id="game"></canvas><div id="moveDice"></div><div id="townBar" style="display:none"></div></div>
       <aside id="panel">
-        <div id="topRow"><button id="menuButton">Menu</button><div id="turn"></div><button id="examineButton" title="Examine: tap this, then anything on the board">Examine</button></div>
+        <div id="topRow"><button id="menuButton">Menu</button><div id="turn"></div><button id="cardsButton" title="Show or hide the hand of cards">Cards</button><button id="examineButton" title="Examine: tap this, then anything on the board">Examine</button></div>
         <div id="turnHelp"></div>
         <div id="actions"></div>
         <div id="dice"></div>

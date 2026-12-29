@@ -19,9 +19,10 @@ import {
 } from './engine/campaign';
 import { drawFurniture } from './ui/furniture';
 import { ALTS, CLOTHES, DEFAULT_LOOKS, EXTRAS, HAIRS, SKINS, heroSprite } from './ui/heroArt';
-import { GROUP_COLOURS, spellPicture } from './ui/spellArt';
+import { GROUP_COLOURS } from './ui/spellArt';
 import { monsterSprite } from './ui/monsterArt';
 import { BOSS_INFO, CELL_INFO, FURNITURE_INFO, MONSTER_INFO, TRAP_INFO } from './ui/examine';
+import { bigCard, handCard, KIND_COLOURS, setCardArt, type CardFace } from './ui/cards';
 import { rollingDice, showDice } from './ui/moveDice';
 import type { Kit } from './engine/game';
 import { hash, T, TILE, TILESETS } from './ui/stage';
@@ -323,31 +324,127 @@ function heroPic(who: Kit | GameState['heroes'][number], scale = 3): HTMLCanvasE
 
 // ---------- spell cards ----------
 
-function spellCard(id: SpellId): HTMLElement {
+function spellFace(id: SpellId, scroll = false): CardFace {
   const sp = spellDef(id);
-  const card = el('div', '', 'spellCard');
-  card.style.borderColor = GROUP_COLOURS[sp.group];
-  const pic = spellPicture(id);
-  pic.className = 'spellPic';
-  pic.style.background = GROUP_COLOURS[sp.group];
-  card.append(el('div', `<b>${sp.name}</b>`, 'spellName'), pic,
-    el('div', `${GROUP_NAMES[sp.group]} spell`, 'spellGroup'),
-    el('div', SPELL_HELP[id], 'spellText'),
-    el('div', sp.target === 'hero' ? 'Cast on a hero you can see, or yourself.' : 'Cast at a monster you can see.', 'spellWho'),
-    el('div', 'Once per quest. Casting is your action.', 'spellWho'));
-  return card;
+  return {
+    kind: 'spell', id, colour: GROUP_COLOURS[sp.group], label: `${scroll ? 'Scroll: ' : ''}${sp.name}`, name: sp.name,
+    type: `${GROUP_NAMES[sp.group]} spell${scroll ? ' on a scroll' : ''}`, text: SPELL_HELP[id],
+    notes: [sp.target === 'hero' ? 'Cast on a hero you can see, or yourself.' : 'Cast at a monster you can see.',
+      scroll ? 'Used up when cast. Casting is your action.' : 'Once per quest. Casting is your action.'],
+  };
+}
+
+/** A card in the hand of the hero whose turn it is. `why`: the reason it can't be played now ('' when it can). */
+interface HandCard { face: CardFace; why: string; play: () => void; button: boolean }
+
+function cardsOf(s: GameState): HandCard[] {
+  const h = activeHero(s);
+  const cards: HandCard[] = [];
+  const busy = h.asleep ? 'Asleep' : s.turn.acted ? 'Already acted' : '';
+  for (const id of h.spells) cards.push({ face: spellFace(id), why: busy, play: () => openSpell(id), button: true });
+  const active = skillButtons(h);
+  for (const k of [...active, ...heroSkills(h.id).filter((x) => !active.includes(x))]) {
+    const own = active.includes(k);
+    cards.push({
+      face: {
+        kind: 'skill', id: k.id, colour: KIND_COLOURS.skill, label: k.name, name: k.name, type: `${heroDef(h.id).role}'s skill`, text: k.text,
+        notes: [{ free: "Doesn't use your action.", action: 'This is your action.', auto: 'Happens by itself.', passive: 'Always on.' }[k.use]],
+      },
+      why: own ? skillWhyNot(s, k.id) : k.use === 'passive' ? 'Always on' : k.use !== 'auto' ? 'Not now' : skillSpent(h, k.id) ? 'Used' : 'By itself',
+      button: own,
+      play: () => {
+        if (!k.target) { act(() => useSkill(s, k.id)); return; }
+        const t = skillTargets(s, k.id);
+        if (t.length === 1) act(() => useSkill(s, k.id, 'kind' in t[0] ? t[0].id : s.heroes.indexOf(t[0])));
+        else { mode = { type: 'skill', id: k.id }; render(); }
+      },
+    });
+  }
+  for (const a of new Set(h.artifacts)) {
+    const n = h.artifacts.filter((x) => x === a).length;
+    const t = itemTargets(s, a);
+    const ring = a === 'homingring' && canUseRing(s), dust = a === 'slipawaydust' && canUseDust(s);
+    const can = t.length > 0 || ring || dust;
+    const thing = ARTIFACTS[a];
+    cards.push({
+      face: {
+        kind: 'artifact', id: a, colour: KIND_COLOURS.artifact, name: thing.name, type: 'Artifact', text: thing.text, notes: [],
+        label: `${!can ? '' : ring ? 'Use the ' : a === 'throwingdagger' ? 'Throw ' : 'Use '}${thing.name}${n > 1 ? ` (${n})` : ''}`,
+      },
+      why: can ? '' : ' ', button: can,
+      play: () => {
+        if (ring) act(() => useHomingRing(s));
+        else if (dust) act(() => useDust(s));
+        else if (t.length === 1) act(() => useItem(s, a, t[0].id));
+        else { mode = { type: 'item', a }; render(); }
+      },
+    });
+  }
+  for (const id of h.scrolls ?? []) cards.push({ face: spellFace(id, true), why: busy, play: () => openSpell(id), button: true });
+  h.potions.forEach((p, i) => cards.push({
+    face: { kind: 'potion', id: p, colour: KIND_COLOURS.potion, label: `Drink ${POTIONS[p].name}`, name: POTIONS[p].name, type: 'Potion', text: POTIONS[p].text, notes: ['Used up when you drink it.'] },
+    why: '', play: () => act(() => drinkPotion(s, i)), button: true,
+  }));
+  return cards;
+}
+
+/** A card to read, when it can't be played (or Examine is on). */
+function openCard(c: HandCard): void {
+  hideTip();
+  if (animating) return;
+  const box = windowBox();
+  box.append(bigCard(c.face));
+  if (c.why.trim()) box.append(el('p', `${esc(c.why)}.`));
+  const row = el('div', '', 'row center');
+  row.append(button('Close', true, closeWindow, 'main'));
+  box.append(row);
+}
+
+// The hand can be hidden; then the same things are plain buttons in the panel.
+const HAND_KEY = 'aqboard.hand';
+let handShown = innerHeight >= 520;
+try { const kept = localStorage.getItem(HAND_KEY); if (kept) handShown = kept === 'shown'; } catch { /* no storage: the default */ }
+let handOf = -1; // whose hand was drawn last
+
+function drawHand(s: GameState, actions: HTMLElement, scrolled: number): void {
+  const hand = el('div', '', 'hand');
+  hand.id = 'hand';
+  const cards = cardsOf(s);
+  for (const c of cards) {
+    const b = handCard(c.face, c.why.trim());
+    const chosen = mode && ((mode.type === 'spell' && mode.id === c.face.id) || (mode.type === 'skill' && mode.id === c.face.id) || (mode.type === 'item' && mode.a === c.face.id));
+    if (chosen) b.classList.add('chosen');
+    if (c.why && c.why !== 'Always on' && c.why !== 'By itself') b.classList.add('dim');
+    b.disabled = animating || mode !== null;
+    b.onclick = () => {
+      hideTip();
+      if (examining) { setExamining(false); openCard(c); }
+      else if (!c.button || (c.why && c.face.kind !== 'spell')) openCard(c);
+      else c.play();
+    };
+    b.onmouseenter = () => showTip(c.face, b);
+    b.onmouseleave = hideTip;
+    hand.append(b);
+  }
+  if (!cards.length) hand.append(el('div', `${esc(heroName(activeHero(s)))} has no cards.`, 'noCards'));
+  hand.addEventListener('wheel', (e) => { if (!e.deltaX) hand.scrollLeft += e.deltaY; }, { passive: true }); // the mouse wheel goes sideways here
+  actions.append(hand);
+  if (handOf === s.turn.hero) hand.scrollLeft = scrolled;
+  handOf = s.turn.hero;
 }
 
 let tip: HTMLElement | null = null;
-function showTip(id: SpellId, near: HTMLElement): void {
+function showTip(face: CardFace, near: HTMLElement): void {
   hideTip();
-  tip = spellCard(id);
+  if (!matchMedia('(hover: hover)').matches) return; // a finger can't hover: tap Examine, then the card
+  tip = bigCard(face);
   tip.classList.add('tip');
   document.body.append(tip);
   const r = near.getBoundingClientRect();
   const tr = tip.getBoundingClientRect();
   tip.style.left = `${Math.max(4, Math.min(innerWidth - tr.width - 4, r.left + r.width / 2 - tr.width / 2))}px`;
-  tip.style.top = `${r.top - tr.height - 6 > 4 ? r.top - tr.height - 6 : r.bottom + 6}px`;
+  const above = r.top - tr.height - 6;
+  tip.style.top = `${above > 4 || r.bottom + tr.height + 6 > innerHeight ? Math.max(4, above) : r.bottom + 6}px`;
 }
 function hideTip(): void {
   tip?.remove();
@@ -360,7 +457,7 @@ function openSpell(id: SpellId): void {
   const s = state!;
   const h = activeHero(s);
   const box = windowBox();
-  box.append(spellCard(id));
+  box.append(bigCard(spellFace(id, !h.spells.includes(id))));
   const row = el('div', '', 'row center');
   const t = spellTargets(s, id);
   const can = t.heroes.length + t.monsters.length > 0;
@@ -373,7 +470,6 @@ function openSpell(id: SpellId): void {
     button('Close', true, closeWindow),
   );
   box.append(row);
-  void h;
 }
 
 function renderPanel(): void {
@@ -399,6 +495,8 @@ function renderPanel(): void {
   $('#turnHelp').textContent = help;
 
   const actions = $('#actions');
+  hideTip();
+  const scrolled = $('#hand')?.scrollLeft ?? 0;
   actions.replaceChildren();
   if (s.result === 'playing') {
     if (mode) {
@@ -425,63 +523,27 @@ function renderPanel(): void {
         if (disarms.length === 1) act(() => disarm(s, disarms[0].x, disarms[0].y));
         else { mode = { type: 'disarm' }; render(); }
       }));
-      if (h.spells.length) {
-        row(...h.spells.map((id) => {
-          const sp = spellDef(id);
-          const b = button(sp.name, true, () => openSpell(id), 'spell');
-          b.onmouseenter = () => showTip(id, b);
-          b.onmouseleave = hideTip;
-          if (s.turn.acted || h.asleep) b.classList.add('dim');
-          return b;
-        }));
-      }
-      const skills = skillButtons(h);
-      if (skills.length) row(...skills.map((k) => {
-        const why = skillWhyNot(s, k.id);
-        const b = button(why ? `${k.name} (${why.toLowerCase()})` : k.name, !why, () => {
-          if (!k.target) { act(() => useSkill(s, k.id)); return; }
-          const t = skillTargets(s, k.id);
-          if (t.length === 1) act(() => useSkill(s, k.id, 'kind' in t[0] ? t[0].id : s.heroes.indexOf(t[0])));
-          else { mode = { type: 'skill', id: k.id }; render(); }
-        }, 'skill');
-        b.title = `${k.text}${k.use === 'free' ? ' (Doesn\'t use your action.)' : ' (This is your action.)'}`;
-        return b;
-      }));
-      if (canUseRing(s)) row(button('Use the Homing Ring', true, () => act(() => useHomingRing(s))));
-      if (canUseDust(s)) row(button(`Use ${ARTIFACTS.slipawaydust.name}`, true, () => act(() => useDust(s))));
       const locks = forceTargets(s);
       if (locks.length) row(button('Try the locked door', true, () => {
         if (locks.length === 1) act(() => forceDoor(s, locks[0].x, locks[0].y));
         else { mode = { type: 'force' }; render(); }
       }));
-      const usable = [...new Set(h.artifacts)].filter((a) => itemTargets(s, a).length);
-      if (usable.length) row(...usable.map((a) => {
-        const n = h.artifacts.filter((x) => x === a).length;
-        const b = button(`${a === 'throwingdagger' ? 'Throw' : 'Use'} ${ARTIFACTS[a].name}${n > 1 ? ` (${n})` : ''}`, true, () => {
-          const t = itemTargets(s, a);
-          if (t.length === 1) act(() => useItem(s, a, t[0].id));
-          else { mode = { type: 'item', a }; render(); }
-        });
-        b.title = ARTIFACTS[a].text;
-        return b;
-      }));
-      if (h.scrolls?.length) {
-        row(...h.scrolls.map((id) => {
-          const b = button(`Scroll: ${spellDef(id).name}`, true, () => openSpell(id), 'spell');
-          b.onmouseenter = () => showTip(id, b);
-          b.onmouseleave = hideTip;
-          if (s.turn.acted || h.asleep) b.classList.add('dim');
-          return b;
-        }));
-      }
-      if (h.potions.length) {
-        row(...h.potions.map((p, i) => {
-          const b = button(`Drink ${POTIONS[p].name}`, true, () => act(() => drinkPotion(s, i)));
-          b.title = POTIONS[p].text;
-          return b;
-        }));
+      if (!handShown) {
+        const cards = cardsOf(s).filter((c) => c.button);
+        for (const kind of ['spell', 'skill', 'artifact', 'potion']) {
+          const those = cards.filter((c) => c.face.kind === kind);
+          if (those.length) row(...those.map((c) => {
+            const spell = kind === 'spell';
+            const b = button(c.why && !spell ? `${c.face.label} (${c.why.toLowerCase()})` : c.face.label, spell || !c.why, () => { hideTip(); c.play(); }, spell || kind === 'skill' ? kind : '');
+            b.onmouseenter = () => showTip(c.face, b);
+            b.onmouseleave = hideTip;
+            if (c.why) b.classList.add('dim');
+            return b;
+          }));
+        }
       }
     }
+    if (handShown) drawHand(s, actions, scrolled);
   }
 
   const r = s.lastRoll;
@@ -526,6 +588,8 @@ function renderPanel(): void {
 function render(): void {
   $('#app').className = innerWidth > innerHeight * 1.15 ? 'wide' : 'tall';
   $('#panel').style.display = state ? '' : 'none';
+  $('#app').classList.toggle('withHand', handShown && state?.result === 'playing');
+  $('#cardsButton').classList.toggle('on', handShown);
   if (state) renderPanel();
   drawBoard();
   if (state && !animating) {
@@ -1116,6 +1180,8 @@ async function start(): Promise<void> {
   sprites.forEach((n, i) => (images[n] = loaded[i]));
   tilesets.forEach((n, i) => (images[`tiles_${n}`] = loaded[sprites.length + i]));
   images.terrain_features = loaded[loaded.length - 1];
+  const [cardFrame, icons] = await Promise.all([loadImage('cards/card-template.png'), loadImage('interfaces/hero_icons.png')]);
+  setCardArt({ frame: cardFrame, items: images.items, hero_icons: icons });
   try {
     const font = new FontFace(FONT, `url(${asset('fonts/pixel_font.ttf')})`);
     document.fonts.add(await font.load());
@@ -1125,6 +1191,11 @@ async function start(): Promise<void> {
 
   $<HTMLCanvasElement>('#game').addEventListener('click', onBoardClick);
   $('#menuButton').addEventListener('click', () => { if (!animating) showCampaign(); });
+  $('#cardsButton').addEventListener('click', () => {
+    handShown = !handShown;
+    try { localStorage.setItem(HAND_KEY, handShown ? 'shown' : 'hidden'); } catch { /* not kept, that's fine */ }
+    render();
+  });
   $('#examineButton').addEventListener('click', () => setExamining(!examining));
   $('#moveDice').addEventListener('click', doRoll);
   addEventListener('resize', render);

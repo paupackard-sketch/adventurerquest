@@ -23,6 +23,9 @@ People named in Shattered Pixel Dungeon's About screen:
 
 No music or sounds are included in AdventurerQuest.
 
+- **Card Template** by Searle (OpenGameArt), CC0, https://opengameart.org/content/card-template. The frame of the cards in
+  the hand (`public/assets/cards/card-template.png`), coloured and stretched by `src/ui/cards.ts`.
+
 ## What was copied
 
 From Shattered Pixel Dungeon's `core/src/main/assets/` (through the Lucky Pixel Dungeon repo) into

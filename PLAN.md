@@ -357,7 +357,7 @@ That is enough to test whether the turns and dice feel fun before building the r
 4. Still open from before: the druid's wolf companion; Danger Sense for hazard cards outside treasure searches.
    New quest packs stay paused until the game is more polished.
 
-### Item 1, the quest scenes: built 2026-12-29 (next: item 2, the town, on the same `src/ui/stage.ts`)
+### Item 1, the quest scenes: built 2026-12-29
 - The scene is part of the quest's intro and end windows: a pixel stage (15x7 tiles, `src/ui/stage.ts`) above the
   text, which types itself out. "Begin" / "Back to the campaign" work at once (that is the skip); a tap on the picture
   shows all the text. Same buttons and headings as before, so the bots keep working. No sound at all.
@@ -377,6 +377,19 @@ That is enough to test whether the turns and dice feel fun before building the r
   start with captured heroes. A lost quest gives them back, like everything else.
 - Home base: `swapHero` in campaign.ts. Heroes at home keep gold and gear (`campaign.bench`); the Sunblade always goes to
   somebody in the party who can use it.
+
+### Item 3, the hand of cards: built 2026-12-29
+- The cards of the hero whose turn it is lie at the bottom of the screen: spells, skills (also the ones that work by
+  themselves), artifacts, scrolls and potions. Tap to play; a dark card says why not, and tapping it shows the whole
+  card. Hover (mouse) or Examine and then a card (finger) reads it without playing it. The "Cards" button hides the
+  hand, and then the same things are plain buttons in the panel (`aqboard.hand` keeps the choice; hidden at first on
+  very low screens).
+- Frame: "Card Template" by Searle (CC0, licence checked on its OpenGameArt page), coloured and stretched in
+  `src/ui/cards.ts`; the original is in the Shared Library (`art/card-template-searle`). Pictures: our spell drawings
+  and Shattered Pixel Dungeon's icons. Other CC0 templates seen: Pixel Card Assets, 40x56 Card Frames (its maker wasn't
+  sure where a border came from, so not used), Card Template by Cethiel.
+- The cards sit inside `#actions` so the playtest bots still find them by their text ("Drink ...", "Use ...").
+- Not done: big illustrations in the style of the 1980s box art instead of the pixel pictures.
 
 ### Handoff for a new session
 - Repo `C:\Users\Games\Documents\game projects\AdventurerQuest` (public, GPLv3), branch `main`. Vite + TypeScript +
