@@ -19,10 +19,9 @@ import {
 } from './engine/campaign';
 import { drawFurniture } from './ui/furniture';
 import { ALTS, CLOTHES, DEFAULT_LOOKS, EXTRAS, HAIRS, SKINS, heroSprite } from './ui/heroArt';
-import { GROUP_COLOURS } from './ui/spellArt';
 import { monsterSprite } from './ui/monsterArt';
 import { BOSS_INFO, CELL_INFO, FURNITURE_INFO, MONSTER_INFO, TRAP_INFO } from './ui/examine';
-import { bigCard, handCard, KIND_COLOURS, setCardArt, type CardFace } from './ui/cards';
+import { bigCard, GROUP_COLOURS, handCard, KIND_COLOURS, setCardArt, type CardFace } from './ui/cards';
 import { rollingDice, showDice } from './ui/moveDice';
 import type { Kit } from './engine/game';
 import { hash, T, TILE, TILESETS } from './ui/stage';
@@ -1195,8 +1194,8 @@ async function start(): Promise<void> {
   sprites.forEach((n, i) => (images[n] = loaded[i]));
   tilesets.forEach((n, i) => (images[`tiles_${n}`] = loaded[sprites.length + i]));
   images.terrain_features = loaded[loaded.length - 1];
-  const [cardFrame, icons] = await Promise.all([loadImage('cards/card-template.png'), loadImage('interfaces/hero_icons.png')]);
-  setCardArt({ frame: cardFrame, items: images.items, hero_icons: icons });
+  const [frame, pictures] = await Promise.all([loadImage('cards/card-template.png'), loadImage('cards/pictures.webp')]);
+  setCardArt({ frame, pictures });
   try {
     const font = new FontFace(FONT, `url(${asset('fonts/pixel_font.ttf')})`);
     document.fonts.add(await font.load());

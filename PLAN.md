@@ -388,9 +388,12 @@ All four are built. New quest packs stay paused until the game is more polished.
   hand, and then the same things are plain buttons in the panel (`aqboard.hand` keeps the choice; hidden at first on
   very low screens).
 - Frame: "Card Template" by Searle (CC0, licence checked on its OpenGameArt page), coloured and stretched in
-  `src/ui/cards.ts`; the original is in the Shared Library (`art/card-template-searle`). Pictures: our spell drawings
-  and Shattered Pixel Dungeon's icons. Other CC0 templates seen: Pixel Card Assets, 40x56 Card Frames (its maker wasn't
-  sure where a border came from, so not used), Card Template by Cethiel.
+  `src/ui/cards.ts`; the original is in the Shared Library (`art/card-template-searle`). Other CC0 templates seen: Pixel
+  Card Assets, 40x56 Card Frames (its maker wasn't sure where a border came from, so not used), Card Template by Cethiel.
+- Pictures (2026-12-29): every one of the 72 cards has its own painting in the style of 1980s board game cards, made with
+  Google Gemini. `art-src/cards/` has the sheets, the prompts and `make.sh`, which cuts them into
+  `public/assets/cards/pictures.webp`. A new card needs a painting and its id in `PICTURES` (`src/ui/cards.ts`); a test
+  checks that none is missing. The old small pixel drawings of the spells are gone.
 - The cards sit inside `#actions` so the playtest bots still find them by their text ("Drink ...", "Use ...").
 - Not done: big illustrations in the style of the 1980s box art instead of the pixel pictures.
 

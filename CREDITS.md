@@ -25,6 +25,8 @@ No music or sounds are included in AdventurerQuest.
 
 - **Card Template** by Searle (OpenGameArt), CC0, https://opengameart.org/content/card-template. The frame of the cards in
   the hand (`public/assets/cards/card-template.png`), coloured and stretched by `src/ui/cards.ts`.
+- **The paintings on the cards** (`public/assets/cards/pictures.webp`): made for this game with Google Gemini, 2026-12-29.
+  The sheets, the prompts and the script that cuts them are in `art-src/cards/`.
 
 ## What was copied
 

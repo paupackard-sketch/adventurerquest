@@ -1,7 +1,6 @@
 // The cards a hero holds: an old-school pixel frame (Card Template by Searle, CC0) coloured by kind of card, with a
-// picture from our own spell drawings or Shattered Pixel Dungeon's icons.
-import type { ArtifactId, PotionKind, SkillId, SpellId } from '../engine/data';
-import { spellPicture } from './spellArt';
+// painting in the style of old board game cards (made with Google Gemini, see CREDITS.md).
+import type { ArtifactId, PotionKind, SkillId, SpellGroup, SpellId } from '../engine/data';
 
 export type CardKind = 'spell' | 'skill' | 'artifact' | 'potion';
 export interface CardFace {
@@ -15,30 +14,19 @@ export interface CardFace {
   notes: string[]; // small print
 }
 
-type Icon = readonly ['items' | 'hero_icons', number, number]; // sheet, column, row (16 pixels each)
-const i = (x: number, y: number): Icon => ['items', x, y];
-const h = (x: number, y: number): Icon => ['hero_icons', x, y];
+/** The paintings in cards/pictures.webp, in reading order (made by art-src/cards/make.sh). */
+export const PICTURES: CardFace['id'][] = [
+  'spark', 'braveheart', 'fireburst', 'tailwind', 'gust', 'skyfriend', 'coolspring', 'slumber', 'fogcloak', 'mend', 'stonehide', 'rockwalk',
+  'heavyarmour', 'challenge', 'guard', 'laststand', 'secondblade', 'flank', 'slip', 'bloodrage', 'strikeback', 'whirlsteel', 'trapsense', 'treasurehunter',
+  'dangersense', 'whirlwind', 'flyingdragon', 'stonesense', 'mountain', 'river', 'tide', 'innerflame', 'hellfire', 'demon', 'dreadgaze', 'shadowwings',
+  'lightfoot', 'rousingtale', 'lullaby', 'mendingsong', 'bear', 'wisp', 'wispheal', 'bloom', 'healing', 'heal4', 'heal2', 'strength',
+  'shielding', 'frenzy', 'stone', 'restoration', 'antidote', 'dexterity', 'battle', 'sunblade', 'wardplate', 'sparkstaff', 'starcloak', 'mindstone',
+  'lifeflask', 'twinwand', 'homingring', 'raiderbane', 'echoring', 'throwingdagger', 'firering', 'hareboots', 'mendingbracer', 'slipawaydust', 'curingquill', 'dawnwater',
+];
+export const SHEET = { columns: 9, w: 292, h: 208 }; // one painting is four times the size of the frame's window
+const WINDOW = { x: 9, y: 9, w: 73, h: 52 }; // where the painting goes in the frame
 
-export const SKILL_ICONS: Record<SkillId, Icon> = {
-  heavyarmour: h(2, 9), challenge: h(4, 13), guard: i(4, 8), laststand: h(4, 9),
-  secondblade: i(4, 7), flank: h(5, 13), slip: h(3, 13),
-  whirlwind: h(1, 3), flyingdragon: h(3, 3), stonesense: h(7, 9), mountain: i(12, 1), river: i(9, 17), tide: h(5, 10),
-  innerflame: h(3, 2), hellfire: i(3, 3),
-  demon: h(0, 13), dreadgaze: h(6, 2), shadowwings: i(0, 15),
-  lightfoot: i(1, 16), rousingtale: i(6, 15), lullaby: h(3, 9), mendingsong: h(7, 10),
-  bear: h(4, 3), wisp: i(3, 17), wispheal: i(6, 16), bloom: i(6, 17),
-  bloodrage: i(0, 4), strikeback: i(0, 8), whirlsteel: i(9, 7),
-  trapsense: i(3, 15), treasurehunter: i(2, 1), dangersense: i(5, 1),
-};
-export const ARTIFACT_ICONS: Record<ArtifactId, Icon> = {
-  sunblade: i(8, 7), wardplate: i(4, 11), sparkstaff: i(3, 13), starcloak: i(9, 11), mindstone: i(1, 26), lifeflask: i(8, 25),
-  twinwand: i(12, 13), homingring: i(5, 14), raiderbane: i(11, 7), echoring: i(8, 14), throwingdagger: i(1, 9), firering: i(1, 14),
-  hareboots: i(3, 16), mendingbracer: i(5, 8), slipawaydust: i(1, 30), curingquill: i(8, 17), dawnwater: i(9, 28),
-};
-export const POTION_ICONS: Record<PotionKind, Icon> = {
-  healing: i(0, 22), heal4: i(0, 23), heal2: i(10, 25), strength: i(2, 22), shielding: i(3, 22), frenzy: i(1, 22), stone: i(6, 22),
-  restoration: i(8, 22), antidote: i(3, 23), dexterity: i(4, 22), battle: i(9, 22),
-};
+export const GROUP_COLOURS: Record<SpellGroup, string> = { fire: '#c84a1c', air: '#7ab0d8', water: '#3a6ac8', earth: '#5a9a3a' };
 export const KIND_COLOURS = { skill: '#b07a34', artifact: '#c8a02c', potion: '#9a4ea8' };
 
 const PAPER = [236, 220, 180];
@@ -50,7 +38,7 @@ export const LAYOUT = {
 };
 const rowsOf = (parts: number[][]) => parts.flatMap(([a, b, times]) => (times ? Array(times).fill(a) as number[] : Array.from({ length: b - a + 1 }, (_, n) => a + n)));
 
-export interface CardArt { frame: CanvasImageSource; items: CanvasImageSource; hero_icons: CanvasImageSource }
+export interface CardArt { frame: CanvasImageSource; pictures: CanvasImageSource }
 let art: CardArt | null = null;
 export function setCardArt(a: CardArt): void { art = a; }
 
@@ -80,41 +68,20 @@ function frame(size: 'hand' | 'big', colour: string): HTMLCanvasElement {
   return c;
 }
 
-function picture(f: CardFace): HTMLCanvasElement {
-  if (f.kind === 'spell') return spellPicture(f.id as SpellId);
-  const [sheet, x, y] = f.kind === 'skill' ? SKILL_ICONS[f.id as SkillId] : f.kind === 'artifact' ? ARTIFACT_ICONS[f.id as ArtifactId] : POTION_ICONS[f.id as PotionKind];
-  const c = document.createElement('canvas');
-  c.width = c.height = 16;
-  const ctx = c.getContext('2d')!;
-  ctx.drawImage(art![sheet], x * 16, y * 16, 16, 16, 0, 0, 16, 16);
-  // the icons sit in a corner of their square: keep only the drawn part, so it can go in the middle
-  const { data } = ctx.getImageData(0, 0, 16, 16);
-  const xs: number[] = [], ys: number[] = [];
-  for (let n = 0; n < 256; n++) if (data[n * 4 + 3]) { xs.push(n % 16); ys.push(n >> 4); }
-  if (!xs.length) return c;
-  const left = Math.min(...xs), top = Math.min(...ys), w = Math.max(...xs) - left + 1, hh = Math.max(...ys) - top + 1;
-  const cut = document.createElement('canvas');
-  cut.width = w;
-  cut.height = hh;
-  cut.getContext('2d')!.drawImage(c, left, top, w, hh, 0, 0, w, hh);
-  return cut;
-}
-
-/** Frame and picture in one canvas. */
+/** Frame and painting in one canvas, drawn larger than shown so the painting stays sharp on phones. */
 function paint(size: 'hand' | 'big', f: CardFace): HTMLCanvasElement {
   const c = document.createElement('canvas');
   const back = frame(size, f.colour);
-  c.width = back.width;
-  c.height = back.height;
+  const k = size === 'big' ? 6 : 3;
+  c.width = back.width * k;
+  c.height = back.height * k;
   const ctx = c.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(back, 0, 0);
-  const pic = picture(f);
-  const k = f.kind === 'spell' ? 4 : 3;
-  const x = Math.round(45.5 - (pic.width * k) / 2), y = Math.round(35 - (pic.height * k) / 2);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-  ctx.fillRect(x + 3, y + pic.height * k - 1, pic.width * k - 6, 3);
-  ctx.drawImage(pic, x, y, pic.width * k, pic.height * k);
+  ctx.drawImage(back, 0, 0, c.width, c.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  const n = PICTURES.indexOf(f.id);
+  ctx.drawImage(art!.pictures, (n % SHEET.columns) * SHEET.w, Math.floor(n / SHEET.columns) * SHEET.h, SHEET.w, SHEET.h, WINDOW.x * k, WINDOW.y * k, WINDOW.w * k, WINDOW.h * k);
   return c;
 }
 
@@ -129,7 +96,7 @@ const div = (cls: string, text: string) => {
 export function handCard(f: CardFace, tag: string): HTMLButtonElement {
   const b = document.createElement('button');
   b.className = `card ${f.kind}`;
-  b.append(div('cardName', f.label), paint('hand', f));
+  b.append(div(f.label.length > 20 ? 'cardName long' : 'cardName', f.label), paint('hand', f));
   if (tag) b.append(div('cardTag', tag));
   return b;
 }
