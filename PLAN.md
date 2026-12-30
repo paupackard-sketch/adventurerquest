@@ -395,7 +395,6 @@ All four are built. New quest packs stay paused until the game is more polished.
   `public/assets/cards/pictures.webp`. A new card needs a painting and its id in `PICTURES` (`src/ui/cards.ts`); a test
   checks that none is missing. The old small pixel drawings of the spells are gone.
 - The cards sit inside `#actions` so the playtest bots still find them by their text ("Drink ...", "Use ...").
-- Not done: big illustrations in the style of the 1980s box art instead of the pixel pictures.
 
 ### Item 4, the druid's wolf: built 2026-12-29
 - Rules of the later packs' animal allies: free, chosen before the quest, acts right after its hero, moves, attacks and
@@ -408,6 +407,10 @@ All four are built. New quest packs stay paused until the game is more polished.
 - Code: `WOLF` in data.ts, `callWolf` in campaign.ts, `thirstyWolf` / `givePotion` in game.ts; chosen at the home base.
 - Bot check, all 34 quests x 2 seeds (Warrior, Stalwart, Druid, Wizard): 30 of 68 won without the wolf, 42 with it.
 - Found on the way and fixed: in The Prison Below (w6) the game crashed when a newer hero in a captive's place was freed.
+
+### Movement dice off the board (2026-12-30)
+- The dice box covered the top left squares of the board (bot finding: "moveDice" lies over a square). It now sits in the
+  side panel beside the help text, on every screen size. Don't put boxes over the board: every square must be clickable.
 
 ### Handoff for a new session
 - Repo `C:\Users\Games\Documents\game projects\AdventurerQuest` (public, GPLv3), branch `main`. Vite + TypeScript +

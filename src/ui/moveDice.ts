@@ -1,4 +1,4 @@
-// The movement dice in the corner of the board: they tumble when the player rolls.
+// The movement dice, beside the help text: they tumble when the player rolls.
 
 const PIPS: Record<number, number[]> = {
   // positions 0-8 in a 3x3 grid

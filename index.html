@@ -10,7 +10,7 @@
       #app { display: flex; height: 100%; }
       #app.wide { flex-direction: row; }
       #app.tall { flex-direction: column; }
-      #app.tall #boardWrap { align-items: flex-end; } /* free room goes to the top, where the dice are */
+      #app.tall #boardWrap { align-items: flex-end; } /* the board sits against the panel, free room goes to the top */
       #boardWrap { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
       canvas { image-rendering: pixelated; cursor: pointer; }
       #panel { background: #2a241c; border: 3px solid #6b5a40; box-sizing: border-box; padding: 10px; overflow-y: auto;
@@ -82,19 +82,21 @@
       .story .unread { visibility: hidden; }
       #overlay h1 { color: #ffe066; font-size: 30px; margin: 0 0 10px; font-weight: normal; }
       #overlay p { line-height: 1.4; }
-      #moveDice { position: absolute; left: 10px; top: 10px; background: rgba(42,36,28,0.92); border: 3px solid #9a8458;
-        padding: 8px; cursor: pointer; text-align: center; z-index: 2; user-select: none; }
+      #helpRow { display: flex; gap: 10px; align-items: center; }
+      #helpRow #turnHelp { flex: 1; }
+      /* beside the help text, never over the board: there it would cover squares */
+      #moveDice { flex: none; background: #2a241c; border: 3px solid #9a8458; padding: 4px 6px; cursor: pointer; text-align: center; user-select: none; }
       #moveDice.inviting { animation: pulse 1.1s ease-in-out infinite; border-color: #ffe066; }
       @keyframes pulse { 50% { transform: scale(1.08); } }
       .mdice { display: flex; gap: 8px; }
-      .mdie { width: 44px; height: 44px; background: #f4ecd8; border-radius: 8px; box-shadow: inset 0 -4px 0 #c0b090;
-        display: grid; grid-template-columns: repeat(3, 1fr); padding: 5px; box-sizing: border-box; }
+      .mdie { width: 34px; height: 34px; background: #f4ecd8; border-radius: 8px; box-shadow: inset 0 -4px 0 #c0b090;
+        display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; box-sizing: border-box; }
       .mdie.blank { background: #d8ccb0; }
       .mdie.landed { animation: land 0.3s ease-out; }
       @keyframes land { 0% { transform: scale(1.3); } 100% { transform: scale(1); } }
       .mdie i { display: block; margin: 2px; border-radius: 50%; }
       .mdie i.pip { background: #2a1a10; }
-      .mlabel { margin-top: 4px; color: #ffe066; font-size: 16px; }
+      .mlabel { margin-top: 2px; color: #ffe066; font-size: 14px; }
       #app { box-sizing: border-box; }
       #app.withHand { padding-bottom: 126px; }
       #hand { position: fixed; left: 0; right: 0; bottom: 0; height: 126px; box-sizing: border-box; display: flex; gap: 6px; padding: 10px 8px 0;
@@ -131,10 +133,10 @@
   </head>
   <body>
     <div id="app" class="wide">
-      <div id="boardWrap"><canvas id="game"></canvas><div id="moveDice"></div><div id="townBar" style="display:none"></div></div>
+      <div id="boardWrap"><canvas id="game"></canvas><div id="townBar" style="display:none"></div></div>
       <aside id="panel">
         <div id="topRow"><button id="menuButton">Menu</button><div id="turn"></div><button id="cardsButton" title="Show or hide the hand of cards">Cards</button><button id="examineButton" title="Examine: tap this, then anything on the board">Examine</button></div>
-        <div id="turnHelp"></div>
+        <div id="helpRow"><div id="turnHelp"></div><div id="moveDice"></div></div>
         <div id="actions"></div>
         <div id="dice"></div>
         <div id="heroes"></div>
