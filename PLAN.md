@@ -413,11 +413,4 @@ All four are built. New quest packs stay paused until the game is more polished.
   side panel beside the help text, on every screen size. Don't put boxes over the board: every square must be clickable.
 
 ### Handoff for a new session
-- Repo `C:\Users\Games\Documents\game projects\AdventurerQuest` (public, GPLv3), branch `main`. Vite + TypeScript +
-  canvas; engine in `src/engine` (game.ts, data.ts, bot.ts, campaign.ts), UI in `src/main.ts` and `src/ui`.
-- Test: `npx tsc --noEmit -p .`, `npm test` (about 9 minutes: the whole-game bot runs are split over
-  eight files that run side by side; run them in the background), `npm run build`. Play muted at `?mute` (launch config "aq-board" serves `dist` on port 8094).
-- Ship: commit by file name, push, then in `Packard Play Portal` take `.git/publish.lock`, run
-  `npm run update-portal -- adventurerquest`, remove the lock; Pau clicks Publish in Lovable.
-- Rules: quests and heroes follow the originals closely, with our own names, maps and wording; reference books and
-  cards in `reference/heroquest` (gitignored, never pushed) are for reference only, never copied or re-hosted.
+- See `HANDOFF.md`: the state, the next work (the playtest feedback of 2027-01-01), open bot findings and how to work here.
